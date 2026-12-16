@@ -1,0 +1,46 @@
+---
+import AsciiDivider from './AsciiDivider.astro';
+import { SITE } from '../data/site';
+---
+
+<section class="pt-6 pb-16 sm:pt-10 sm:pb-24" aria-labelledby="heading-capabilities">
+  <AsciiDivider marker="03" label="Capabilities" id="capabilities" />
+
+  <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
+    <div class="max-w-2xl">
+      <h2 id="heading-capabilities" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
+        Fokus & Teknologi
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+        Dikelompokkan berdasarkan peran sistem yang dikerjakan. Hanya mencakup teknologi yang benar-benar dipakai di project pada halaman ini.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+      {
+        SITE.capabilities.map((cap) => (
+          <div class="flex flex-col justify-between bg-ground p-6">
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs text-muted">
+                <span class="text-accent">[{cap.code}]</span>
+                <span aria-hidden="true">0{cap.items.length}</span>
+              </div>
+              <h3 class="mt-4 font-sans text-lg font-semibold tracking-tight text-ink">
+                {cap.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">
+                {cap.summary}
+              </p>
+            </div>
+
+            <ul class="mt-6 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-line pt-4 font-mono text-xs text-ink" role="list">
+              {cap.items.map((tech) => (
+                <li>{tech}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

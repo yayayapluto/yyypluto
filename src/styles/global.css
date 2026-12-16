@@ -1,0 +1,327 @@
+@import 'tailwindcss';
+
+/* Tailwind CSS v4 manual dark-mode variant driven by data-theme="dark"
+   Source: https://tailwindcss.com/docs/dark-mode#using-a-data-attribute */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Fallback font metrics to minimize CLS during font swap */
+@font-face {
+  font-family: 'Schibsted Grotesk Fallback';
+  src: local('Arial'), local('Segoe UI'), local('Helvetica Neue');
+  size-adjust: 100.5%;
+  ascent-override: 93%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Chivo Mono Fallback';
+  src: local('Consolas'), local('Cascadia Mono'), local('Courier New');
+  size-adjust: 100%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@theme {
+  --font-sans:
+    'Schibsted Grotesk Variable', 'Schibsted Grotesk Fallback', system-ui, -apple-system, sans-serif;
+  --font-mono:
+    'Chivo Mono Variable', 'Chivo Mono Fallback', ui-monospace, SFMono-Regular, monospace;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-editorial: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --color-ground: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--border);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f6f4ee;
+  --surface: #ece8df;
+  --border: #d8d2c6;
+  --ink: #111110;
+  --muted: #57534e;
+  --accent: #af3e12;
+  --accent-ink: #faf8f4;
+
+  /* Always-dark architecture panel tokens (OpenCode role) */
+  --panel-bg: #151413;
+  --panel-surface: #1d1c1a;
+  --panel-border: #2e2c29;
+  --panel-ink: #eae5db;
+  --panel-muted: #a19b93;
+  --panel-accent: #f06a35;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111110;
+  --surface: #1b1a18;
+  --border: #2e2c29;
+  --ink: #f3efe6;
+  --muted: #a8a29b;
+  --accent: #f06a35;
+  --accent-ink: #111110;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size-adjust: from-font;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  [id='work'],
+  [id='lab'],
+  [id='capabilities'],
+  [id='about'],
+  [id='now'],
+  [id='contact'] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  [role='button'] {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :where(a[href], button, summary, [tabindex='0']):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Accessible skip link */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  background-color: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  border-radius: 2px;
+  transform: translateY(-200%);
+  transition: transform 160ms var(--ease-out-expo);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Editorial tactile press & hover interactions */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.25rem;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  transition:
+    transform 140ms var(--ease-out-expo),
+    opacity 160ms ease;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.25rem;
+  background-color: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  transition:
+    transform 140ms var(--ease-out-expo),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.icon-control:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--surface);
+    border-color: var(--ink);
+  }
+}
+
+.icon-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background-color: transparent;
+  color: var(--ink);
+  transition:
+    transform 140ms var(--ease-out-expo),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-control:hover {
+    background-color: var(--surface);
+    border-color: var(--ink);
+  }
+}
+
+/* Always-dark architecture diagram panel (OpenCode role) */
+.diagram-panel {
+  color-scheme: only dark;
+  background-color: var(--panel-bg);
+  color: var(--panel-ink);
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+}
+
+.diagram-panel-header {
+  background-color: var(--panel-surface);
+  color: var(--panel-muted);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.diagram-panel-accent {
+  color: var(--panel-accent);
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: #4a4640 #151413;
+  scrollbar-width: thin;
+}
+
+/* Subtle hero entrance choreography: content stays visible by default on reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-reveal {
+    animation: hero-enter 420ms var(--ease-out-expo) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Theme toggle icon visibility purely in CSS to avoid hydration icon flash */
+.theme-icon-moon {
+  display: inline-flex;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-icon-sun {
+  display: inline-flex;
+}
+
+/* Tabular numerals for numbered editorial indexes */
+.tabular-nums-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar subtlety */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+}

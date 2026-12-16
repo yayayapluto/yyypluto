@@ -1,0 +1,104 @@
+---
+import { SITE } from '../data/site';
+import { renderPlutoFrame } from '../lib/pluto-ascii';
+
+const initialDesktopFrame = renderPlutoFrame({
+  cols: 56,
+  rows: 26,
+  phase: 0.35,
+  pointerX: 0,
+  pointerY: 0,
+});
+---
+
+<section class="mx-auto max-w-6xl px-5 pt-10 pb-16 sm:px-8 sm:pt-16 sm:pb-24">
+  <div class="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12">
+    <div class="max-w-xl">
+      <p class="font-mono text-xs text-muted sm:text-[13px]">
+        <span class="text-accent">[status: building]</span> backend / tools / experiments
+      </p>
+
+      <h1
+        class="hero-reveal mt-5 font-sans text-[clamp(2.5rem,5.4vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-ink"
+        style="--reveal-delay: 0ms"
+      >
+        {SITE.hero.greeting}
+      </h1>
+
+      <p
+        class="hero-reveal mt-3 font-sans text-xl leading-snug text-ink sm:text-2xl"
+        style="--reveal-delay: 45ms"
+      >
+        <span class="font-serif text-[1.22em] italic font-normal text-accent" translate="no">{SITE.handle}</span> di internet.
+      </p>
+
+      <p
+        class="hero-reveal mt-6 max-w-[54ch] text-base leading-relaxed text-muted sm:text-lg"
+        style="--reveal-delay: 80ms"
+      >
+        {SITE.hero.pitch}
+      </p>
+
+      <div
+        class="hero-reveal mt-8 flex flex-wrap items-center gap-3"
+        style="--reveal-delay: 110ms"
+      >
+        <a href={SITE.hero.primaryCta.href} class="btn-primary">
+          <span>{SITE.hero.primaryCta.label}</span>
+        </a>
+
+        <a
+          href={SITE.hero.secondaryCta.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary"
+        >
+          <span>{SITE.hero.secondaryCta.label}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <div
+      id="pluto-stage-root"
+      class="w-full min-w-0 border border-line bg-surface/55"
+    >
+      <div class="grid aspect-[16/11] w-full overflow-hidden sm:aspect-[5/4]">
+        <pre
+          id="pluto-fallback-pre"
+          aria-hidden="true"
+          class="col-start-1 row-start-1 m-0 flex items-center justify-center overflow-hidden p-3 font-mono text-[clamp(0.45rem,1.45vw,0.72rem)] leading-[1.14] text-ink/90 select-none"
+        >{initialDesktopFrame}</pre>
+        <canvas
+          id="pluto-ascii-canvas"
+          aria-hidden="true"
+          class="col-start-1 row-start-1 block h-full w-full opacity-0"
+        ></canvas>
+      </div>
+
+      <div class="flex min-h-[48px] items-center justify-between gap-3 border-t border-line bg-ground/70 px-3.5 py-1">
+        <span class="truncate font-mono text-[11px] text-muted" aria-hidden="true">
+          OBJ 134340 // PLUTO + CHARON
+        </span>
+        <button
+          id="pluto-pause-btn"
+          type="button"
+          hidden
+          class="inline-flex min-h-[44px] items-center gap-1.5 px-2.5 font-mono text-xs text-ink transition-colors duration-150 hover:text-accent"
+          aria-label="Jeda animasi planet Pluto"
+        >
+          <span id="pluto-pause-icon" class="inline-flex" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M8 5v14M16 5v14" />
+            </svg>
+          </span>
+          <span id="pluto-pause-text">Jeda</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="../scripts/pluto-canvas.ts"></script>

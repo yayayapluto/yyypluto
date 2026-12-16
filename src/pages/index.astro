@@ -1,0 +1,17 @@
+---
+import AboutNow from '../components/AboutNow.astro';
+import Capabilities from '../components/Capabilities.astro';
+import HeroPluto from '../components/HeroPluto.astro';
+import LabIndex from '../components/LabIndex.astro';
+import SelectedWork from '../components/SelectedWork.astro';
+import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} canonicalPath="/">
+  <HeroPluto />
+  <SelectedWork />
+  <LabIndex />
+  <Capabilities />
+  <AboutNow />
+</BaseLayout>

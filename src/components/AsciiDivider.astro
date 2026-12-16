@@ -1,0 +1,23 @@
+---
+interface Props {
+  marker: string;
+  label: string;
+  id?: string;
+}
+
+const { marker, label, id } = Astro.props;
+---
+
+<div class="mx-auto max-w-6xl px-5 sm:px-8" id={id}>
+  <div
+    class="flex items-center gap-3 overflow-hidden py-2 font-mono text-[11px] text-muted select-none"
+    aria-hidden="true"
+  >
+    <span class="shrink-0 text-accent">[{marker}]</span>
+    <span class="shrink-0 uppercase tracking-[0.08em] text-ink">{label}</span>
+    <span class="min-w-0 flex-1 overflow-hidden whitespace-nowrap tracking-[0.18em] opacity-55">
+      ------------------------------------------------------------------------------------------------------------------------
+    </span>
+    <span class="hidden shrink-0 sm:inline">[+]</span>
+  </div>
+</div>
