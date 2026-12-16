@@ -69,7 +69,14 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
       <slot />
     </main>
     <Footer />
+    <div id="smooth-cursor" class="smooth-cursor" aria-hidden="true">
+      <div id="smooth-cursor-ring" class="smooth-cursor-ring"></div>
+      <div id="smooth-cursor-dot" class="smooth-cursor-dot"></div>
+      <span id="smooth-cursor-tag" class="smooth-cursor-tag"></span>
+    </div>
     <script src="../scripts/theme-toggle.ts"></script>
     <script src="../scripts/ascii-fx.ts"></script>
+    <script src="../scripts/motion-gsap.ts"></script>
+    <script src="../scripts/smooth-cursor.ts"></script>
   </body>
 </html>

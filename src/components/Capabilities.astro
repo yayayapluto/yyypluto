@@ -7,7 +7,7 @@ import { SITE } from '../data/site';
   <AsciiDivider marker="03" label="Capabilities" id="capabilities" />
 
   <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
-    <div class="max-w-2xl">
+    <div data-gsap-fade class="max-w-2xl">
       <h2 id="heading-capabilities" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
         Focus & Stack
       </h2>
@@ -16,7 +16,7 @@ import { SITE } from '../data/site';
       </p>
     </div>
 
-    <div class="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    <div data-gsap-stagger class="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
       {
         SITE.capabilities.map((cap) => (
           <div class="flex flex-col justify-between bg-ground p-6">

@@ -38,7 +38,7 @@ const nextProject = getNextProject(project.slug);
     </nav>
 
     <header class="mt-4 border-b border-line pb-10">
-      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-xs text-muted">
+      <div data-gsap-hero class="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-xs text-muted">
         <span class="text-accent">[{project.index}]</span>
         <span>{project.year}</span>
         <span>/</span>
@@ -47,15 +47,15 @@ const nextProject = getNextProject(project.slug);
         <span class="text-ink">Role: {project.role}</span>
       </div>
 
-      <h1 class="mt-4 font-sans text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
+      <h1 data-gsap-hero class="mt-4 font-sans text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
         {project.name}
       </h1>
 
-      <p class="mt-5 max-w-[66ch] text-base leading-relaxed text-muted sm:text-lg">
+      <p data-gsap-hero class="mt-5 max-w-[66ch] text-base leading-relaxed text-muted sm:text-lg">
         {project.generalOverview}
       </p>
 
-      <div class="mt-7 flex flex-wrap items-center gap-3">
+      <div data-gsap-hero class="mt-7 flex flex-wrap items-center gap-3">
         {
           project.repos.map((repo, idx) => (
             <a
@@ -74,7 +74,7 @@ const nextProject = getNextProject(project.slug);
       </div>
     </header>
 
-    <section class="mt-12" aria-labelledby="heading-architecture">
+    <section data-gsap-panel class="mt-12" aria-labelledby="heading-architecture">
       <div class="mb-4 flex items-baseline justify-between gap-4">
         <h2 id="heading-architecture" class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
           System Architecture Diagram
@@ -90,7 +90,7 @@ const nextProject = getNextProject(project.slug);
       />
     </section>
 
-    <section class="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-2" aria-label="Problem and technical highlights">
+    <section data-gsap-stagger class="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-2" aria-label="Problem and technical highlights">
       <div>
         <h2 class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
           [+] Problem Solved
@@ -115,7 +115,7 @@ const nextProject = getNextProject(project.slug);
         How It Works
       </h2>
 
-      <ol class="mt-6 border-t border-line" role="list">
+      <ol data-gsap-stagger class="mt-6 border-t border-line" role="list">
         {
           project.howItWorks.map((step, idx) => (
             <li class="grid gap-2 border-b border-line py-4 sm:grid-cols-[48px_1fr] sm:items-baseline">
@@ -148,6 +148,7 @@ const nextProject = getNextProject(project.slug);
     >
       <a
         href={`/work/${nextProject.slug}`}
+        data-cursor="[NEXT]"
         class="next-project-card group flex items-center justify-between gap-4 border border-line bg-surface/40 p-6 transition-colors duration-150"
       >
         <div>

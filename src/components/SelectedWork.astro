@@ -9,7 +9,7 @@ const initialProject = SELECTED_PROJECTS[0];
   <AsciiDivider marker="01" label="Selected Work" id="work" />
 
   <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div data-gsap-fade class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 id="heading-work" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
           Selected Work
@@ -24,13 +24,14 @@ const initialProject = SELECTED_PROJECTS[0];
     </div>
 
     <div class="mt-10 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
-      <ol class="border-t border-line" role="list">
+      <ol data-gsap-stagger class="border-t border-line" role="list">
         {
           SELECTED_PROJECTS.map((project, idx) => (
             <li class="border-b border-line">
               <a
                 href={`/work/${project.slug}`}
                 data-work-row
+                data-cursor="[VIEW]"
                 data-project-index={String(idx)}
                 data-preview-title={project.previewTitle}
                 data-preview-ascii={project.previewAscii}
@@ -88,29 +89,33 @@ const initialProject = SELECTED_PROJECTS[0];
 
       {/* Desktop sticky ASCII preview stage with live packet flow (Yannick Gregoire + OpenCode role) */}
       <aside
+        data-gsap-panel
         class="hidden lg:sticky lg:top-24 lg:block"
         aria-label="Interactive ASCII architecture preview"
       >
         <div class="diagram-panel overflow-hidden">
-          <div class="diagram-panel-header flex items-center justify-between gap-2 px-4 py-2.5 font-mono text-[11px]">
-            <span id="work-preview-title" class="diagram-panel-accent truncate">
-              {initialProject.previewTitle}
-            </span>
-            <span id="work-preview-context" class="shrink-0">
+          <div class="diagram-panel-header flex flex-col gap-0.5 px-4 py-2.5 font-mono text-[11px]">
+            <div class="flex items-center justify-between gap-2">
+              <span id="work-preview-title" class="diagram-panel-accent font-medium">
+                {initialProject.previewTitle}
+              </span>
+              <span class="shrink-0 text-[#A19B93]">[LIVE]</span>
+            </div>
+            <span id="work-preview-context" class="text-[10px] text-[#A19B93]">
               {initialProject.year} / {initialProject.context}
             </span>
           </div>
-          <div class="flex min-h-[296px] items-center justify-center overflow-hidden px-4 py-5">
+          <div class="flex min-h-[304px] items-center justify-center overflow-hidden px-4 py-5">
             <pre
               id="work-preview-ascii"
               data-ascii-flow
               aria-hidden="true"
-              class="m-0 font-mono text-[11px] leading-[1.32] select-none"
+              class="m-0 font-mono text-[10.5px] leading-[1.34] select-none xl:text-[11px]"
             >{initialProject.previewAscii}</pre>
           </div>
           <div class="flex items-center justify-between border-t border-[#2E2C29] px-4 py-2 font-mono text-[11px] text-[#A19B93]">
-            <span>Hover or focus a row to scramble</span>
-            <span>[LIVE ASCII]</span>
+            <span>Hover or focus a row to switch</span>
+            <span>[7-BIT ASCII]</span>
           </div>
         </div>
       </aside>

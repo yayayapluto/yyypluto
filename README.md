@@ -28,7 +28,8 @@ Portfolio statis untuk **yayayapluto** (`Shidiq`), backend-leaning builder. Diba
 
 - **Framework:** Astro 7 (`output: 'static'`) + `@astrojs/sitemap`
 - **Bahasa:** TypeScript (strict)
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Styling & Motion:** Tailwind CSS v4 (`@tailwindcss/vite`), GSAP + ScrollTrigger, Lenis smooth scroll, dan smooth cursor berbasis `gsap.quickTo`
+- **Referensi Desain:** Terdokumentasi di `REFERENCES.md` dan `DESIGN.md`
 - **Tipografi Self-Hosted:** `@fontsource-variable/schibsted-grotesk`, `@fontsource-variable/chivo-mono`, `@fontsource/instrument-serif` (italic only)
 - **Package Manager & Test Runner:** Bun (`bun.lock`, `bun test`)
 

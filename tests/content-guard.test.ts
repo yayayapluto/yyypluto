@@ -41,6 +41,8 @@ describe('portfolio data & content guard', () => {
         expect(parsed.pathname.startsWith('/yayayapluto/')).toBe(true);
       }
       expect(PRINTABLE_7BIT_ASCII.test(project.previewAscii)).toBe(true);
+      const previewWidths = new Set(project.previewAscii.split('\n').map((l) => l.length));
+      expect(previewWidths.size, `Non-uniform previewAscii width in ${project.slug}`).toBe(1);
       expect(PRINTABLE_7BIT_ASCII.test(project.mobileAsciiStrip)).toBe(true);
       expect(PRINTABLE_7BIT_ASCII.test(project.architectureAscii)).toBe(true);
     }

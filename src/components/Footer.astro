@@ -7,7 +7,7 @@ import { SITE } from '../data/site';
   <AsciiDivider marker="06" label="Contact" id="contact" />
 
   <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
-    <div class="grid gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
+    <div data-gsap-fade class="grid gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
       <div>
         <h2 class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
           {SITE.contact.heading}
@@ -37,6 +37,7 @@ import { SITE } from '../data/site';
             id="copy-email-btn"
             type="button"
             data-email={SITE.email}
+            data-cursor="[COPY]"
             class="btn-secondary min-w-[136px]"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -70,7 +71,7 @@ import { SITE } from '../data/site';
     </div>
 
     <div class="mt-14 border-t border-line pt-8">
-      <div class="overflow-hidden cursor-crosshair" aria-hidden="true">
+      <div data-gsap-banner data-cursor="[RIPPLE]" class="overflow-hidden cursor-crosshair" aria-hidden="true">
         <pre
           data-ascii-banner
           class="hidden font-mono text-[clamp(0.46rem,1.18vw,0.88rem)] leading-[1.12] tracking-normal text-ink/90 select-none sm:block"

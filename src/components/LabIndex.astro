@@ -7,7 +7,7 @@ import { LAB_ITEMS } from '../data/lab';
   <AsciiDivider marker="02" label="Lab" id="lab" />
 
   <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div data-gsap-fade class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 id="heading-lab" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
           Lab & Experiments
@@ -21,7 +21,7 @@ import { LAB_ITEMS } from '../data/lab';
       </span>
     </div>
 
-    <div class="mt-10 border-t border-line">
+    <div data-gsap-stagger class="mt-10 border-t border-line">
       {
         LAB_ITEMS.map((item) => (
           <a

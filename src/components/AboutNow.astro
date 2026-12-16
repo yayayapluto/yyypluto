@@ -9,14 +9,16 @@ import { SITE } from '../data/site';
   <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
     <div class="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
       <div>
-        <h2 id="heading-about" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
-          About Shidiq
-        </h2>
-        <p class="mt-4 max-w-[64ch] text-base leading-relaxed text-muted">
-          {SITE.about.intro}
-        </p>
+        <div data-gsap-fade>
+          <h2 id="heading-about" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
+            About Shidiq
+          </h2>
+          <p class="mt-4 max-w-[64ch] text-base leading-relaxed text-muted">
+            {SITE.about.intro}
+          </p>
+        </div>
 
-        <ol class="mt-10 border-t border-line" role="list">
+        <ol data-gsap-stagger class="mt-10 border-t border-line" role="list">
           {
             SITE.about.timeline.map((step) => (
               <li class="grid gap-2 border-b border-line py-5 sm:grid-cols-[56px_220px_1fr] sm:items-baseline sm:gap-4">
@@ -31,6 +33,7 @@ import { SITE } from '../data/site';
 
       <aside
         id="now"
+        data-gsap-panel
         aria-labelledby="heading-now"
         class="border border-line bg-surface/55 p-6 sm:p-7"
       >

@@ -15,6 +15,7 @@ const initialHeroFrame = renderPlutoFrame({
 
 <section
   id="pluto-stage-root"
+  data-cursor="[PULSE]"
   class="relative w-full overflow-hidden border-b border-line bg-surface/35"
   aria-label="Hero introduction and interactive ASCII Pluto field"
 >
@@ -32,21 +33,21 @@ const initialHeroFrame = renderPlutoFrame({
     </div>
 
     <div class="relative z-10 px-5 pt-10 pb-8 sm:px-8 sm:pt-14 lg:py-20">
-      <div class="hero-copy-veil max-w-xl lg:p-6 lg:-ml-6">
-        <p class="font-mono text-xs text-muted sm:text-[13px]">
+      <div class="hero-copy-veil max-w-xl lg:p-6 lg:-ml-6" data-gsap-hero-copy>
+        <p data-gsap-hero class="font-mono text-xs text-muted sm:text-[13px]">
           <span class="text-accent">[status: building]</span> backend / tools / experiments
         </p>
 
         <h1
-          class="hero-reveal mt-5 font-sans text-[clamp(2.65rem,5.8vw,4.5rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-ink"
-          style="--reveal-delay: 0ms"
+          data-gsap-hero
+          class="mt-5 font-sans text-[clamp(2.65rem,5.8vw,4.5rem)] font-semibold leading-[1.03] tracking-[-0.032em] text-ink"
         >
           {SITE.hero.greeting}
         </h1>
 
         <p
-          class="hero-reveal mt-3 font-sans text-xl leading-snug text-ink sm:text-2xl"
-          style="--reveal-delay: 45ms"
+          data-gsap-hero
+          class="mt-3 font-sans text-xl leading-snug text-ink sm:text-2xl"
         >
           <span class="font-serif text-[1.24em] italic font-normal text-accent" translate="no">
             {SITE.handle}
@@ -55,15 +56,15 @@ const initialHeroFrame = renderPlutoFrame({
         </p>
 
         <p
-          class="hero-reveal mt-5 max-w-[48ch] text-base leading-relaxed text-muted sm:text-lg"
-          style="--reveal-delay: 80ms"
+          data-gsap-hero
+          class="mt-5 max-w-[48ch] text-base leading-relaxed text-muted sm:text-lg"
         >
           {SITE.hero.pitch}
         </p>
 
         <div
-          class="hero-reveal mt-8 flex flex-wrap items-center gap-3"
-          style="--reveal-delay: 110ms"
+          data-gsap-hero
+          class="mt-8 flex flex-wrap items-center gap-3"
         >
           <a href={SITE.hero.primaryCta.href} class="btn-primary">
             <span data-scramble>{SITE.hero.primaryCta.label}</span>
@@ -86,6 +87,7 @@ const initialHeroFrame = renderPlutoFrame({
 
     {/* Dedicated interactive canvas container: full-bleed on desktop, tall dedicated stage on <lg */}
     <div
+      data-gsap-hero-canvas
       class="relative h-[300px] w-full border-t border-line/70 sm:h-[380px] lg:pointer-events-none lg:absolute lg:inset-y-0 lg:left-1/2 lg:h-full lg:w-screen lg:-translate-x-1/2 lg:border-t-0"
       aria-hidden="true"
     >
