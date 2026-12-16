@@ -24,14 +24,14 @@ export const SITE = {
   email: 'mfarrasashshiddiqi@gmail.com',
   title: 'yayayapluto / Shidiq',
   description:
-    'Portfolio pribadi yayayapluto (Shidiq), backend-leaning builder yang membuat API, sistem antrean, pipeline OCR, dan tools yang jelas cara kerjanya.',
+    'Personal portfolio of yayayapluto (Shidiq), a backend-leaning builder making APIs, queues, OCR pipelines, and practical tools that are clear about how they work.',
   hero: {
     status: '[status: building] backend / tools / experiments',
-    greeting: 'Halo, gue Shidiq.',
-    subIdentity: 'yayayapluto di internet.',
+    greeting: "Hey, I'm Shidiq.",
+    subIdentity: 'yayayapluto online.',
     pitch:
-      'Gue bikin backend, tools, dan sistem yang jelas cara kerjanya, dari API dan antrean sampai OCR dan otomasi.',
-    primaryCta: { label: 'Lihat project', href: '#work' },
+      'I build backends, tools, and systems that make sense, from APIs and queues to OCR and automation.',
+    primaryCta: { label: 'See work', href: '#work' },
     secondaryCta: { label: 'GitHub', href: 'https://github.com/yayayapluto' },
   },
   nav: [
@@ -43,16 +43,16 @@ export const SITE = {
   capabilities: [
     {
       code: 'A',
-      title: 'Backend & API',
+      title: 'Backend & APIs',
       summary:
-        'Merancang kontrak endpoint, autentikasi, otorisasi peran, dan layanan HTTP yang rapi.',
+        'Designing clean endpoint contracts, authentication, role guards, and reliable HTTP services.',
       items: ['TypeScript', 'Bun', 'Go', 'Fiber', 'Express', 'FastAPI', 'JWT & RBAC', 'OpenAPI'],
     },
     {
       code: 'B',
-      title: 'Data & Antrean',
+      title: 'Data & Queues',
       summary:
-        'Menjaga konsistensi stok, transaksi basis data, dan pemrosesan latar yang aman dari race condition.',
+        'Keeping stock counts accurate, transactions atomic, and background workers safe under load.',
       items: [
         'PostgreSQL',
         'GORM',
@@ -66,64 +66,55 @@ export const SITE = {
     },
     {
       code: 'C',
-      title: 'OCR, Visi & Otomasi',
+      title: 'OCR, Vision & Automation',
       summary:
-        'Menghubungkan kamera, pengenalan gambar, dan pembacaan dokumen menjadi alur lokal maupun layanan terpisah.',
+        'Wiring cameras, computer vision, and document readers into local pipelines or isolated services.',
       items: ['Python', 'MediaPipe', 'OpenCV', 'ALPR / OCR', 'Piper TTS', 'Docker', 'S3 Storage'],
     },
     {
       code: 'D',
       title: 'Web, CLI & Tools',
       summary:
-        'Membangun antarmuka statis, aplikasi web kampus, ekstensi browser, sampai perkakas desktop dan terminal.',
-      items: [
-        'Astro',
-        'Next.js',
-        'React',
-        'Tailwind CSS',
-        'Rust (egui)',
-        'C11 TUI',
-        'Chrome MV3',
-        'Laravel',
-      ],
+        'Shipping static sites, campus web apps, lightweight desktop viewers, and terminal utilities.',
+      items: ['Astro', 'Next.js', 'React', 'Tailwind CSS', 'Rust (egui)', 'C11 TUI', 'Laravel'],
     },
   ] satisfies CapabilityGroup[],
   about: {
     intro:
-      'Gue Shidiq, mahasiswa yang masih terus belajar dan paling betah membongkar cara kerja di balik layar sebuah sistem. Baik saat bikin antrean transaksi maupun alat bantu harian di terminal, gue berusaha memastikan alurnya jelas dibaca, tetap aman di kondisi ramai, dan gampang dipakai orang biasa.',
+      "I'm Shidiq, still learning and happiest when taking a system apart to see how the pieces talk behind the scenes. Whether it's a flash-sale queue or a small terminal tool, I care about keeping the flow clear, safe under pressure, and easy for anyone to use.",
     timeline: [
       {
         marker: '[01]',
-        stage: 'Project sekolah & UKK',
+        stage: 'School & UKK projects',
         detail:
-          'Mulai dari aplikasi web sekolah seperti sistem pemilihan OSIS, belajar menyusun alur form, database, dan jadwal nyata.',
+          'Started with school web apps like an OSIS election system, learning forms, relational tables, and real voting schedules.',
       },
       {
         marker: '[02]',
-        stage: 'Project kuliah & kampus',
+        stage: 'Campus & coursework builds',
         detail:
-          'Mengerjakan aplikasi food rescue kantin kampus, pengenalan bahasa isyarat BISINDO berbasis kamera, serta game terminal di C dan TypeScript.',
+          'Built a campus food-rescue web app, a local camera-based BISINDO sign language translator, and terminal games in C and TypeScript.',
       },
       {
         marker: '[03]',
-        stage: 'Eksperimen backend & AI tooling sekarang',
+        stage: 'Backend systems & tooling now',
         detail:
-          'Mendalami arsitektur backend tahan beban (flash sale, antrean, OCR microservice), alat dokumentasi lokal, dan utilitas desktop ringan.',
+          'Digging deeper into load-safe backend architecture (flash-sale ticketing, queues, OCR microservices), local document utilities, and fast desktop tools.',
       },
     ] satisfies TimelineItem[],
   },
   now: {
-    heading: 'Sekarang lagi fokus di sini',
-    body: 'Belajar lebih dalam soal arsitektur backend, membangun tools harian yang kecil tapi langsung kepakai, dan menguji eksperimen sistem lewat skenario nyata.',
+    heading: 'What I am focused on now',
+    body: 'Studying backend architecture in more depth, building small daily tools that do one job well, and testing system ideas against real edge cases.',
     tracks: [
-      'Backend & keandalan antrean',
-      'Perkakas CLI, desktop, dan otomasi lokal',
-      'Eksperimen sistem kecil di Lab',
+      'Backend reliability & queue patterns',
+      'CLI, desktop, and local automation tools',
+      'Small system experiments in the Lab',
     ],
   },
   contact: {
-    heading: 'Ngobrol atau lihat kodenya langsung',
-    body: 'Semua project utama dan eksperimen kecil ada di GitHub. Kalau mau diskusi soal backend, tools, atau kolaborasi project, kirim email saja.',
+    heading: 'Say hello or read the code',
+    body: 'All main projects and smaller experiments live on GitHub. If you want to talk backends, tools, or a collaboration, send an email.',
   },
   plutoMark: '(o)-.',
   footerBanner: [

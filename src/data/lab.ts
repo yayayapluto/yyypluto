@@ -3,95 +3,56 @@ export interface LabItem {
   description: string;
   stack: string[];
   url: string;
-  category: 'Tools & CLI' | 'Web & Ekstensi' | 'Eksperimen Terminal';
-}
-
-export interface LabGroup {
-  code: string;
-  category: LabItem['category'];
-  items: LabItem[];
+  tag: 'Desktop' | 'CLI' | 'Hybrid' | 'Web' | 'Terminal';
 }
 
 export const LAB_ITEMS: LabItem[] = [
   {
     name: 'mdview',
     description:
-      'Viewer Markdown desktop ringan dengan auto-reload saat file berubah, syntax highlighting, dan instalasi satu perintah.',
+      'Lightweight native desktop Markdown viewer with live reload on file changes, syntax highlighting, and single-command install.',
     stack: ['Rust', 'eframe', 'egui'],
     url: 'https://github.com/yayayapluto/mdview',
-    category: 'Tools & CLI',
+    tag: 'Desktop',
   },
   {
     name: 'metatool',
     description:
-      'Tool CLI untuk memeriksa, membersihkan metadata sensitif, dan memvalidasi dokumen DOCX, XLSX, PPTX, dan PDF.',
+      'CLI utility to inspect, strip sensitive metadata, and validate DOCX, XLSX, PPTX, and PDF documents.',
     stack: ['Python', 'Rich', 'Textual'],
     url: 'https://github.com/yayayapluto/metatool',
-    category: 'Tools & CLI',
+    tag: 'CLI',
   },
   {
     name: 'local-anydoc',
     description:
-      'Pembaca dokumen lokal hybrid yang mengonversi file langsung di browser dan memakai container OCR lokal untuk PDF scan.',
+      'Hybrid local document converter that processes standard files in the browser and falls back to a local Docker OCR container for scanned PDFs.',
     stack: ['HTML', 'WASM', 'Python', 'Docker'],
     url: 'https://github.com/yayayapluto/local-anydoc',
-    category: 'Tools & CLI',
-  },
-  {
-    name: 'gem-ai-popup-extension',
-    description:
-      'Ekstensi Chrome untuk membuka alat AI sebagai jendela popup mini di pojok layar dan menyalin teks halaman beserta tautan gambarnya.',
-    stack: ['TypeScript', 'Chrome MV3', 'Bun'],
-    url: 'https://github.com/yayayapluto/gem-ai-popup-extension',
-    category: 'Web & Ekstensi',
+    tag: 'Hybrid',
   },
   {
     name: 'web_pilketos_tb',
     description:
-      'Website pemilihan ketua OSIS sekolah dengan pengaturan jendela waktu voting dan pengecekan data pemilih.',
+      'School student-council election web app with scheduled voting windows and voter eligibility checks.',
     stack: ['PHP', 'Laravel', 'Blade', 'CSS'],
     url: 'https://github.com/yayayapluto/web_pilketos_tb',
-    category: 'Web & Ekstensi',
-  },
-  {
-    name: 'Abstract-GSAP',
-    description: 'Eksperimen prototipe gerak dan transisi elemen halaman web menggunakan GSAP.',
-    stack: ['HTML', 'JavaScript', 'GSAP'],
-    url: 'https://github.com/yayayapluto/Abstract-GSAP',
-    category: 'Web & Ekstensi',
+    tag: 'Web',
   },
   {
     name: 'GachaQuest',
     description:
-      'Mini RPG dan gacha di terminal berbahasa C dengan dungeon prosedural ber-seed, autosave atomik, dan deteksi warna terminal.',
+      'C terminal mini-RPG and gacha experiment with seeded procedural dungeons, atomic autosave, and terminal color detection.',
     stack: ['C11', 'ANSI TUI'],
     url: 'https://github.com/yayayapluto/uas-gacha-quest',
-    category: 'Eksperimen Terminal',
+    tag: 'Terminal',
   },
   {
     name: 'Pokemon Catcher',
     description:
-      'Game terminal turn-based dengan prefetch katalog PokeAPI paralel dan data fallback agar tetap jalan saat offline.',
+      'Turn-based terminal game with parallel PokeAPI catalog prefetching and offline fallback data.',
     stack: ['Bun', 'TypeScript', 'PokeAPI'],
     url: 'https://github.com/yayayapluto/Mini-Project-Vtech-Pokemon-Catcher',
-    category: 'Eksperimen Terminal',
-  },
-];
-
-export const LAB_GROUPS: LabGroup[] = [
-  {
-    code: 'L1',
-    category: 'Tools & CLI',
-    items: LAB_ITEMS.filter((item) => item.category === 'Tools & CLI'),
-  },
-  {
-    code: 'L2',
-    category: 'Web & Ekstensi',
-    items: LAB_ITEMS.filter((item) => item.category === 'Web & Ekstensi'),
-  },
-  {
-    code: 'L3',
-    category: 'Eksperimen Terminal',
-    items: LAB_ITEMS.filter((item) => item.category === 'Eksperimen Terminal'),
+    tag: 'Terminal',
   },
 ];

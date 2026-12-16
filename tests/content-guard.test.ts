@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { LAB_GROUPS, LAB_ITEMS } from '../src/data/lab';
+import { LAB_ITEMS } from '../src/data/lab';
 import { getNextProject, getProjectBySlug, SELECTED_PROJECTS } from '../src/data/projects';
 import { SITE } from '../src/data/site';
 
@@ -22,7 +22,7 @@ function collectSourceFiles(dir: string): string[] {
 }
 
 describe('portfolio data & content guard', () => {
-  test('contains exact 4 Selected Work projects with verified slugs and https GitHub URLs', () => {
+  test('contains exact 4 Selected Work projects with verified slugs, role, and https GitHub URLs', () => {
     expect(SELECTED_PROJECTS.map((p) => p.slug)).toEqual([
       'tixwar',
       'parkieee',
@@ -32,7 +32,7 @@ describe('portfolio data & content guard', () => {
 
     for (const project of SELECTED_PROJECTS) {
       expect(getProjectBySlug(project.slug)?.name).toBe(project.name);
-      expect(project.role).toBe('Kontributor utama');
+      expect(project.role).toBe('Primary contributor');
       expect(project.repos.length).toBeGreaterThan(0);
       for (const repo of project.repos) {
         const parsed = new URL(repo.url);
@@ -48,10 +48,11 @@ describe('portfolio data & content guard', () => {
     expect(getNextProject('seporsi-terakhir').slug).toBe('tixwar');
   });
 
-  test('contains exact 8 curated Lab projects grouped by function with https GitHub URLs', () => {
-    expect(LAB_ITEMS).toHaveLength(8);
-    const groupedCount = LAB_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
-    expect(groupedCount).toBe(8);
+  test('contains exact 6 curated Lab projects excluding removed items with https GitHub URLs', () => {
+    expect(LAB_ITEMS).toHaveLength(6);
+    const names = LAB_ITEMS.map((item) => item.name);
+    expect(names).not.toContain('gem-ai-popup-extension');
+    expect(names).not.toContain('Abstract-GSAP');
 
     for (const item of LAB_ITEMS) {
       const parsed = new URL(item.url);
@@ -84,9 +85,11 @@ describe('portfolio data & content guard', () => {
       { label: 'em dash', regex: /\u2014/ },
       { label: 'daspro-api', regex: /daspro-api/i },
       { label: 'OMP-jb', regex: /omp-jb/i },
+      { label: 'gem-ai-popup-extension', regex: /gem-ai-popup-extension/i },
+      { label: 'Abstract-GSAP', regex: /Abstract-GSAP/i },
       { label: '10-digit student ID pattern', regex: /\b\d{10}\b/ },
       {
-        label: 'passionate developer cliché',
+        label: 'passionate developer cliche',
         regex: /passionate developer|tech enthusiast|crafting digital experiences/i,
       },
     ];

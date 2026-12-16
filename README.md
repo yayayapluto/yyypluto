@@ -4,9 +4,10 @@ Portfolio statis untuk **yayayapluto** (`Shidiq`), backend-leaning builder. Diba
 
 ## Fitur Utama
 
-- **Hero Planet Pluto 7-bit ASCII:** Kanvas generatif ringan (~28 FPS) dengan orbit Charon, starfield halus, reaksi pointer terbatas pada perangkat presisi, dukungan `prefers-reduced-motion`, dan tombol Jeda/Putar (WCAG 2.2.2).
-- **Selected Work (4 Sistem Utama):** Daftar editorial bernomor untuk `TixWar`, `Parkieee`, `IsyaratKu`, dan `Seporsi Terakhir` dengan preview ASCII interaktif (desktop) dan halaman detail `/work/[slug]` lengkap dengan diagram arsitektur gelap berpanel kontras.
-- **Lab & Eksperimen Terkurasi:** Indeks 8 repo pilihan yang dikelompokkan berdasarkan fungsi (`Tools & CLI`, `Web & Ekstensi`, `Eksperimen Terminal`).
+- **Hero Planet Pluto 7-bit ASCII (Full-Bleed):** Kanvas generatif full-bleed (~28 FPS) dengan orbit Charon, cincin orbital luar, starfield halus, reaksi pointer, gelombang shockwave ASCII saat klik, dukungan `prefers-reduced-motion`, dan kontrol global `Pause`/`Play` (WCAG 2.2.2).
+- **Selected Work (4 Sistem Utama):** Daftar editorial bernomor (`TixWar`, `Parkieee`, `IsyaratKu`, `Seporsi Terakhir`) dengan preview arsitektur ASCII hidup (paket data berjalan + glyph scramble saat hover/fokus) dan halaman detail `/work/[slug]`.
+- **Lab & Experiments Terkurasi:** Indeks datar berisi 6 repo pilihan dengan tag kategori singkat (`Desktop`, `CLI`, `Hybrid`, `Web`, `Terminal`).
+- **Animasi Glyph ASCII Menyeluruh:** Divider sinyal ASCII bergerak antarsection, aliran paket live pada diagram arsitektur, hover glyph-scramble pada tautan & judul, radar Now, serta gelombang interaktif di banner ASCII footer.
 - **Mode Terang & Gelap Tanpa Flash:** Default terang hangat (`#F6F4EE`), bisa dibalik bersih ke mode gelap (`#111110`) tanpa FOUC dan tanpa pergeseran layout (`CLS = 0`).
 - **Aksesibel & Siap Cloudflare Pages:** Header keamanan (`public/_headers`) dengan strict hash-based CSP, sitemap XML otomatis, `robots.txt`, serta halaman 404 Pluto tersesat.
 

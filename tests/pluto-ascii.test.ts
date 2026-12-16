@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { clampPointer, renderPlutoFrame, scrambleAscii } from '../src/lib/pluto-ascii';
+import {
+  animateDiagramFlow,
+  clampPointer,
+  renderBannerWave,
+  renderPlutoFrame,
+  renderSignalDivider,
+  scrambleAscii,
+} from '../src/lib/pluto-ascii';
 
 const PRINTABLE_7BIT_ASCII = /^[\x20-\x7E\n]*$/;
 
@@ -21,10 +28,21 @@ describe('pluto-ascii engine', () => {
     expect(PRINTABLE_7BIT_ASCII.test(frame)).toBe(true);
   });
 
-  test('advances orbital and rotational glyphs across different phases', () => {
+  test('advances orbital and rotational glyphs across different phases and shockwave pulses', () => {
     const frameA = renderPlutoFrame({ cols: 48, rows: 22, phase: 0, pointerX: 0, pointerY: 0 });
     const frameB = renderPlutoFrame({ cols: 48, rows: 22, phase: 1.5, pointerX: 0, pointerY: 0 });
+    const framePulse = renderPlutoFrame({
+      cols: 48,
+      rows: 22,
+      phase: 0,
+      pointerX: 0,
+      pointerY: 0,
+      pulses: [{ x: 12, y: 10, radius: 5, strength: 0.9 }],
+    });
+
     expect(frameA).not.toBe(frameB);
+    expect(framePulse).not.toBe(frameA);
+    expect(PRINTABLE_7BIT_ASCII.test(framePulse)).toBe(true);
   });
 
   test('clamps out-of-range pointer coordinates safely without NaN', () => {
@@ -52,5 +70,47 @@ describe('pluto-ascii engine', () => {
     expect(mid.split('\n').map((l) => l.length)).toEqual([5, 5, 5]);
     expect(PRINTABLE_7BIT_ASCII.test(mid)).toBe(true);
     expect(done).toBe(target);
+  });
+
+  test('renderSignalDivider produces exact fixed-width 7-bit animated rail', () => {
+    const a = renderSignalDivider(48, 0);
+    const b = renderSignalDivider(48, 7);
+    expect(a.length).toBe(48);
+    expect(b.length).toBe(48);
+    expect(a).not.toBe(b);
+    expect(PRINTABLE_7BIT_ASCII.test(a)).toBe(true);
+    expect(PRINTABLE_7BIT_ASCII.test(b)).toBe(true);
+  });
+
+  test('animateDiagramFlow preserves exact character geometry while animating connectors', () => {
+    const sample = [
+      '+--------+         +--------+',
+      '|  USER  |-------->|  API   |',
+      '+--------+         +---+----+',
+      '                       |     ',
+      '                       v     ',
+    ].join('\n');
+
+    const t0 = animateDiagramFlow(sample, 0);
+    const t3 = animateDiagramFlow(sample, 3);
+    expect(t0.split('\n').map((l) => l.length)).toEqual(sample.split('\n').map((l) => l.length));
+    expect(t0).not.toBe(t3);
+    // Solid box borders (+--------+) and box walls (|  USER  |) must remain untouched
+    expect(t0.split('\n')[0]).toBe('+--------+         +--------+');
+    expect(t3.split('\n')[0]).toBe('+--------+         +--------+');
+    expect(t0.split('\n')[1].startsWith('|  USER  |')).toBe(true);
+    expect(PRINTABLE_7BIT_ASCII.test(t0)).toBe(true);
+  });
+
+  test('renderBannerWave preserves dimensions and responds to sweep and hover', () => {
+    const banner = '__  __\n\\ \\/ /\n \\  / ';
+    const sweepA = renderBannerWave(banner, 2);
+    const hover = renderBannerWave(banner, 2, 2, 1);
+
+    expect(sweepA.split('\n').map((l) => l.length)).toEqual(
+      banner.split('\n').map((l) => l.length),
+    );
+    expect(hover).not.toBe(sweepA);
+    expect(PRINTABLE_7BIT_ASCII.test(hover)).toBe(true);
   });
 });

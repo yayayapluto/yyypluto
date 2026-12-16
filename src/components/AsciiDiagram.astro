@@ -12,8 +12,8 @@ const { title, ascii, summary, regionLabel } = Astro.props;
 <figure class="diagram-panel overflow-hidden">
   <div class="diagram-panel-header flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 font-mono text-xs">
     <span class="diagram-panel-accent">{title}</span>
-    <span class="hidden sm:inline">7-BIT ASCII // SYSTEM FLOW</span>
-    <span class="sm:hidden">Geser horizontal -&gt;</span>
+    <span class="hidden sm:inline">7-BIT ASCII // LIVE FLOW</span>
+    <span class="sm:hidden">Scroll -&gt;</span>
   </div>
 
   <div
@@ -23,6 +23,7 @@ const { title, ascii, summary, regionLabel } = Astro.props;
     class="diagram-scroll px-4 py-5 sm:px-6 sm:py-7"
   >
     <pre
+      data-ascii-flow
       aria-hidden="true"
       class="m-0 mx-auto block w-fit font-mono text-[clamp(9px,2.3vw,13px)] leading-[1.36]"
     >{ascii}</pre>

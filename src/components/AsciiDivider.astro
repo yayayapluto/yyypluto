@@ -1,4 +1,6 @@
 ---
+import { renderSignalDivider } from '../lib/pluto-ascii';
+
 interface Props {
   marker: string;
   label: string;
@@ -6,6 +8,7 @@ interface Props {
 }
 
 const { marker, label, id } = Astro.props;
+const initialRail = renderSignalDivider(88, 18);
 ---
 
 <div class="mx-auto max-w-6xl px-5 sm:px-8" id={id}>
@@ -15,9 +18,10 @@ const { marker, label, id } = Astro.props;
   >
     <span class="shrink-0 text-accent">[{marker}]</span>
     <span class="shrink-0 uppercase tracking-[0.08em] text-ink">{label}</span>
-    <span class="min-w-0 flex-1 overflow-hidden whitespace-nowrap tracking-[0.18em] opacity-55">
-      ------------------------------------------------------------------------------------------------------------------------
-    </span>
-    <span class="hidden shrink-0 sm:inline">[+]</span>
+    <span
+      data-ascii-divider
+      class="min-w-0 flex-1 overflow-hidden whitespace-nowrap tracking-[0.14em] text-muted/85"
+    >{initialRail}</span>
+    <span class="hidden shrink-0 text-accent/90 sm:inline">[+]</span>
   </div>
 </div>

@@ -270,6 +270,18 @@
   scrollbar-width: thin;
 }
 
+/* Feathered readability veil behind hero copy over full-bleed desktop ASCII field */
+@media (min-width: 1024px) {
+  .hero-copy-veil {
+    background: radial-gradient(
+      ellipse at 35% 50%,
+      color-mix(in srgb, var(--bg) 92%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 78%, transparent) 62%,
+      transparent 100%
+    );
+  }
+}
+
 /* Subtle hero entrance choreography: content stays visible by default on reduced motion */
 @media (prefers-reduced-motion: no-preference) {
   .hero-reveal {

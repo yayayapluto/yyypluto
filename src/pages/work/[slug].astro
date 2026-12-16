@@ -33,7 +33,7 @@ const nextProject = getNextProject(project.slug);
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M19 12H5M11 18l-6-6 6-6" />
         </svg>
-        <span>Kembali ke Selected Work</span>
+        <span data-scramble>Back to Selected Work</span>
       </a>
     </nav>
 
@@ -44,7 +44,7 @@ const nextProject = getNextProject(project.slug);
         <span>/</span>
         <span>{project.context}</span>
         <span>/</span>
-        <span class="text-ink">Peran: {project.role}</span>
+        <span class="text-ink">Role: {project.role}</span>
       </div>
 
       <h1 class="mt-4 font-sans text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
@@ -64,7 +64,7 @@ const nextProject = getNextProject(project.slug);
               rel="noopener noreferrer"
               class={idx === 0 ? 'btn-primary' : 'btn-secondary'}
             >
-              <span>GitHub: {repo.label}</span>
+              <span data-scramble>GitHub: {repo.label}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M7 17 17 7M9 7h8v8" />
               </svg>
@@ -77,23 +77,23 @@ const nextProject = getNextProject(project.slug);
     <section class="mt-12" aria-labelledby="heading-architecture">
       <div class="mb-4 flex items-baseline justify-between gap-4">
         <h2 id="heading-architecture" class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-          Diagram Arsitektur Sistem
+          System Architecture Diagram
         </h2>
-        <span class="font-mono text-xs text-muted">[ARCH]</span>
+        <span class="shrink-0 whitespace-nowrap font-mono text-xs text-muted">[ARCH // LIVE]</span>
       </div>
 
       <AsciiDiagram
         title={project.previewTitle}
         ascii={project.architectureAscii}
         summary={project.architectureSummary}
-        regionLabel={`Diagram arsitektur ASCII untuk ${project.name}`}
+        regionLabel={`ASCII architecture diagram for ${project.name}`}
       />
     </section>
 
-    <section class="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-2" aria-label="Masalah dan detail teknis">
+    <section class="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-2" aria-label="Problem and technical highlights">
       <div>
         <h2 class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
-          [+] Masalah yang diselesaikan
+          [+] Problem Solved
         </h2>
         <p class="mt-3 text-base leading-relaxed text-ink">
           {project.problem}
@@ -102,7 +102,7 @@ const nextProject = getNextProject(project.slug);
 
       <div>
         <h2 class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
-          [+] Hal teknis paling menarik
+          [+] Most Interesting Technical Detail
         </h2>
         <p class="mt-3 text-base leading-relaxed text-ink">
           {project.technicalHighlight}
@@ -112,7 +112,7 @@ const nextProject = getNextProject(project.slug);
 
     <section class="mt-14 border-t border-line pt-10" aria-labelledby="heading-how">
       <h2 id="heading-how" class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-        Cara Kerja Sistem
+        How It Works
       </h2>
 
       <ol class="mt-6 border-t border-line" role="list">
@@ -129,7 +129,7 @@ const nextProject = getNextProject(project.slug);
 
     <section class="mt-14 border-t border-line pt-10" aria-labelledby="heading-stack">
       <h2 id="heading-stack" class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-        Stack Utama
+        Core Stack
       </h2>
       <ul class="mt-4 flex flex-wrap gap-2.5 font-mono text-xs text-ink" role="list">
         {
@@ -143,7 +143,7 @@ const nextProject = getNextProject(project.slug);
     </section>
 
     <nav
-      aria-label="Navigasi project berikutnya"
+      aria-label="Next project navigation"
       class="mt-16 border-t border-line pt-10"
     >
       <a
@@ -152,9 +152,9 @@ const nextProject = getNextProject(project.slug);
       >
         <div>
           <span class="font-mono text-xs text-muted">
-            Project berikutnya [{nextProject.index}]
+            Next project [{nextProject.index}]
           </span>
-          <p class="mt-1 font-sans text-xl font-semibold tracking-tight text-ink transition-colors duration-150 group-hover:text-accent sm:text-2xl">
+          <p class="mt-1 font-sans text-xl font-semibold tracking-tight text-ink transition-colors duration-150 group-hover:text-accent sm:text-2xl" data-scramble>
             {nextProject.name}
           </p>
           <p class="mt-1 text-sm text-muted">

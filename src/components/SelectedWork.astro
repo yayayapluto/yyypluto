@@ -5,7 +5,7 @@ import { SELECTED_PROJECTS } from '../data/projects';
 const initialProject = SELECTED_PROJECTS[0];
 ---
 
-<section class="pt-6 pb-16 sm:pt-10 sm:pb-24" aria-labelledby="heading-work">
+<section class="pt-12 pb-16 sm:pt-16 sm:pb-24" aria-labelledby="heading-work">
   <AsciiDivider marker="01" label="Selected Work" id="work" />
 
   <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
@@ -15,7 +15,7 @@ const initialProject = SELECTED_PROJECTS[0];
           Selected Work
         </h2>
         <p class="mt-2 max-w-[60ch] text-sm leading-relaxed text-muted sm:text-base">
-          Empat sistem nyata yang pernah dibangun, dari antrean flash sale dan OCR pelat nomor sampai pengenalan bahasa isyarat dan aplikasi food rescue kampus.
+          Four real systems I built, from flash-sale queues and license-plate OCR to local sign-language vision and campus food rescue.
         </p>
       </div>
       <span class="tabular-nums-mono text-xs text-muted">
@@ -44,7 +44,10 @@ const initialProject = SELECTED_PROJECTS[0];
                     </span>
                     <div class="min-w-0">
                       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <h3 class="font-sans text-xl font-semibold tracking-[-0.015em] text-ink transition-colors duration-150 group-hover:text-accent group-focus-visible:text-accent sm:text-2xl">
+                        <h3
+                          class="font-sans text-xl font-semibold tracking-[-0.015em] text-ink transition-colors duration-150 group-hover:text-accent group-focus-visible:text-accent sm:text-2xl"
+                          data-scramble
+                        >
                           {project.name}
                         </h3>
                         <span class="tabular-nums-mono text-xs text-muted">
@@ -83,10 +86,10 @@ const initialProject = SELECTED_PROJECTS[0];
         }
       </ol>
 
-      {/* Desktop sticky ASCII preview stage (Yannick Gregoire + OpenCode role) */}
+      {/* Desktop sticky ASCII preview stage with live packet flow (Yannick Gregoire + OpenCode role) */}
       <aside
         class="hidden lg:sticky lg:top-24 lg:block"
-        aria-label="Preview arsitektur ASCII project"
+        aria-label="Interactive ASCII architecture preview"
       >
         <div class="diagram-panel overflow-hidden">
           <div class="diagram-panel-header flex items-center justify-between gap-2 px-4 py-2.5 font-mono text-[11px]">
@@ -100,13 +103,14 @@ const initialProject = SELECTED_PROJECTS[0];
           <div class="flex min-h-[296px] items-center justify-center overflow-hidden px-4 py-5">
             <pre
               id="work-preview-ascii"
+              data-ascii-flow
               aria-hidden="true"
               class="m-0 font-mono text-[11px] leading-[1.32] select-none"
             >{initialProject.previewAscii}</pre>
           </div>
           <div class="flex items-center justify-between border-t border-[#2E2C29] px-4 py-2 font-mono text-[11px] text-[#A19B93]">
-            <span>Hover atau fokus baris untuk preview</span>
-            <span>[ASCII]</span>
+            <span>Hover or focus a row to scramble</span>
+            <span>[LIVE ASCII]</span>
           </div>
         </div>
       </aside>

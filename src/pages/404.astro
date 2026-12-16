@@ -4,8 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title={`404 / Pluto Tersesat / ${SITE.handle}`}
-  description="Halaman yang dicari tidak ditemukan di orbit yayayapluto."
+  title={`404 / Lost Pluto / ${SITE.handle}`}
+  description="The page you are looking for drifted out of yayayapluto's orbit."
   canonicalPath="/404"
   noindex={true}
 >
@@ -13,23 +13,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p class="font-mono text-xs text-accent">[404] ORBIT NOT FOUND</p>
 
     <h1 class="mt-4 font-sans text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-      Pluto tersesat di luar lintasan.
+      Pluto drifted off orbit.
     </h1>
 
     <p class="mt-4 max-w-[54ch] text-base leading-relaxed text-muted">
-      Halaman yang lo buka tidak ada di situs ini atau alamatnya sudah berubah. Kembali ke beranda untuk melihat daftar project dan eksperimen.
+      The page you opened does not exist here or the address changed. Head back home to browse the projects and lab experiments.
     </p>
 
     <div class="mt-8 w-full max-w-md border border-line bg-surface/65 p-5" aria-hidden="true">
-      <pre class="m-0 overflow-hidden font-mono text-xs leading-[1.35] text-ink sm:text-sm">{SITE.lostPlutoAscii}</pre>
+      <pre
+        data-ascii-404
+        class="m-0 overflow-hidden font-mono text-xs leading-[1.35] text-ink sm:text-sm"
+      >{SITE.lostPlutoAscii}</pre>
     </div>
 
     <div class="mt-8 flex flex-wrap items-center gap-3">
       <a href="/" class="btn-primary">
-        <span>Kembali ke beranda</span>
+        <span data-scramble>Back home</span>
       </a>
       <a href="/#work" class="btn-secondary">
-        <span>Lihat Selected Work</span>
+        <span data-scramble>See Selected Work</span>
       </a>
     </div>
   </section>

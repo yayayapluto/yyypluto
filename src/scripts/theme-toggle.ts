@@ -22,7 +22,7 @@ function applyTheme(theme: Theme): void {
   if (btn) {
     btn.setAttribute(
       'aria-label',
-      theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap',
+      theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
     );
   }
 

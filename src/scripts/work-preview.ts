@@ -1,70 +1,64 @@
 import { scrambleAscii } from '../lib/pluto-ascii';
+import { isGlobalMotionActive } from './motion-state';
 
 function initWorkPreview(): void {
-  const rows = document.querySelectorAll<HTMLAnchorElement>('[data-work-row]');
-  const titleNode = document.getElementById('work-preview-title');
-  const contextNode = document.getElementById('work-preview-context');
-  const asciiNode = document.getElementById('work-preview-ascii');
+  const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-work-row]'));
+  const asciiEl = document.getElementById('work-preview-ascii');
+  const titleEl = document.getElementById('work-preview-title');
+  const contextEl = document.getElementById('work-preview-context');
 
-  if (!rows.length || !titleNode || !contextNode || !asciiNode) return;
+  if (!rows.length || !asciiEl || !titleEl || !contextEl) return;
 
-  const titleEl: HTMLElement = titleNode;
-  const contextEl: HTMLElement = contextNode;
-  const asciiEl: HTMLElement = asciiNode;
+  const previewAsciiEl: HTMLElement = asciiEl;
+  const previewTitleEl: HTMLElement = titleEl;
+  const previewContextEl: HTMLElement = contextEl;
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let activeIndex = '0';
-  let animRaf = 0;
+  let activeIndex = 0;
+  let rafId = 0;
 
-  function showPreview(row: HTMLAnchorElement, instant: boolean): void {
-    const idx = row.dataset.projectIndex ?? '0';
-    if (idx === activeIndex) return;
-    activeIndex = idx;
+  function showProject(row: HTMLAnchorElement, index: number): void {
+    if (index === activeIndex) return;
+    activeIndex = index;
 
-    const nextTitle = row.dataset.previewTitle ?? '';
-    const nextContext = row.dataset.previewContext ?? '';
-    const nextAscii = row.dataset.previewAscii ?? '';
+    const targetAscii = row.dataset.previewAscii || '';
+    const targetTitle = row.dataset.previewTitle || '';
+    const targetContext = row.dataset.previewContext || '';
 
-    titleEl.textContent = nextTitle;
-    contextEl.textContent = nextContext;
+    previewTitleEl.textContent = targetTitle;
+    previewContextEl.textContent = targetContext;
+    previewAsciiEl.dataset.baseAscii = targetAscii;
 
-    if (animRaf !== 0) {
-      window.cancelAnimationFrame(animRaf);
-      animRaf = 0;
-    }
+    window.cancelAnimationFrame(rafId);
 
-    // Keyboard focus and reduced-motion switch immediately without scramble delay
-    if (instant || reducedMotion.matches) {
-      asciiEl.textContent = nextAscii;
+    if (!isGlobalMotionActive()) {
+      previewAsciiEl.dataset.scrambling = '0';
+      previewAsciiEl.textContent = targetAscii;
       return;
     }
 
-    const start = performance.now();
-    const duration = 180;
-    const seed = Number(idx) + 3;
+    previewAsciiEl.dataset.scrambling = '1';
+    const startTime = performance.now();
+    const duration = 220;
+    const seed = index + 1;
 
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
-      asciiEl.textContent = scrambleAscii(nextAscii, progress, seed);
+    function step(now: number): void {
+      const progress = Math.min(1, (now - startTime) / duration);
+      previewAsciiEl.textContent = scrambleAscii(targetAscii, progress, seed);
       if (progress < 1) {
-        animRaf = window.requestAnimationFrame(step);
+        rafId = window.requestAnimationFrame(step);
       } else {
-        animRaf = 0;
+        previewAsciiEl.textContent = targetAscii;
+        previewAsciiEl.dataset.scrambling = '0';
+        rafId = 0;
       }
-    };
+    }
 
-    animRaf = window.requestAnimationFrame(step);
+    rafId = window.requestAnimationFrame(step);
   }
 
-  rows.forEach((row) => {
-    row.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse') {
-        showPreview(row, false);
-      }
-    });
-    row.addEventListener('focus', () => {
-      showPreview(row, true);
-    });
+  rows.forEach((row, index) => {
+    row.addEventListener('pointerenter', () => showProject(row, index));
+    row.addEventListener('focus', () => showProject(row, index));
   });
 }
 
