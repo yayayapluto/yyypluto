@@ -5,7 +5,7 @@ import { SITE } from '../data/site';
 
 <section
   data-chapter="CH.03 // CRAFT"
-  class="pt-12 pb-24 sm:pt-16 sm:pb-32"
+  class="pt-16 pb-24 sm:pt-20 sm:pb-32"
   aria-labelledby="heading-capabilities"
 >
   <AsciiDivider marker="03" label="Capabilities" id="capabilities" />
@@ -29,15 +29,27 @@ import { SITE } from '../data/site';
       </span>
     </div>
 
-    {/* Card-free editorial specification ledger (Aino + Yannick hairline grid) */}
-    <ol data-gsap-stagger class="mt-14 border-t border-line" role="list">
+    {/* Clip-path mask reveal + scroll-scrubbed active focus ledger */}
+    <ol class="mt-14 border-t border-line" role="list">
       {
-        SITE.capabilities.map((cap) => (
-          <li class="grid gap-4 border-b border-line py-7 sm:py-9 lg:grid-cols-[72px_260px_1fr_320px] lg:items-baseline lg:gap-8">
+        SITE.capabilities.map((cap, idx) => (
+          <li
+            data-cap-row
+            data-gsap-clip
+            class:list={[
+              'cap-row grid gap-4 border-b border-line py-7 pl-4 transition-colors duration-200 sm:py-9 lg:grid-cols-[72px_250px_1fr_320px] lg:items-baseline lg:gap-8',
+              idx === 0 && 'is-focus',
+            ]}
+          >
             <span class="tabular-nums-mono text-xs text-accent">[{cap.code}]</span>
-            <h3 class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-              {cap.title}
-            </h3>
+            <div>
+              <h3 class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+                {cap.title}
+              </h3>
+              <p class="mt-1 font-mono text-[11px] text-muted">
+                Applied in: {cap.usedIn.join(', ')}
+              </p>
+            </div>
             <p class="max-w-[52ch] text-sm leading-relaxed text-muted sm:text-base">
               {cap.summary}
             </p>
@@ -50,3 +62,14 @@ import { SITE } from '../data/site';
     </ol>
   </div>
 </section>
+
+<style>
+  .cap-row {
+    border-left: 2px solid transparent;
+  }
+
+  .cap-row.is-focus {
+    border-left-color: var(--accent);
+    background-color: color-mix(in srgb, var(--surface) 45%, transparent);
+  }
+</style>

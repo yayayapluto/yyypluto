@@ -29,7 +29,7 @@ import { SITE } from '../data/site';
           </p>
         </div>
 
-        {/* Scroll-linked storytelling timeline with live burnt-orange progress rail */}
+        {/* Scroll-linked storytelling timeline with burnt-orange progress spine + milestone focus */}
         <div class="relative mt-14 pl-6 sm:pl-8" data-gsap-timeline>
           <div class="absolute top-2 bottom-2 left-0 w-px bg-line" aria-hidden="true">
             <div
@@ -40,8 +40,14 @@ import { SITE } from '../data/site';
 
           <ol data-gsap-stagger class="border-t border-line" role="list">
             {
-              SITE.about.timeline.map((step) => (
-                <li class="grid gap-2 border-b border-line py-6 sm:grid-cols-[56px_220px_1fr] sm:items-baseline sm:gap-5">
+              SITE.about.timeline.map((step, idx) => (
+                <li
+                  data-timeline-step
+                  class:list={[
+                    'timeline-step grid gap-2 border-b border-line py-6 transition-opacity duration-200 sm:grid-cols-[56px_220px_1fr] sm:items-baseline sm:gap-5',
+                    idx === 0 && 'is-active',
+                  ]}
+                >
                   <span class="tabular-nums-mono text-xs text-accent">{step.marker}</span>
                   <span class="font-sans text-base font-semibold text-ink">{step.stage}</span>
                   <p class="text-sm leading-relaxed text-muted sm:text-[15px]">{step.detail}</p>
@@ -55,7 +61,7 @@ import { SITE } from '../data/site';
       {/* Card-free editorial Now column separated by hairline */}
       <aside
         id="now"
-        data-gsap-fade
+        data-gsap-clip
         aria-labelledby="heading-now"
         class="border-t border-line pt-8 lg:sticky lg:top-24 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12"
       >
@@ -85,3 +91,15 @@ import { SITE } from '../data/site';
     </div>
   </div>
 </section>
+
+<style>
+  @media (min-width: 1024px) {
+    .timeline-step {
+      opacity: 0.55;
+    }
+
+    .timeline-step.is-active {
+      opacity: 1;
+    }
+  }
+</style>

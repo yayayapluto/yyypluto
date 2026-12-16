@@ -3,6 +3,19 @@ export interface RepoLink {
   url: string;
 }
 
+export interface ProjectStoryStep {
+  code: string;
+  title: string;
+  detail: string;
+  telemetry: string;
+  activeLines: number[];
+}
+
+export interface StackRole {
+  layer: string;
+  tech: string;
+}
+
 export interface ProjectItem {
   index: string;
   slug: string;
@@ -14,7 +27,10 @@ export interface ProjectItem {
   generalOverview: string;
   problem: string;
   howItWorks: string[];
+  walkthroughLines: number[][];
+  storySteps: ProjectStoryStep[];
   stack: string[];
+  stackRoles: StackRole[];
   technicalHighlight: string;
   repos: RepoLink[];
   previewTitle: string;
@@ -44,7 +60,45 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
       'Once reserved, the API writes the order and an outbox event inside one MongoDB transaction; an Outbox Publisher pushes jobs to BullMQ using deterministic jobIds.',
       'Workers process payments behind a circuit breaker, store generated QR tickets in MinIO/S3, and stream live order updates back over SSE.',
     ],
+    walkthroughLines: [
+      [0, 1, 2, 3, 4],
+      [5, 6, 7, 8, 9, 10, 11],
+      [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+      [21, 22, 23, 24, 25, 26, 27],
+    ],
+    storySteps: [
+      {
+        code: '01',
+        title: 'Surge hits checkout',
+        detail:
+          'Thousands of buyers hit tixwar-web at the same second, routed through Nginx to stateless Bun/Express APIs.',
+        telemetry: 'INGRESS: POST /orders -> NGINX -> API x3',
+        activeLines: [0, 1, 2, 3],
+      },
+      {
+        code: '02',
+        title: 'Atomic Redis Lua gate',
+        detail:
+          'A single atomic Lua script decrements tier stock in Redis before any database write, making overselling impossible.',
+        telemetry: 'REDIS LUA: stock:vip -1 ATOMIC [OK]',
+        activeLines: [4, 5, 6, 7, 8, 9, 10],
+      },
+      {
+        code: '03',
+        title: 'Outbox, BullMQ & QR issue',
+        detail:
+          'Orders and outbox events commit in one MongoDB transaction; BullMQ workers settle payment behind a circuit breaker and emit QR via SSE.',
+        telemetry: 'BULLMQ WORKER: PAID -> QR STORED + SSE',
+        activeLines: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+      },
+    ],
     stack: ['Bun', 'TypeScript', 'Express 5', 'MongoDB', 'Redis', 'BullMQ', 'React 19', 'OpenAPI'],
+    stackRoles: [
+      { layer: 'Runtime & API', tech: 'Bun / TypeScript / Express 5 / OpenAPI' },
+      { layer: 'Atomic Stock Gate', tech: 'Redis 7 + Lua Scripts / Idempotency-Key' },
+      { layer: 'Persistence & Queue', tech: 'MongoDB 7 Outbox / BullMQ Workers' },
+      { layer: 'Client & Delivery', tech: 'React 19 / Nginx / MinIO QR / SSE' },
+    ],
     technicalHighlight:
       'Combining an atomic Redis Lua stock gate with a MongoDB transactional outbox and isolated BullMQ workers keeps inventory exact. Idempotency keys block duplicate orders, while a circuit breaker protects workers if the payment gateway degrades.',
     repos: [
@@ -130,7 +184,45 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
       'The LPR service runs ALPR models (YOLO + CCT ONNX with OpenCV), uploads annotated captures to S3 storage, and returns plate text with a confidence score.',
       'parkieee-api records entry/exit transactions, OCR review queues, and cash or Midtrans QRIS payments in PostgreSQL while broadcasting live updates via SSE.',
     ],
+    walkthroughLines: [
+      [0, 1, 2, 3],
+      [4, 5, 6, 7, 8, 9, 10, 11, 12],
+      [8, 9, 10, 11, 12, 13, 14],
+      [5, 6, 7, 8, 9, 10, 11, 12],
+    ],
+    storySteps: [
+      {
+        code: '01',
+        title: 'Gate capture & auth guard',
+        detail:
+          'Vehicle reaches the gate; camera snapshots hit parkieee-api (Go + Fiber) verified by JWT and RBAC role guards.',
+        telemetry: 'GATE API: JWT + RBAC VERIFIED [200]',
+        activeLines: [0, 1, 2, 3],
+      },
+      {
+        code: '02',
+        title: 'Isolated LPR OCR service',
+        detail:
+          'Heavy plate detection runs in a separate Python FastAPI + fast-alpr service, uploading annotated captures to S3.',
+        telemetry: 'POST /detect-plate -> B 1343 PLT (0.99)',
+        activeLines: [4, 5, 6, 7, 8, 9, 10],
+      },
+      {
+        code: '03',
+        title: 'Ledger, QRIS & operator SSE',
+        detail:
+          'Transactions, OCR confidence review, and Midtrans QRIS settlements persist in PostgreSQL with live SSE updates.',
+        telemetry: 'POSTGRESQL: TX COMMITTED + SSE PUSH',
+        activeLines: [11, 12, 13, 14, 15, 16],
+      },
+    ],
     stack: ['Go', 'Fiber', 'GORM', 'PostgreSQL', 'JWT', 'RBAC', 'FastAPI', 'OpenCV', 'ALPR OCR'],
+    stackRoles: [
+      { layer: 'Core Transactional API', tech: 'Go 1.24 / Fiber v2 / JWT + RBAC' },
+      { layer: 'Isolated Vision Microservice', tech: 'Python / FastAPI / OpenCV / fast-alpr ONNX' },
+      { layer: 'Storage & Persistence', tech: 'PostgreSQL / GORM / S3 Annotated Captures' },
+      { layer: 'Payments & Telemetry', tech: 'Midtrans QRIS / SSE Live Feed / Prometheus' },
+    ],
     technicalHighlight:
       'Splitting the Go/Fiber transactional API from the Python/FastAPI inference service lets each scale independently. If S3 image upload fails, detected plate text still returns cleanly to the gate while Prometheus tracks inference latency.',
     repos: [
@@ -202,6 +294,38 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
       'Assembles characters into words, runs KBBI dictionary correction on hand pauses, and builds clean readable sentences.',
       'Draws live subtitle overlays to a virtual camera (Unity Capture / OBS) while sending offline Piper TTS voice output to a VB-Cable virtual microphone.',
     ],
+    walkthroughLines: [
+      [0, 1, 2, 3],
+      [4, 5, 6, 7, 8, 9],
+      [10, 11, 12, 13, 14, 15],
+      [16, 17, 18, 19, 20, 21, 22, 23],
+    ],
+    storySteps: [
+      {
+        code: '01',
+        title: 'Local webcam & hand crop',
+        detail:
+          'Captures webcam frames locally, locates hands via MediaPipe Hands, and normalizes a padded 260x260 crop.',
+        telemetry: 'MEDIAPIPE: HAND LOCKED -> 260x260 CROP',
+        activeLines: [0, 1, 2, 3],
+      },
+      {
+        code: '02',
+        title: 'A-Z classification & smoothing',
+        detail:
+          'Classifies BISINDO letters through a 4-of-5 frame smoother and runs KBBI word correction when hands pause.',
+        telemetry: 'SMOOTHER 4/5 + KBBI: "HALO" LOCKED',
+        activeLines: [4, 5, 6, 7, 8, 9],
+      },
+      {
+        code: '03',
+        title: 'Virtual camera & offline voice',
+        detail:
+          'Renders live subtitles onto a virtual camera for Zoom/Meet while speaking sentences locally via Piper TTS + VB-Cable.',
+        telemetry: 'VCAM OVERLAY + PIPER TTS -> ZERO CLOUD',
+        activeLines: [10, 11, 12, 13, 14],
+      },
+    ],
     stack: [
       'Python',
       'MediaPipe',
@@ -210,6 +334,12 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
       'PySide6',
       'Piper TTS',
       'Virtual Cam',
+    ],
+    stackRoles: [
+      { layer: 'Hand Tracking', tech: 'Python / OpenCV / MediaPipe Hands' },
+      { layer: 'Recognition & Smoothing', tech: 'EfficientNet-B3 / 4-of-5 Smoother / KBBI' },
+      { layer: 'Desktop App & Video Out', tech: 'PySide6 / Unity Capture / OBS Virtual Cam' },
+      { layer: 'Offline Speech Out', tech: 'Piper TTS (dedicated audio thread) / VB-Cable' },
     ],
     technicalHighlight:
       'The entire pipeline runs 100% locally in one app with dedicated video and audio threads so speech synthesis never stalls camera frames. A 4-of-5 smoother plus KBBI dictionary lookup eliminates noisy frame-by-frame jitter.',
@@ -288,6 +418,38 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
       'Students browse active portions, reserve in the web app, and show a pickup QR code at the canteen counter to scan and pay on site.',
       'Supabase PostgreSQL with Row Level Security (RLS) isolates student, tenant, and admin views while tracking rescued portions.',
     ],
+    walkthroughLines: [
+      [0, 1, 2, 3, 4],
+      [5, 6, 7, 8, 9, 10, 11, 12],
+      [13, 14, 15, 16, 17],
+      [18, 19, 20, 21, 22, 23],
+    ],
+    storySteps: [
+      {
+        code: '01',
+        title: 'Canteen lists surplus meals',
+        detail:
+          'Tenants post remaining cooked portions with cooking timestamp, allergen notes, and roughly a 45% campus discount.',
+        telemetry: 'TENANT POST: ~45% OFF + COOK TIMESTAMP',
+        activeLines: [0, 1, 2, 3],
+      },
+      {
+        code: '02',
+        title: 'Safe TTL & Supabase RLS',
+        detail:
+          'Only meals inside the 120-240 minute post-cook window stay visible; PostgreSQL RLS isolates student, tenant, and admin access.',
+        telemetry: 'PG RLS: 3 ROLES ISOLATED // TTL ACTIVE',
+        activeLines: [4, 5, 6, 7, 8, 9],
+      },
+      {
+        code: '03',
+        title: 'Reserve & QR counter pickup',
+        detail:
+          'Students reserve in the PWA and scan their pickup QR code directly at the canteen counter to pay on site.',
+        telemetry: 'QR SCAN: PORTION RESCUED + LOGGED',
+        activeLines: [10, 11],
+      },
+    ],
     stack: [
       'TypeScript',
       'Next.js',
@@ -296,6 +458,12 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
       'Supabase',
       'PostgreSQL RLS',
       'PWA',
+    ],
+    stackRoles: [
+      { layer: 'Web App & Offline Shell', tech: 'Next.js / React 19 / TypeScript / PWA' },
+      { layer: 'Styling & Responsive UI', tech: 'Tailwind CSS / Role Proxy Routes' },
+      { layer: 'Database & Access Isolation', tech: 'Supabase / PostgreSQL Row Level Security' },
+      { layer: 'Media & Pickup Flow', tech: 'WebP Storage / QR Verification / CSV Export' },
     ],
     technicalHighlight:
       'Food-safety rules (120-240 minute post-cook selling windows, listing constraints, allergen metadata) and three-role isolation (student, tenant, admin) are enforced directly at the database layer via PostgreSQL RLS, paired with PWA offline fallback.',

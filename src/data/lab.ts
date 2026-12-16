@@ -4,6 +4,7 @@ export interface LabItem {
   stack: string[];
   url: string;
   tag: 'Desktop' | 'CLI' | 'Hybrid' | 'Web' | 'Terminal';
+  miniAscii: string;
 }
 
 export const LAB_ITEMS: LabItem[] = [
@@ -14,6 +15,12 @@ export const LAB_ITEMS: LabItem[] = [
     stack: ['Rust', 'eframe', 'egui'],
     url: 'https://github.com/yayayapluto/mdview',
     tag: 'Desktop',
+    miniAscii: [
+      '# README.md   |  RENDERED VIEW',
+      '------------- | --------------',
+      '## Live Sync  |  LIVE SYNC    ',
+      '[watch: on]   |  rust / egui  ',
+    ].join('\n'),
   },
   {
     name: 'metatool',
@@ -22,6 +29,12 @@ export const LAB_ITEMS: LabItem[] = [
     stack: ['Python', 'Rich', 'Textual'],
     url: 'https://github.com/yayayapluto/metatool',
     tag: 'CLI',
+    miniAscii: [
+      '$ metatool scrub report.docx  ',
+      '- Author   : [STRIPPED]       ',
+      '- GPS/EXIF : [STRIPPED]       ',
+      'STATUS     : CLEAN + VALID    ',
+    ].join('\n'),
   },
   {
     name: 'local-anydoc',
@@ -30,6 +43,12 @@ export const LAB_ITEMS: LabItem[] = [
     stack: ['HTML', 'WASM', 'Python', 'Docker'],
     url: 'https://github.com/yayayapluto/local-anydoc',
     tag: 'Hybrid',
+    miniAscii: [
+      '[DOCX/PDF] -> [BROWSER WASM]  ',
+      '                 |            ',
+      '        scan? -> [DOCKER OCR] ',
+      'OUTPUT     -> clean-output.md ',
+    ].join('\n'),
   },
   {
     name: 'web_pilketos_tb',
@@ -38,6 +57,12 @@ export const LAB_ITEMS: LabItem[] = [
     stack: ['PHP', 'Laravel', 'Blade', 'CSS'],
     url: 'https://github.com/yayayapluto/web_pilketos_tb',
     tag: 'Web',
+    miniAscii: [
+      'BALLOT // WINDOW: OPEN        ',
+      'CAND.01  [##########..]  54%  ',
+      'CAND.02  [########....]  46%  ',
+      'VOTER  : VERIFIED SINGLE VOTE ',
+    ].join('\n'),
   },
   {
     name: 'GachaQuest',
@@ -46,6 +71,12 @@ export const LAB_ITEMS: LabItem[] = [
     stack: ['C11', 'ANSI TUI'],
     url: 'https://github.com/yayayapluto/uas-gacha-quest',
     tag: 'Terminal',
+    miniAscii: [
+      '+-----------+  HP  [####..]   ',
+      '| . . . * . |  FLOOR 03       ',
+      '| . @ . . . |  SEED #4A1F     ',
+      '+-----------+  SAVE: ATOMIC   ',
+    ].join('\n'),
   },
   {
     name: 'Pokemon Catcher',
@@ -54,5 +85,11 @@ export const LAB_ITEMS: LabItem[] = [
     stack: ['Bun', 'TypeScript', 'PokeAPI'],
     url: 'https://github.com/yayayapluto/Mini-Project-Vtech-Pokemon-Catcher',
     tag: 'Terminal',
+    miniAscii: [
+      'WILD PIKACHU          LV.14   ',
+      'HP  [######....]      62%     ',
+      '> [CATCH]   [BAG]   [RUN]     ',
+      'DATA: POKEAPI + OFFLINE CACHE ',
+    ].join('\n'),
   },
 ];

@@ -8,6 +8,7 @@ export interface CapabilityGroup {
   title: string;
   summary: string;
   items: string[];
+  usedIn: string[];
 }
 
 export interface TimelineItem {
@@ -47,6 +48,7 @@ export const SITE = {
       summary:
         'Designing clean endpoint contracts, authentication, role guards, and reliable HTTP services.',
       items: ['TypeScript', 'Bun', 'Go', 'Fiber', 'Express', 'FastAPI', 'JWT & RBAC', 'OpenAPI'],
+      usedIn: ['TixWar', 'Parkieee'],
     },
     {
       code: 'B',
@@ -63,6 +65,7 @@ export const SITE = {
         'Outbox Pattern',
         'SSE',
       ],
+      usedIn: ['TixWar', 'Parkieee', 'Seporsi Terakhir'],
     },
     {
       code: 'C',
@@ -70,6 +73,7 @@ export const SITE = {
       summary:
         'Wiring cameras, computer vision, and document readers into local pipelines or isolated services.',
       items: ['Python', 'MediaPipe', 'OpenCV', 'ALPR / OCR', 'Piper TTS', 'Docker', 'S3 Storage'],
+      usedIn: ['Parkieee', 'IsyaratKu', 'local-anydoc'],
     },
     {
       code: 'D',
@@ -77,6 +81,7 @@ export const SITE = {
       summary:
         'Shipping static sites, campus web apps, lightweight desktop viewers, and terminal utilities.',
       items: ['Astro', 'Next.js', 'React', 'Tailwind CSS', 'Rust (egui)', 'C11 TUI', 'Laravel'],
+      usedIn: ['Seporsi Terakhir', 'mdview', 'metatool', 'GachaQuest'],
     },
   ] satisfies CapabilityGroup[],
   about: {

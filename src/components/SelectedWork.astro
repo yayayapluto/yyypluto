@@ -1,173 +1,288 @@
 ---
 import AsciiDivider from './AsciiDivider.astro';
 import { SELECTED_PROJECTS } from '../data/projects';
-import { renderWorkShader } from '../lib/work-shaders';
 
-const initialProject = SELECTED_PROJECTS[0];
-const initialShader = renderWorkShader('tixwar', 56, 26, 0.35);
+const serializedProjects = JSON.stringify(
+  SELECTED_PROJECTS.map((p) => ({
+    index: p.index,
+    slug: p.slug,
+    name: p.name,
+    year: p.year,
+    context: p.context,
+    tagline: p.tagline,
+    stack: p.stack.slice(0, 6),
+    previewTitle: p.previewTitle,
+    previewAscii: p.previewAscii,
+    storySteps: p.storySteps,
+    primaryRepoUrl: p.repos[0]?.url || '',
+    primaryRepoLabel: p.repos[0]?.label || '',
+  })),
+);
+
+const first = SELECTED_PROJECTS[0];
+const firstLines = first.previewAscii.split('\n');
+const firstActiveSet = new Set(first.storySteps[0].activeLines);
 ---
 
 <section
+  id="work-story-section"
   data-chapter="CH.01 // SYSTEMS"
-  class="pt-20 pb-24 sm:pt-28 sm:pb-32"
+  class="pt-16 pb-16 sm:pt-24 lg:pt-20 lg:pb-0"
   aria-labelledby="heading-work"
 >
   <AsciiDivider marker="01" label="Selected Work" id="work" />
 
-  <div class="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:mt-16 lg:px-12">
-    <div data-gsap-fade class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-      <div class="max-w-3xl">
-        <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
-          [/> chapter 01 / systems shipped]
-        </p>
-        <h2
-          id="heading-work"
-          data-gsap-decode
-          class="mt-3 font-sans text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink"
-        >
-          Four systems built to hold up under real load.
-        </h2>
-      </div>
-      <span class="tabular-nums-mono text-xs text-muted">
-        01 .. 04 / SELECTED
-      </span>
-    </div>
-
-    <div class="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:gap-16">
-      <ol data-gsap-stagger class="border-t border-line" role="list">
-        {
-          SELECTED_PROJECTS.map((project, idx) => (
-            <li class="border-b border-line">
-              <a
-                href={`/work/${project.slug}`}
-                data-work-row
-                data-project-index={String(idx)}
-                data-project-slug={project.slug}
-                data-preview-title={project.previewTitle}
-                data-preview-context={`${project.year} / ${project.context}`}
-                data-cursor="[ VIEW ]"
+  {/* Desktop pinned 100svh interactive storytelling stage (zero random ASCII) */}
+  <div
+    id="work-pin-stage"
+    class="hidden lg:flex lg:min-h-[calc(100svh-68px)] lg:flex-col lg:justify-center"
+    data-projects-json={serializedProjects}
+  >
+    <div class="mx-auto w-full max-w-[1440px] px-12 py-8">
+      {/* Top interactive chapter switcher + live scroll progress */}
+      <div class="flex items-center justify-between gap-6 border-b border-line pb-5">
+        <div class="flex items-center gap-2" role="tablist" aria-label="Selected Work chapters">
+          {
+            SELECTED_PROJECTS.map((project, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-work-tab={String(idx)}
+                aria-selected={idx === 0 ? 'true' : 'false'}
                 class:list={[
-                  'work-row group block py-9 pl-3.5 transition-colors duration-200 sm:px-4 sm:py-11',
-                  idx === 0 && 'is-active',
+                  'work-tab inline-flex min-h-[44px] items-center gap-2 px-3 font-mono text-xs transition-colors duration-150',
+                  idx === 0 ? 'is-active text-ink' : 'text-muted hover:text-ink',
                 ]}
               >
-                <div class="flex items-start justify-between gap-6">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
-                      <span class="text-accent">[/{project.index}]</span>
-                      <span>{project.year}</span>
-                      <span>/</span>
-                      <span>{project.context}</span>
-                    </div>
+                <span class="text-accent">[/{project.index}]</span>
+                <span>{project.name}</span>
+              </button>
+            ))
+          }
+        </div>
 
-                    <h3
-                      class="mt-3 font-sans text-[clamp(1.85rem,3.4vw,3.15rem)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink transition-colors duration-150 group-hover:text-accent group-focus-visible:text-accent"
-                      data-scramble
-                    >
-                      {project.name}
-                    </h3>
+        <div class="flex items-center gap-4 font-mono text-[11px] text-muted">
+          <span id="work-story-counter" class="tabular-nums-mono text-ink">01 / 04</span>
+          <div class="h-px w-28 overflow-hidden bg-line" aria-hidden="true">
+            <div id="work-story-bar" class="h-full w-full origin-left scale-x-25 bg-accent"></div>
+          </div>
+        </div>
+      </div>
 
-                    <p class="mt-3 max-w-[54ch] text-sm leading-relaxed text-muted sm:text-base">
-                      {project.tagline}
-                    </p>
+      {/* Main 2-column storytelling spread: Narrative left, Real Interactive ASCII Blueprint right */}
+      <div class="mt-10 grid grid-cols-[1.02fr_0.98fr] items-center gap-14">
+        <div class="min-w-0">
+          <div class="flex items-center gap-3 font-mono text-xs text-muted">
+            <span id="work-story-code" class="text-accent">[/{first.index}]</span>
+            <span id="work-story-meta">{first.year} / {first.context}</span>
+          </div>
 
-                    <p class="mt-5 font-mono text-[11px] leading-relaxed text-muted">
-                      {project.stack.slice(0, 6).join(' / ')}
-                    </p>
-                  </div>
+          <h2
+            id="heading-work"
+            class="mt-3 font-sans text-[clamp(2.6rem,4.6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink"
+          >
+            <span id="work-story-name">{first.name}</span>
+          </h2>
 
-                  <span
-                    class="work-row-arrow mt-2 inline-flex h-10 w-10 shrink-0 items-center justify-center font-mono text-base text-muted transition-transform duration-200 group-hover:text-accent group-focus-visible:text-accent"
-                    aria-hidden="true"
-                  >
-                    -&gt;
-                  </span>
-                </div>
+          <p id="work-story-tagline" class="mt-4 max-w-[52ch] text-base leading-relaxed text-muted">
+            {first.tagline}
+          </p>
 
-                {/* Compact static ASCII strip on mobile/tablet */}
-                <div
-                  class="mt-5 overflow-x-auto border-l-2 border-accent/70 bg-surface/55 px-3.5 py-2.5 lg:hidden"
-                  aria-hidden="true"
+          {/* 3 Scroll-Synced & Clickable Story Beats */}
+          <div class="mt-8 border-t border-line" role="list" aria-label="System walkthrough steps">
+            {
+              first.storySteps.map((step, sIdx) => (
+                <button
+                  type="button"
+                  data-story-step={String(sIdx)}
+                  class:list={[
+                    'story-step-btn flex w-full items-start gap-4 border-b border-line py-4 text-left transition-colors duration-150',
+                    sIdx === 0 ? 'is-active' : 'opacity-60 hover:opacity-90',
+                  ]}
                 >
-                  <pre class="m-0 w-fit font-mono text-[9.5px] leading-[1.3] text-ink/85 sm:text-[11px]">{project.mobileAsciiStrip}</pre>
-                </div>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
+                  <span class="tabular-nums-mono mt-0.5 shrink-0 font-mono text-xs text-accent">
+                    {step.code}
+                  </span>
+                  <span class="min-w-0">
+                    <span data-step-title class="block font-sans text-sm font-semibold text-ink">
+                      {step.title}
+                    </span>
+                    <span data-step-detail class="mt-1 block text-xs leading-relaxed text-muted">
+                      {step.detail}
+                    </span>
+                  </span>
+                </button>
+              ))
+            }
+          </div>
 
-      {/* Large sticky half-screen live generative ASCII shader stage (Yannick + Aino + OpenCode) */}
-      <aside
-        data-gsap-panel
-        class="hidden lg:sticky lg:top-24 lg:block"
-        aria-label="Live generative ASCII project visual stage"
-      >
+          <p id="work-story-stack" class="mt-5 font-mono text-[11px] text-muted">
+            {first.stack.slice(0, 6).join(' / ')}
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2">
+            <a
+              id="work-story-detail-link"
+              href={`/work/${first.slug}`}
+              data-cursor="[ OPEN ]"
+              class="editorial-cta editorial-cta-accent"
+            >
+              <span aria-hidden="true">[</span>
+              <span data-scramble>Open full case study</span>
+              <span aria-hidden="true">-&gt; ]</span>
+            </a>
+
+            <a
+              id="work-story-repo-link"
+              href={first.repos[0].url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="editorial-cta"
+            >
+              <span aria-hidden="true">[</span>
+              <span id="work-story-repo-label">GitHub: {first.repos[0].label}</span>
+              <span aria-hidden="true">↗ ]</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Right: REAL Interactive ASCII Architecture Blueprint (Step-Highlighted, Zero Random Art) */}
         <div class="diagram-panel overflow-hidden">
           <div class="diagram-panel-header flex items-center justify-between gap-3 px-5 py-3 font-mono text-[11px]">
             <div class="min-w-0">
-              <div id="work-stage-title" class="diagram-panel-accent font-medium">
-                {initialProject.previewTitle}
+              <div id="work-blueprint-title" class="diagram-panel-accent font-medium">
+                {first.previewTitle}
               </div>
-              <div id="work-stage-context" class="mt-0.5 text-[10px] text-[#A19B93]">
-                {initialProject.year} / {initialProject.context}
+              <div id="work-blueprint-telemetry" class="mt-0.5 truncate text-[10px] text-[#EAE5DB]">
+                {first.storySteps[0].telemetry}
               </div>
             </div>
-            <span id="work-stage-index" class="tabular-nums-mono shrink-0 text-[#EAE5DB]">
-              01 / 04
-            </span>
+            <button
+              id="work-simulate-btn"
+              type="button"
+              data-cursor="[ TRACE ]"
+              class="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 border border-[#3E3B36] px-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EAE5DB] transition-colors duration-150 hover:border-[#F06A35] hover:text-[#F06A35]"
+            >
+              <span aria-hidden="true">&gt;</span>
+              <span>Simulate flow</span>
+            </button>
           </div>
 
-          <div
-            id="work-stage-wrap"
-            class="relative flex h-[470px] w-full items-center justify-center overflow-hidden px-4 py-4"
-            aria-hidden="true"
-          >
-            <pre
-              id="work-stage-fallback"
-              class="m-0 font-mono text-[10.5px] leading-[1.24] text-[#EAE5DB]/90 select-none"
-            >{initialShader}</pre>
-            <canvas
-              id="work-stage-canvas"
-              class="absolute inset-0 block h-full w-full opacity-0"
-            ></canvas>
+          <div class="flex min-h-[410px] items-center justify-center overflow-hidden px-5 py-6">
+            <div
+              id="work-blueprint-lines"
+              aria-hidden="true"
+              class="font-mono text-[11px] leading-[1.36] whitespace-pre select-none xl:text-[11.5px]"
+            >
+              {
+                firstLines.map((line, lIdx) => (
+                  <div
+                    data-bp-line={String(lIdx)}
+                    class={firstActiveSet.has(lIdx) ? 'bp-line is-lit' : 'bp-line'}
+                  >
+                    {line}
+                  </div>
+                ))
+              }
+            </div>
           </div>
 
-          <div class="flex items-center justify-between border-t border-[#2E2C29] px-5 py-2.5 font-mono text-[11px] text-[#A19B93]">
-            <span>Scroll or hover row to morph shader</span>
-            <span>[GENERATIVE ASCII]</span>
+          <div class="flex items-center justify-between border-t border-[#2E2C29] px-5 py-2.5 font-mono text-[10px] text-[#A19B93]">
+            <span>Scroll or click steps 01..03 to trace architecture</span>
+            <span>[7-BIT SYSTEM FLOW]</span>
           </div>
         </div>
-      </aside>
+      </div>
     </div>
+  </div>
+
+  {/* Mobile & Tablet (<lg): Unpinned clean vertical storytelling blocks with clickable step tabs */}
+  <div class="mx-auto mt-10 max-w-[1440px] px-5 sm:px-8 lg:hidden">
+    <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
+      [/> chapter 01 / systems shipped]
+    </p>
+    <p class="mt-3 font-sans text-[clamp(1.85rem,6vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
+      Four systems built to hold up under real load.
+    </p>
+
+    <ol class="mt-10 space-y-12 border-t border-line pt-8" role="list">
+      {
+        SELECTED_PROJECTS.map((project) => (
+          <li class="border-b border-line pb-10">
+            <div class="flex items-center gap-3 font-mono text-xs text-muted">
+              <span class="text-accent">[/{project.index}]</span>
+              <span>{project.year} / {project.context}</span>
+            </div>
+
+            <h3 class="mt-1 font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              <a
+                href={`/work/${project.slug}`}
+                class="inline-flex min-h-[44px] items-center hover:text-accent"
+              >
+                {project.name}
+              </a>
+            </h3>
+
+            <p class="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+              {project.tagline}
+            </p>
+
+            <ol class="mt-5 space-y-2.5 border-l-2 border-accent/60 pl-4" role="list">
+              {project.storySteps.map((step) => (
+                <li>
+                  <span class="font-mono text-[11px] text-accent">{step.code}</span>{' '}
+                  <span class="font-sans text-xs font-semibold text-ink">{step.title}:</span>{' '}
+                  <span class="text-xs leading-relaxed text-muted">{step.detail}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div class="diagram-panel mt-5 overflow-x-auto px-3.5 py-3" aria-hidden="true">
+              <pre class="m-0 w-fit font-mono text-[9.5px] leading-[1.32] text-[#EAE5DB] sm:text-[11px]">{project.mobileAsciiStrip}</pre>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a href={`/work/${project.slug}`} class="editorial-cta editorial-cta-accent">
+                <span aria-hidden="true">[</span>
+                <span>Open case study</span>
+                <span aria-hidden="true">-&gt; ]</span>
+              </a>
+              <a
+                href={project.repos[0].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="editorial-cta"
+              >
+                <span aria-hidden="true">[</span>
+                <span>GitHub</span>
+                <span aria-hidden="true">↗ ]</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>
 
 <style>
-  .work-row {
+  .work-tab {
+    border-bottom: 2px solid transparent;
+  }
+
+  .work-tab.is-active {
+    border-bottom-color: var(--accent);
+  }
+
+  .story-step-btn {
     border-left: 2px solid transparent;
+    padding-left: 0.75rem;
   }
 
-  .work-row.is-active {
+  .story-step-btn.is-active {
     border-left-color: var(--accent);
-  }
-
-  .work-row-arrow {
-    transition: transform 200ms var(--ease-out-expo), color 150ms ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .work-row:hover {
-      background-color: var(--surface);
-    }
-
-    .work-row:hover .work-row-arrow {
-      transform: translateX(6px);
-    }
-  }
-
-  .work-row:focus-visible {
-    background-color: var(--surface);
+    background-color: color-mix(in srgb, var(--surface) 65%, transparent);
+    opacity: 1;
   }
 </style>
 

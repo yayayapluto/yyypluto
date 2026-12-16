@@ -42,6 +42,9 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
             var t = document.querySelector('meta[name="theme-color"]');
             if (t) t.setAttribute('content', '#111110');
           }
+          if (sessionStorage.getItem('pluto-transit')) {
+            document.documentElement.dataset.transit = 'enter';
+          }
         } catch (e) {}
       })();
     </script>
@@ -69,12 +72,37 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
       <slot />
     </main>
     <Footer />
+
+    {/* GSAP ASCII Glyph Curtain for smooth page-to-page transitions */}
+    <div id="ascii-curtain" class="ascii-curtain" aria-hidden="true">
+      <div class="mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 py-10 font-mono text-xs sm:px-12">
+        <div class="flex items-center justify-between text-[#A19B93]">
+          <span>(o)-. YAYAYAPLUTO</span>
+          <span>[7-BIT TRANSIT]</span>
+        </div>
+        <div class="space-y-3">
+          <div id="ascii-curtain-route" class="text-sm uppercase tracking-[0.14em] text-[#F06A35] sm:text-base">
+            [ TRANSIT // LOADING ]
+          </div>
+          <div id="ascii-curtain-rail" class="overflow-hidden whitespace-nowrap tracking-[0.16em] text-[#EAE5DB]/75">
+            ---.:+=*+=:.------------------------------------------------------------
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[#A19B93]">
+          <span>OBJ 134340 PLUTO</span>
+          <span>. : + * #</span>
+        </div>
+      </div>
+    </div>
+
     <div id="smooth-cursor" class="smooth-cursor" aria-hidden="true">
       <div id="smooth-cursor-ring" class="smooth-cursor-ring"></div>
       <div id="smooth-cursor-dot" class="smooth-cursor-dot"></div>
       <span id="smooth-cursor-tag" class="smooth-cursor-tag"></span>
     </div>
+
     <script src="../scripts/theme-toggle.ts"></script>
+    <script src="../scripts/page-transition.ts"></script>
     <script src="../scripts/ascii-fx.ts"></script>
     <script src="../scripts/motion-gsap.ts"></script>
     <script src="../scripts/smooth-cursor.ts"></script>

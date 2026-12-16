@@ -341,6 +341,40 @@
   }
 }
 
+/* Interactive ASCII blueprint step-highlighting (global so dynamic lines stay styled) */
+.bp-line {
+  color: #5e5a54;
+  transition: color 180ms ease;
+}
+
+.bp-line.is-lit {
+  color: #eae5db;
+}
+
+.bp-line.is-lit-accent {
+  color: #f06a35;
+}
+
+/* GSAP ASCII Glyph Curtain for smooth page-to-page transitions */
+.ascii-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background-color: #111110;
+  color: #eae5db;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(100%);
+  will-change: transform, opacity;
+}
+
+:root[data-transit='enter'] .ascii-curtain {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0%);
+}
+
 /* Theme toggle icon visibility purely in CSS to avoid hydration icon flash */
 .theme-icon-moon {
   display: inline-flex;

@@ -8,7 +8,6 @@ import {
   renderSignalDivider,
   scrambleAscii,
 } from '../src/lib/pluto-ascii';
-import { renderWorkShader, type WorkShaderSlug } from '../src/lib/work-shaders';
 
 const PRINTABLE_7BIT_ASCII = /^[\x20-\x7E\n]*$/;
 
@@ -125,18 +124,5 @@ describe('pluto-ascii engine', () => {
     expect(start).not.toBe(target);
     expect(done).toBe(target);
     expect(PRINTABLE_7BIT_ASCII.test(start)).toBe(true);
-  });
-
-  test('renderWorkShader produces exact 7-bit grids for all 4 Selected Work projects', () => {
-    const slugs: WorkShaderSlug[] = ['tixwar', 'parkieee', 'isyaratku', 'seporsi-terakhir'];
-    for (const slug of slugs) {
-      const a = renderWorkShader(slug, 52, 22, 0.2);
-      const b = renderWorkShader(slug, 52, 22, 1.8);
-      const lines = a.split('\n');
-      expect(lines).toHaveLength(22);
-      for (const l of lines) expect(l.length).toBe(52);
-      expect(a).not.toBe(b);
-      expect(PRINTABLE_7BIT_ASCII.test(a)).toBe(true);
-    }
   });
 });

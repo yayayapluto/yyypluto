@@ -40,6 +40,9 @@ describe('portfolio data & content guard', () => {
         expect(parsed.hostname).toBe('github.com');
         expect(parsed.pathname.startsWith('/yayayapluto/')).toBe(true);
       }
+      expect(project.storySteps).toHaveLength(3);
+      expect(project.walkthroughLines).toHaveLength(project.howItWorks.length);
+      expect(project.stackRoles.length).toBeGreaterThan(0);
       expect(PRINTABLE_7BIT_ASCII.test(project.previewAscii)).toBe(true);
       const previewWidths = new Set(project.previewAscii.split('\n').map((l) => l.length));
       expect(previewWidths.size, `Non-uniform previewAscii width in ${project.slug}`).toBe(1);
@@ -61,6 +64,8 @@ describe('portfolio data & content guard', () => {
       expect(parsed.protocol).toBe('https:');
       expect(parsed.hostname).toBe('github.com');
       expect(parsed.pathname.startsWith('/yayayapluto/')).toBe(true);
+      expect(PRINTABLE_7BIT_ASCII.test(item.miniAscii)).toBe(true);
+      expect(item.miniAscii.split('\n')).toHaveLength(4);
     }
   });
 

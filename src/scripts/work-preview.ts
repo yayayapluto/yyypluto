@@ -1,139 +1,228 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { scrambleAscii } from '../lib/pluto-ascii';
-import { renderWorkShader, type WorkShaderSlug } from '../lib/work-shaders';
+import { animateDiagramFlow, scrambleAscii } from '../lib/pluto-ascii';
 import { initGlobalMotion, isGlobalMotionActive, subscribeGlobalMotion } from './motion-state';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function initWorkStage(): void {
+interface StoryStepData {
+  code: string;
+  title: string;
+  detail: string;
+  telemetry: string;
+  activeLines: number[];
+}
+
+interface StoryProjectData {
+  index: string;
+  slug: string;
+  name: string;
+  year: string;
+  context: string;
+  tagline: string;
+  stack: string[];
+  previewTitle: string;
+  previewAscii: string;
+  storySteps: StoryStepData[];
+  primaryRepoUrl: string;
+  primaryRepoLabel: string;
+}
+
+function initWorkStoryDeck(): void {
   initGlobalMotion();
 
-  const rows = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-work-row]'));
-  const canvasNode = document.getElementById('work-stage-canvas') as HTMLCanvasElement | null;
-  const wrapNode = document.getElementById('work-stage-wrap');
-  const fallbackPre = document.getElementById('work-stage-fallback');
-  const titleEl = document.getElementById('work-stage-title');
-  const contextEl = document.getElementById('work-stage-context');
-  const indexEl = document.getElementById('work-stage-index');
+  const stage = document.getElementById('work-pin-stage');
+  if (!stage) return;
 
-  if (!rows.length || !canvasNode || !wrapNode || !titleEl || !contextEl || !indexEl) return;
+  const rawJson = stage.dataset.projectsJson;
+  if (!rawJson) return;
 
-  const ctx = canvasNode.getContext('2d');
-  if (!ctx) return;
+  let projects: StoryProjectData[] = [];
+  try {
+    projects = JSON.parse(rawJson) as StoryProjectData[];
+  } catch {
+    return;
+  }
+  if (!projects.length) return;
 
-  const canvas: HTMLCanvasElement = canvasNode;
-  const wrap: HTMLElement = wrapNode;
-  const context: CanvasRenderingContext2D = ctx;
-  const stageTitle: HTMLElement = titleEl;
-  const stageContext: HTMLElement = contextEl;
-  const stageIndex: HTMLElement = indexEl;
+  const tabs = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-work-tab]'));
+  const stepButtons = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-story-step]'));
+  const counterEl = document.getElementById('work-story-counter');
+  const barEl = document.getElementById('work-story-bar');
+  const codeEl = document.getElementById('work-story-code');
+  const metaEl = document.getElementById('work-story-meta');
+  const nameEl = document.getElementById('work-story-name');
+  const taglineEl = document.getElementById('work-story-tagline');
+  const stackEl = document.getElementById('work-story-stack');
+  const detailLink = document.getElementById('work-story-detail-link') as HTMLAnchorElement | null;
+  const repoLink = document.getElementById('work-story-repo-link') as HTMLAnchorElement | null;
+  const repoLabel = document.getElementById('work-story-repo-label');
+  const bpTitleEl = document.getElementById('work-blueprint-title');
+  const bpTelemetryEl = document.getElementById('work-blueprint-telemetry');
+  const bpLinesHost = document.getElementById('work-blueprint-lines');
+  const simulateBtn = document.getElementById('work-simulate-btn');
 
-  let activeIndex = 0;
-  let activeSlug: WorkShaderSlug = (rows[0].dataset.projectSlug as WorkShaderSlug) || 'tixwar';
-  let phase = 0.35;
-  let cols = 58;
-  let rowsGrid = 26;
-  let fontSize = 10.5;
-  let lineHeight = 14;
+  if (!bpLinesHost) return;
+  const linesContainer: HTMLElement = bpLinesHost;
+
+  let activeProjectIdx = 0;
+  let activeStepIdx = 0;
+  let flowTick = 0;
   let isVisible = false;
-  let lastDraw = 0;
   let rafId = 0;
-  let morphProgress = 1;
-  let morphSeed = 1;
+  let lastTick = 0;
+  let simulateTimers: number[] = [];
+  let pinTrigger: ScrollTrigger | null = null;
+  let baseLines: string[] = projects[0].previewAscii.split('\n');
 
-  function resize(): boolean {
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return false;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    fontSize = rect.width < 460 ? 9.5 : 10.5;
-    lineHeight = Math.round(fontSize * 1.32);
-    const charWidth = fontSize * 0.61;
-    cols = Math.max(34, Math.min(72, Math.floor((rect.width - 24) / charWidth)));
-    rowsGrid = Math.max(18, Math.min(34, Math.floor((rect.height - 20) / lineHeight)));
-    return true;
+  function clearSimulation(): void {
+    simulateTimers.forEach((id) => window.clearTimeout(id));
+    simulateTimers = [];
   }
 
-  function draw(): void {
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+  function renderBlueprint(animateScramble = false): void {
+    const project = projects[activeProjectIdx];
+    const step = project.storySteps[activeStepIdx] || project.storySteps[0];
+    const activeSet = new Set(step.activeLines);
 
-    context.clearRect(0, 0, rect.width, rect.height);
-    context.font = `500 ${fontSize}px "Chivo Mono Variable", "Chivo Mono Fallback", ui-monospace, monospace`;
-    context.textBaseline = 'top';
+    const animated = isGlobalMotionActive()
+      ? animateDiagramFlow(project.previewAscii, flowTick)
+      : project.previewAscii;
+    const currentLines = animated.split('\n');
+    baseLines = project.previewAscii.split('\n');
 
-    let frame = renderWorkShader(activeSlug, cols, rowsGrid, phase);
-    if (morphProgress < 1) {
-      frame = scrambleAscii(frame, morphProgress, morphSeed);
-    }
-
-    const lines = frame.split('\n');
-    const charWidth = context.measureText('M').width || fontSize * 0.61;
-    const startX = Math.max(10, (rect.width - cols * charWidth) / 2);
-    const startY = Math.max(10, (rect.height - lines.length * lineHeight) / 2);
-
-    for (let y = 0; y < lines.length; y += 1) {
-      const line = lines[y];
-      const py = startY + y * lineHeight;
-      context.fillStyle = '#EAE5DB';
-      context.fillText(line, startX, py);
-
-      for (let x = 0; x < line.length; x += 1) {
-        const ch = line[x];
-        if (ch === '@' || ch === '#' || ch === '*' || ch === '>') {
-          context.fillStyle = '#F06A35';
-          context.fillText(ch, startX + x * charWidth, py);
-        }
+    // Rebuild line divs if project line count changed
+    if (linesContainer.children.length !== baseLines.length) {
+      linesContainer.innerHTML = '';
+      for (let i = 0; i < baseLines.length; i += 1) {
+        const div = document.createElement('div');
+        div.dataset.bpLine = String(i);
+        linesContainer.appendChild(div);
       }
     }
-  }
 
-  function activateRow(index: number): void {
-    if (index === activeIndex || !rows[index]) return;
-    activeIndex = index;
+    const children = Array.from(linesContainer.children) as HTMLElement[];
+    for (let i = 0; i < children.length; i += 1) {
+      const div = children[i];
+      const lit = activeSet.has(i);
+      const rawLine = currentLines[i] || '';
+      const hasFlowSignal =
+        lit && (rawLine.includes('>') || rawLine.includes('<') || rawLine.includes('['));
+      div.className = lit
+        ? hasFlowSignal
+          ? 'bp-line is-lit-accent'
+          : 'bp-line is-lit'
+        : 'bp-line';
+      if (!animateScramble) {
+        div.textContent = lit ? rawLine : baseLines[i] || '';
+      }
+    }
 
-    rows.forEach((r, i) => r.classList.toggle('is-active', i === index));
-    const row = rows[index];
-    activeSlug = (row.dataset.projectSlug as WorkShaderSlug) || 'tixwar';
-    stageTitle.textContent = row.dataset.previewTitle || '';
-    stageContext.textContent = row.dataset.previewContext || '';
-    stageIndex.textContent = `0${index + 1} / 0${rows.length}`;
-
-    if (isGlobalMotionActive()) {
-      morphSeed = index + 3;
-      morphProgress = 0;
-      const morphObj = { p: 0 };
-      gsap.to(morphObj, {
+    if (animateScramble && isGlobalMotionActive()) {
+      const obj = { p: 0 };
+      gsap.to(obj, {
         p: 1,
-        duration: 0.34,
+        duration: 0.28,
         ease: 'power2.out',
         onUpdate: () => {
-          morphProgress = morphObj.p;
-          if (!isVisible) draw();
+          const scrambled = scrambleAscii(project.previewAscii, obj.p, activeProjectIdx + 2).split(
+            '\n',
+          );
+          for (let i = 0; i < children.length; i += 1) {
+            children[i].textContent = scrambled[i] || '';
+          }
         },
-        onComplete: () => {
-          morphProgress = 1;
-          draw();
-        },
+        onComplete: () => renderBlueprint(false),
       });
-      gsap.fromTo(
-        stageTitle,
-        { y: 6, opacity: 0.45 },
-        { y: 0, opacity: 1, duration: 0.28, ease: 'expo.out', clearProps: 'transform,opacity' },
-      );
-    } else {
-      morphProgress = 1;
-      draw();
     }
   }
 
+  function syncStepUI(stepIdx: number): void {
+    activeStepIdx = Math.max(0, Math.min(2, stepIdx));
+    const project = projects[activeProjectIdx];
+    const step = project.storySteps[activeStepIdx];
+
+    stepButtons.forEach((btn, idx) => {
+      const isActive = idx === activeStepIdx;
+      btn.classList.toggle('is-active', isActive);
+      btn.classList.toggle('opacity-60', !isActive);
+    });
+
+    if (bpTelemetryEl && step) {
+      bpTelemetryEl.textContent = step.telemetry;
+    }
+
+    renderBlueprint(false);
+  }
+
+  function syncProjectUI(projIdx: number, stepIdx = 0, withScramble = true): void {
+    const changedProject = projIdx !== activeProjectIdx;
+    activeProjectIdx = Math.max(0, Math.min(projects.length - 1, projIdx));
+    const project = projects[activeProjectIdx];
+
+    if (changedProject) {
+      tabs.forEach((tab, idx) => {
+        const active = idx === activeProjectIdx;
+        tab.classList.toggle('is-active', active);
+        tab.classList.toggle('text-ink', active);
+        tab.classList.toggle('text-muted', !active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      if (counterEl) counterEl.textContent = `0${activeProjectIdx + 1} / 0${projects.length}`;
+      if (codeEl) codeEl.textContent = `[/${project.index}]`;
+      if (metaEl) metaEl.textContent = `${project.year} / ${project.context}`;
+      if (nameEl) nameEl.textContent = project.name;
+      if (taglineEl) taglineEl.textContent = project.tagline;
+      if (stackEl) stackEl.textContent = project.stack.join(' / ');
+      if (detailLink) detailLink.href = `/work/${project.slug}`;
+      if (repoLink) repoLink.href = project.primaryRepoUrl;
+      if (repoLabel) repoLabel.textContent = `GitHub: ${project.primaryRepoLabel}`;
+      if (bpTitleEl) bpTitleEl.textContent = project.previewTitle;
+
+      stepButtons.forEach((btn, idx) => {
+        const step = project.storySteps[idx];
+        if (!step) return;
+        const t = btn.querySelector<HTMLElement>('[data-step-title]');
+        const d = btn.querySelector<HTMLElement>('[data-step-detail]');
+        if (t) t.textContent = step.title;
+        if (d) d.textContent = step.detail;
+      });
+
+      if (withScramble && isGlobalMotionActive() && nameEl) {
+        gsap.fromTo(
+          [nameEl, taglineEl],
+          { y: 12, opacity: 0.35 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.36,
+            stagger: 0.04,
+            ease: 'expo.out',
+            clearProps: 'transform,opacity',
+          },
+        );
+      }
+    }
+
+    activeStepIdx = Math.max(0, Math.min(2, stepIdx));
+    const activeStep = project.storySteps[activeStepIdx];
+    stepButtons.forEach((btn, idx) => {
+      const active = idx === activeStepIdx;
+      btn.classList.toggle('is-active', active);
+      btn.classList.toggle('opacity-60', !active);
+    });
+    if (bpTelemetryEl && activeStep) {
+      bpTelemetryEl.textContent = activeStep.telemetry;
+    }
+
+    renderBlueprint(changedProject && withScramble);
+  }
+
+  // Live packet animation on active blueprint lines
   function scheduleLoop(): void {
     if (!isVisible || !isGlobalMotionActive() || rafId !== 0) return;
-    rafId = window.requestAnimationFrame(tick);
+    rafId = window.requestAnimationFrame(loop);
   }
 
   function stopLoop(): void {
@@ -143,36 +232,85 @@ function initWorkStage(): void {
     }
   }
 
-  function tick(now: number): void {
+  function loop(now: number): void {
     rafId = 0;
     if (!isVisible || !isGlobalMotionActive()) return;
-    if (now - lastDraw >= 36) {
-      lastDraw = now;
-      phase += 0.042;
-      draw();
+    if (now - lastTick >= 170) {
+      lastTick = now;
+      flowTick += 1;
+      renderBlueprint(false);
     }
     scheduleLoop();
   }
 
-  if (resize()) {
-    draw();
-    canvas.style.opacity = '1';
-    if (fallbackPre) fallbackPre.style.visibility = 'hidden';
+  // Clickable tabs: smoothly scroll Lenis to that project's pinned slice (or switch immediately if paused)
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => {
+      clearSimulation();
+      const lenis = (
+        window as unknown as { __plutoLenis?: { scrollTo: (y: number, o?: object) => void } }
+      ).__plutoLenis;
+      if (pinTrigger && isGlobalMotionActive()) {
+        const targetProgress = (idx + 0.06) / projects.length;
+        const targetY = pinTrigger.start + (pinTrigger.end - pinTrigger.start) * targetProgress;
+        if (lenis) lenis.scrollTo(targetY, { duration: 0.85 });
+        else window.scrollTo({ top: targetY, behavior: 'smooth' });
+      } else {
+        syncProjectUI(idx, 0, true);
+      }
+    });
+  });
+
+  // Clickable story steps 01..03
+  stepButtons.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      clearSimulation();
+      syncStepUI(idx);
+    });
+  });
+
+  // Interactive [ > Simulate flow ] button traces steps 01 -> 02 -> 03 cleanly
+  if (simulateBtn) {
+    simulateBtn.addEventListener('click', () => {
+      clearSimulation();
+      [0, 1, 2].forEach((stepIdx, seq) => {
+        const timer = window.setTimeout(() => {
+          syncStepUI(stepIdx);
+        }, seq * 620);
+        simulateTimers.push(timer);
+      });
+    });
   }
 
-  // Hover/focus overrides active project immediately
-  rows.forEach((row, index) => {
-    row.addEventListener('pointerenter', () => activateRow(index));
-    row.addEventListener('focus', () => activateRow(index));
-
-    // Scroll storytelling: scrolling past each project advances the live shader automatically
-    ScrollTrigger.create({
-      trigger: row,
-      start: 'top 56%',
-      end: 'bottom 44%',
-      onEnter: () => activateRow(index),
-      onEnterBack: () => activateRow(index),
+  // Pinned GSAP ScrollTrigger on desktop (>= 1024px) & no reduced motion
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+    const totalBeats = projects.length * 3;
+    pinTrigger = ScrollTrigger.create({
+      trigger: stage,
+      start: 'top 68px',
+      end: '+=340%',
+      pin: true,
+      scrub: 0.4,
+      anticipatePin: 1,
+      onUpdate: (self) => {
+        if (barEl) {
+          gsap.set(barEl, { scaleX: Math.max(0.06, self.progress) });
+        }
+        const beat = Math.min(totalBeats - 1, Math.floor(self.progress * totalBeats));
+        const pIdx = Math.floor(beat / 3);
+        const sIdx = beat % 3;
+        if (pIdx !== activeProjectIdx || sIdx !== activeStepIdx) {
+          clearSimulation();
+          syncProjectUI(pIdx, sIdx, pIdx !== activeProjectIdx);
+        }
+      },
     });
+
+    return () => {
+      pinTrigger?.kill();
+      pinTrigger = null;
+    };
   });
 
   const io = new IntersectionObserver(
@@ -185,26 +323,17 @@ function initWorkStage(): void {
     },
     { threshold: 0.05 },
   );
-  io.observe(wrap);
+  io.observe(stage);
 
   subscribeGlobalMotion(() => {
     if (isVisible && isGlobalMotionActive()) scheduleLoop();
     else {
       stopLoop();
-      draw();
+      renderBlueprint(false);
     }
   });
 
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      if (resize()) draw();
-    });
-  }
-
-  const ro = new ResizeObserver(() => {
-    if (resize()) draw();
-  });
-  ro.observe(canvas);
+  renderBlueprint(false);
 }
 
-initWorkStage();
+initWorkStoryDeck();
