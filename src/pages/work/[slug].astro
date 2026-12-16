@@ -24,22 +24,23 @@ const nextProject = getNextProject(project.slug);
   description={project.tagline}
   canonicalPath={`/work/${project.slug}`}
 >
-  <article class="mx-auto max-w-5xl px-5 pt-10 pb-8 sm:px-8 sm:pt-14">
+  <article
+    data-chapter={`WORK // ${project.index}`}
+    class="mx-auto max-w-[1200px] px-5 pt-10 pb-8 sm:px-8 lg:px-12 sm:pt-14"
+  >
     <nav aria-label="Breadcrumb" class="font-mono text-xs text-muted">
       <a
         href="/#work"
         class="inline-flex min-h-[44px] items-center gap-2 transition-colors duration-150 hover:text-ink"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M19 12H5M11 18l-6-6 6-6" />
-        </svg>
+        <span aria-hidden="true">&lt;-</span>
         <span data-scramble>Back to Selected Work</span>
       </a>
     </nav>
 
-    <header class="mt-4 border-b border-line pb-10">
+    <header class="mt-4 border-b border-line pb-12">
       <div data-gsap-hero class="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-xs text-muted">
-        <span class="text-accent">[{project.index}]</span>
+        <span class="text-accent">[/{project.index}]</span>
         <span>{project.year}</span>
         <span>/</span>
         <span>{project.context}</span>
@@ -47,36 +48,35 @@ const nextProject = getNextProject(project.slug);
         <span class="text-ink">Role: {project.role}</span>
       </div>
 
-      <h1 data-gsap-hero class="mt-4 font-sans text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
+      <h1 data-gsap-hero class="mt-4 font-sans text-[clamp(2.5rem,6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink">
         {project.name}
       </h1>
 
-      <p data-gsap-hero class="mt-5 max-w-[66ch] text-base leading-relaxed text-muted sm:text-lg">
+      <p data-gsap-hero class="mt-5 max-w-[64ch] text-base leading-relaxed text-muted sm:text-xl">
         {project.generalOverview}
       </p>
 
-      <div data-gsap-hero class="mt-7 flex flex-wrap items-center gap-3">
+      <div data-gsap-hero class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
         {
           project.repos.map((repo, idx) => (
             <a
               href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              class={idx === 0 ? 'btn-primary' : 'btn-secondary'}
+              class={idx === 0 ? 'editorial-cta editorial-cta-accent' : 'editorial-cta'}
             >
+              <span aria-hidden="true">[</span>
               <span data-scramble>GitHub: {repo.label}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17 17 7M9 7h8v8" />
-              </svg>
+              <span aria-hidden="true">↗ ]</span>
             </a>
           ))
         }
       </div>
     </header>
 
-    <section data-gsap-panel class="mt-12" aria-labelledby="heading-architecture">
-      <div class="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id="heading-architecture" class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+    <section data-gsap-panel class="mt-14" aria-labelledby="heading-architecture">
+      <div class="mb-5 flex items-baseline justify-between gap-4">
+        <h2 id="heading-architecture" data-gsap-decode class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
           System Architecture Diagram
         </h2>
         <span class="shrink-0 whitespace-nowrap font-mono text-xs text-muted">[ARCH // LIVE]</span>
@@ -90,7 +90,7 @@ const nextProject = getNextProject(project.slug);
       />
     </section>
 
-    <section data-gsap-stagger class="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-2" aria-label="Problem and technical highlights">
+    <section data-gsap-stagger class="mt-16 grid gap-12 border-t border-line pt-12 md:grid-cols-2" aria-label="Problem and technical highlights">
       <div>
         <h2 class="font-mono text-xs uppercase tracking-[0.08em] text-accent">
           [+] Problem Solved
@@ -110,15 +110,15 @@ const nextProject = getNextProject(project.slug);
       </div>
     </section>
 
-    <section class="mt-14 border-t border-line pt-10" aria-labelledby="heading-how">
-      <h2 id="heading-how" class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+    <section class="mt-16 border-t border-line pt-12" aria-labelledby="heading-how">
+      <h2 id="heading-how" data-gsap-decode class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
         How It Works
       </h2>
 
       <ol data-gsap-stagger class="mt-6 border-t border-line" role="list">
         {
           project.howItWorks.map((step, idx) => (
-            <li class="grid gap-2 border-b border-line py-4 sm:grid-cols-[48px_1fr] sm:items-baseline">
+            <li class="grid gap-2 border-b border-line py-5 sm:grid-cols-[56px_1fr] sm:items-baseline">
               <span class="tabular-nums-mono text-xs text-accent">0{idx + 1}</span>
               <p class="text-sm leading-relaxed text-muted sm:text-base">{step}</p>
             </li>
@@ -127,19 +127,13 @@ const nextProject = getNextProject(project.slug);
       </ol>
     </section>
 
-    <section class="mt-14 border-t border-line pt-10" aria-labelledby="heading-stack">
+    <section class="mt-16 border-t border-line pt-12" aria-labelledby="heading-stack">
       <h2 id="heading-stack" class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
         Core Stack
       </h2>
-      <ul class="mt-4 flex flex-wrap gap-2.5 font-mono text-xs text-ink" role="list">
-        {
-          project.stack.map((tech) => (
-            <li class="border border-line bg-surface/65 px-3 py-1.5">
-              {tech}
-            </li>
-          ))
-        }
-      </ul>
+      <p class="mt-4 font-mono text-xs leading-loose text-ink sm:text-sm">
+        {project.stack.join('  /  ')}
+      </p>
     </section>
 
     <nav
@@ -148,28 +142,26 @@ const nextProject = getNextProject(project.slug);
     >
       <a
         href={`/work/${nextProject.slug}`}
-        data-cursor="[NEXT]"
-        class="next-project-card group flex items-center justify-between gap-4 border border-line bg-surface/40 p-6 transition-colors duration-150"
+        data-cursor="[ NEXT ]"
+        class="next-project-row group flex items-center justify-between gap-4 border-b border-line py-8 transition-colors duration-150 sm:px-4"
       >
         <div>
           <span class="font-mono text-xs text-muted">
-            Next project [{nextProject.index}]
+            Next project [/{nextProject.index}]
           </span>
-          <p class="mt-1 font-sans text-xl font-semibold tracking-tight text-ink transition-colors duration-150 group-hover:text-accent sm:text-2xl" data-scramble>
+          <p class="mt-2 font-sans text-2xl font-semibold tracking-tight text-ink transition-colors duration-150 group-hover:text-accent sm:text-4xl" data-scramble>
             {nextProject.name}
           </p>
-          <p class="mt-1 text-sm text-muted">
+          <p class="mt-2 text-sm text-muted sm:text-base">
             {nextProject.tagline}
           </p>
         </div>
 
         <span
-          class="next-project-arrow inline-flex h-11 w-11 shrink-0 items-center justify-center border border-line text-ink transition-transform duration-150 group-hover:border-accent group-hover:text-accent"
+          class="next-project-arrow shrink-0 font-mono text-xl text-muted transition-transform duration-200 group-hover:translate-x-2 group-hover:text-accent"
           aria-hidden="true"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+          -&gt;
         </span>
       </a>
     </nav>
@@ -178,12 +170,8 @@ const nextProject = getNextProject(project.slug);
 
 <style>
   @media (hover: hover) and (pointer: fine) {
-    .next-project-card:hover {
+    .next-project-row:hover {
       background-color: var(--surface);
-    }
-
-    .next-project-card:hover .next-project-arrow {
-      transform: translateX(4px);
     }
   }
 </style>

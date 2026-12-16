@@ -27,6 +27,7 @@ function initPlutoCanvas(): void {
   let currentPointerY = 0;
   let pointerGridX: number | undefined;
   let pointerGridY: number | undefined;
+  let scrollProgress = 0;
   let isVisible = true;
   let cols = 96;
   let rows = 34;
@@ -67,7 +68,7 @@ function initPlutoCanvas(): void {
   }
 
   function getPlutoCenterRatio(width: number): { x: number; y: number } {
-    if (width >= 960) return { x: 0.74, y: 0.5 };
+    if (width >= 960) return { x: 0.68, y: 0.44 };
     return { x: 0.5, y: 0.5 };
   }
 
@@ -91,6 +92,7 @@ function initPlutoCanvas(): void {
       centerYRatio: center.y,
       pointerGridX,
       pointerGridY,
+      scrollProgress,
       pulses,
     });
 
@@ -242,6 +244,12 @@ function initPlutoCanvas(): void {
 
   window.addEventListener('pluto:themechange', () => {
     drawFrame();
+  });
+
+  window.addEventListener('pluto:scroll', (event) => {
+    const custom = event as CustomEvent<{ progress?: number }>;
+    scrollProgress = typeof custom.detail?.progress === 'number' ? custom.detail.progress : 0;
+    if (!isGlobalMotionActive()) drawFrame();
   });
 
   if (document.fonts && document.fonts.ready) {

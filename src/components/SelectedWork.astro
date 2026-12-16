@@ -1,29 +1,39 @@
 ---
 import AsciiDivider from './AsciiDivider.astro';
 import { SELECTED_PROJECTS } from '../data/projects';
+import { renderWorkShader } from '../lib/work-shaders';
 
 const initialProject = SELECTED_PROJECTS[0];
+const initialShader = renderWorkShader('tixwar', 56, 26, 0.35);
 ---
 
-<section class="pt-12 pb-16 sm:pt-16 sm:pb-24" aria-labelledby="heading-work">
+<section
+  data-chapter="CH.01 // SYSTEMS"
+  class="pt-20 pb-24 sm:pt-28 sm:pb-32"
+  aria-labelledby="heading-work"
+>
   <AsciiDivider marker="01" label="Selected Work" id="work" />
 
-  <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
-    <div data-gsap-fade class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h2 id="heading-work" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
-          Selected Work
-        </h2>
-        <p class="mt-2 max-w-[60ch] text-sm leading-relaxed text-muted sm:text-base">
-          Four real systems I built, from flash-sale queues and license-plate OCR to local sign-language vision and campus food rescue.
+  <div class="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:mt-16 lg:px-12">
+    <div data-gsap-fade class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
+          [/> chapter 01 / systems shipped]
         </p>
+        <h2
+          id="heading-work"
+          data-gsap-decode
+          class="mt-3 font-sans text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink"
+        >
+          Four systems built to hold up under real load.
+        </h2>
       </div>
       <span class="tabular-nums-mono text-xs text-muted">
-        04 projects
+        01 .. 04 / SELECTED
       </span>
     </div>
 
-    <div class="mt-10 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+    <div class="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:gap-16">
       <ol data-gsap-stagger class="border-t border-line" role="list">
         {
           SELECTED_PROJECTS.map((project, idx) => (
@@ -31,52 +41,52 @@ const initialProject = SELECTED_PROJECTS[0];
               <a
                 href={`/work/${project.slug}`}
                 data-work-row
-                data-cursor="[VIEW]"
                 data-project-index={String(idx)}
+                data-project-slug={project.slug}
                 data-preview-title={project.previewTitle}
-                data-preview-ascii={project.previewAscii}
                 data-preview-context={`${project.year} / ${project.context}`}
-                class="work-row group block py-6 transition-colors duration-150 sm:px-3"
+                data-cursor="[ VIEW ]"
+                class:list={[
+                  'work-row group block py-9 pl-3.5 transition-colors duration-200 sm:px-4 sm:py-11',
+                  idx === 0 && 'is-active',
+                ]}
               >
-                <div class="flex items-start justify-between gap-4">
-                  <div class="flex min-w-0 items-baseline gap-3.5 sm:gap-5">
-                    <span class="tabular-nums-mono shrink-0 text-xs text-accent">
-                      {project.index}
-                    </span>
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <h3
-                          class="font-sans text-xl font-semibold tracking-[-0.015em] text-ink transition-colors duration-150 group-hover:text-accent group-focus-visible:text-accent sm:text-2xl"
-                          data-scramble
-                        >
-                          {project.name}
-                        </h3>
-                        <span class="tabular-nums-mono text-xs text-muted">
-                          {project.year} / {project.context}
-                        </span>
-                      </div>
-                      <p class="mt-2 text-sm leading-relaxed text-muted sm:text-[15px]">
-                        {project.tagline}
-                      </p>
-                      <p class="mt-3 font-mono text-[11px] leading-relaxed text-muted">
-                        {project.stack.slice(0, 6).join(' / ')}
-                      </p>
+                <div class="flex items-start justify-between gap-6">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
+                      <span class="text-accent">[/{project.index}]</span>
+                      <span>{project.year}</span>
+                      <span>/</span>
+                      <span>{project.context}</span>
                     </div>
+
+                    <h3
+                      class="mt-3 font-sans text-[clamp(1.85rem,3.4vw,3.15rem)] font-semibold leading-[1.05] tracking-[-0.025em] text-ink transition-colors duration-150 group-hover:text-accent group-focus-visible:text-accent"
+                      data-scramble
+                    >
+                      {project.name}
+                    </h3>
+
+                    <p class="mt-3 max-w-[54ch] text-sm leading-relaxed text-muted sm:text-base">
+                      {project.tagline}
+                    </p>
+
+                    <p class="mt-5 font-mono text-[11px] leading-relaxed text-muted">
+                      {project.stack.slice(0, 6).join(' / ')}
+                    </p>
                   </div>
 
                   <span
-                    class="work-row-arrow mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted transition-transform duration-150 group-hover:text-accent group-focus-visible:text-accent"
+                    class="work-row-arrow mt-2 inline-flex h-10 w-10 shrink-0 items-center justify-center font-mono text-base text-muted transition-transform duration-200 group-hover:text-accent group-focus-visible:text-accent"
                     aria-hidden="true"
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
+                    -&gt;
                   </span>
                 </div>
 
-                {/* Compact static ASCII motif on mobile/tablet (zero nested buttons, zero CLS) */}
+                {/* Compact static ASCII strip on mobile/tablet */}
                 <div
-                  class="mt-4 overflow-x-auto border border-line bg-surface/75 px-3 py-2.5 lg:hidden"
+                  class="mt-5 overflow-x-auto border-l-2 border-accent/70 bg-surface/55 px-3.5 py-2.5 lg:hidden"
                   aria-hidden="true"
                 >
                   <pre class="m-0 w-fit font-mono text-[9.5px] leading-[1.3] text-ink/85 sm:text-[11px]">{project.mobileAsciiStrip}</pre>
@@ -87,35 +97,45 @@ const initialProject = SELECTED_PROJECTS[0];
         }
       </ol>
 
-      {/* Desktop sticky ASCII preview stage with live packet flow (Yannick Gregoire + OpenCode role) */}
+      {/* Large sticky half-screen live generative ASCII shader stage (Yannick + Aino + OpenCode) */}
       <aside
         data-gsap-panel
         class="hidden lg:sticky lg:top-24 lg:block"
-        aria-label="Interactive ASCII architecture preview"
+        aria-label="Live generative ASCII project visual stage"
       >
         <div class="diagram-panel overflow-hidden">
-          <div class="diagram-panel-header flex flex-col gap-0.5 px-4 py-2.5 font-mono text-[11px]">
-            <div class="flex items-center justify-between gap-2">
-              <span id="work-preview-title" class="diagram-panel-accent font-medium">
+          <div class="diagram-panel-header flex items-center justify-between gap-3 px-5 py-3 font-mono text-[11px]">
+            <div class="min-w-0">
+              <div id="work-stage-title" class="diagram-panel-accent font-medium">
                 {initialProject.previewTitle}
-              </span>
-              <span class="shrink-0 text-[#A19B93]">[LIVE]</span>
+              </div>
+              <div id="work-stage-context" class="mt-0.5 text-[10px] text-[#A19B93]">
+                {initialProject.year} / {initialProject.context}
+              </div>
             </div>
-            <span id="work-preview-context" class="text-[10px] text-[#A19B93]">
-              {initialProject.year} / {initialProject.context}
+            <span id="work-stage-index" class="tabular-nums-mono shrink-0 text-[#EAE5DB]">
+              01 / 04
             </span>
           </div>
-          <div class="flex min-h-[304px] items-center justify-center overflow-hidden px-4 py-5">
+
+          <div
+            id="work-stage-wrap"
+            class="relative flex h-[470px] w-full items-center justify-center overflow-hidden px-4 py-4"
+            aria-hidden="true"
+          >
             <pre
-              id="work-preview-ascii"
-              data-ascii-flow
-              aria-hidden="true"
-              class="m-0 font-mono text-[10.5px] leading-[1.34] select-none xl:text-[11px]"
-            >{initialProject.previewAscii}</pre>
+              id="work-stage-fallback"
+              class="m-0 font-mono text-[10.5px] leading-[1.24] text-[#EAE5DB]/90 select-none"
+            >{initialShader}</pre>
+            <canvas
+              id="work-stage-canvas"
+              class="absolute inset-0 block h-full w-full opacity-0"
+            ></canvas>
           </div>
-          <div class="flex items-center justify-between border-t border-[#2E2C29] px-4 py-2 font-mono text-[11px] text-[#A19B93]">
-            <span>Hover or focus a row to switch</span>
-            <span>[7-BIT ASCII]</span>
+
+          <div class="flex items-center justify-between border-t border-[#2E2C29] px-5 py-2.5 font-mono text-[11px] text-[#A19B93]">
+            <span>Scroll or hover row to morph shader</span>
+            <span>[GENERATIVE ASCII]</span>
           </div>
         </div>
       </aside>
@@ -124,8 +144,16 @@ const initialProject = SELECTED_PROJECTS[0];
 </section>
 
 <style>
+  .work-row {
+    border-left: 2px solid transparent;
+  }
+
+  .work-row.is-active {
+    border-left-color: var(--accent);
+  }
+
   .work-row-arrow {
-    transition: transform 150ms var(--ease-out-expo), color 150ms ease;
+    transition: transform 200ms var(--ease-out-expo), color 150ms ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -134,7 +162,7 @@ const initialProject = SELECTED_PROJECTS[0];
     }
 
     .work-row:hover .work-row-arrow {
-      transform: translateX(4px);
+      transform: translateX(6px);
     }
   }
 

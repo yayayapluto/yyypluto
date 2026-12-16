@@ -3,44 +3,50 @@ import AsciiDivider from './AsciiDivider.astro';
 import { SITE } from '../data/site';
 ---
 
-<section class="pt-6 pb-16 sm:pt-10 sm:pb-24" aria-labelledby="heading-capabilities">
+<section
+  data-chapter="CH.03 // CRAFT"
+  class="pt-12 pb-24 sm:pt-16 sm:pb-32"
+  aria-labelledby="heading-capabilities"
+>
   <AsciiDivider marker="03" label="Capabilities" id="capabilities" />
 
-  <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
-    <div data-gsap-fade class="max-w-2xl">
-      <h2 id="heading-capabilities" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
-        Focus & Stack
-      </h2>
-      <p class="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-        Grouped by what the system needs to do. Only lists technologies actually shipped in the projects on this page.
-      </p>
+  <div class="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:mt-16 lg:px-12">
+    <div data-gsap-fade class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
+          [/> chapter 03 / focus & stack]
+        </p>
+        <h2
+          id="heading-capabilities"
+          data-gsap-decode
+          class="mt-3 font-sans text-[clamp(1.85rem,4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink"
+        >
+          Grouped by what the system needs to do.
+        </h2>
+      </div>
+      <span class="tabular-nums-mono text-xs text-muted">
+        VERIFIED FROM SHIPPED REPOS
+      </span>
     </div>
 
-    <div data-gsap-stagger class="mt-10 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    {/* Card-free editorial specification ledger (Aino + Yannick hairline grid) */}
+    <ol data-gsap-stagger class="mt-14 border-t border-line" role="list">
       {
         SITE.capabilities.map((cap) => (
-          <div class="flex flex-col justify-between bg-ground p-6">
-            <div>
-              <div class="flex items-center justify-between font-mono text-xs text-muted">
-                <span class="text-accent">[{cap.code}]</span>
-                <span aria-hidden="true">0{cap.items.length}</span>
-              </div>
-              <h3 class="mt-4 font-sans text-lg font-semibold tracking-tight text-ink">
-                {cap.title}
-              </h3>
-              <p class="mt-2 text-sm leading-relaxed text-muted">
-                {cap.summary}
-              </p>
-            </div>
-
-            <ul class="mt-6 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-line pt-4 font-mono text-xs text-ink" role="list">
-              {cap.items.map((tech) => (
-                <li>{tech}</li>
-              ))}
-            </ul>
-          </div>
+          <li class="grid gap-4 border-b border-line py-7 sm:py-9 lg:grid-cols-[72px_260px_1fr_320px] lg:items-baseline lg:gap-8">
+            <span class="tabular-nums-mono text-xs text-accent">[{cap.code}]</span>
+            <h3 class="font-sans text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+              {cap.title}
+            </h3>
+            <p class="max-w-[52ch] text-sm leading-relaxed text-muted sm:text-base">
+              {cap.summary}
+            </p>
+            <p class="font-mono text-xs leading-relaxed text-ink/90 lg:text-right">
+              {cap.items.join(' / ')}
+            </p>
+          </li>
         ))
       }
-    </div>
+    </ol>
   </div>
 </section>

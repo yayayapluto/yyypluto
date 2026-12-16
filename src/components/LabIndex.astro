@@ -3,32 +3,40 @@ import AsciiDivider from './AsciiDivider.astro';
 import { LAB_ITEMS } from '../data/lab';
 ---
 
-<section class="pt-6 pb-16 sm:pt-10 sm:pb-24" aria-labelledby="heading-lab">
+<section
+  data-chapter="CH.02 // LAB"
+  class="pt-12 pb-24 sm:pt-16 sm:pb-32"
+  aria-labelledby="heading-lab"
+>
   <AsciiDivider marker="02" label="Lab" id="lab" />
 
-  <div class="mx-auto mt-10 max-w-6xl px-5 sm:px-8">
-    <div data-gsap-fade class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h2 id="heading-lab" class="font-sans text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-3xl">
-          Lab & Experiments
-        </h2>
-        <p class="mt-2 max-w-[60ch] text-sm leading-relaxed text-muted sm:text-base">
-          Small utilities, desktop viewers, and terminal experiments built to solve everyday friction or test technical ideas.
+  <div class="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:mt-16 lg:px-12">
+    <div data-gsap-fade class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl">
+        <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
+          [/> chapter 02 / tools & experiments]
         </p>
+        <h2
+          id="heading-lab"
+          data-gsap-decode
+          class="mt-3 font-sans text-[clamp(1.85rem,4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink"
+        >
+          Smaller tools, viewers, and terminal experiments.
+        </h2>
       </div>
       <span class="tabular-nums-mono text-xs text-muted">
-        0{LAB_ITEMS.length} curated repos
+        0{LAB_ITEMS.length} CURATED REPOS
       </span>
     </div>
 
-    <div data-gsap-stagger class="mt-10 border-t border-line">
+    <div data-gsap-stagger class="mt-14 border-t border-line">
       {
         LAB_ITEMS.map((item) => (
           <a
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="lab-row group grid min-h-[44px] gap-2 border-b border-line py-4 transition-colors duration-150 sm:px-3 md:grid-cols-[170px_86px_1fr_175px_24px] md:items-baseline md:gap-4"
+            class="lab-row group grid min-h-[52px] gap-2 border-b border-line py-5 transition-colors duration-150 sm:px-4 lg:grid-cols-[185px_96px_1fr_195px_28px] lg:items-baseline lg:gap-5"
           >
             <span
               class="font-mono text-sm font-medium text-ink transition-colors duration-150 group-hover:text-accent group-focus-visible:text-accent"
@@ -39,19 +47,17 @@ import { LAB_ITEMS } from '../data/lab';
             <span class="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
               [{item.tag}]
             </span>
-            <span class="text-sm leading-relaxed text-muted">
+            <span class="text-sm leading-relaxed text-muted sm:text-[15px]">
               {item.description}
             </span>
-            <span class="font-mono text-[11px] text-muted md:text-right">
+            <span class="font-mono text-[11px] text-muted lg:text-right">
               {item.stack.join(' / ')}
             </span>
             <span
-              class="hidden justify-end text-muted transition-transform duration-150 group-hover:text-accent md:inline-flex"
+              class="hidden justify-end font-mono text-xs text-muted transition-transform duration-150 group-hover:translate-x-1 group-hover:text-accent lg:inline-flex"
               aria-hidden="true"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17 17 7M9 7h8v8" />
-              </svg>
+              ↗
             </span>
           </a>
         ))

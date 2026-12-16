@@ -2,11 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import {
   animateDiagramFlow,
   clampPointer,
+  decodeGlyphText,
   renderBannerWave,
   renderPlutoFrame,
   renderSignalDivider,
   scrambleAscii,
 } from '../src/lib/pluto-ascii';
+import { renderWorkShader, type WorkShaderSlug } from '../src/lib/work-shaders';
 
 const PRINTABLE_7BIT_ASCII = /^[\x20-\x7E\n]*$/;
 
@@ -112,5 +114,29 @@ describe('pluto-ascii engine', () => {
     );
     expect(hover).not.toBe(sweepA);
     expect(PRINTABLE_7BIT_ASCII.test(hover)).toBe(true);
+  });
+
+  test('decodeGlyphText starts obfuscated and resolves identically at progress=1', () => {
+    const target = 'Four systems built to hold up under load.';
+    const start = decodeGlyphText(target, 0, 5);
+    const done = decodeGlyphText(target, 1, 5);
+
+    expect(start.length).toBe(target.length);
+    expect(start).not.toBe(target);
+    expect(done).toBe(target);
+    expect(PRINTABLE_7BIT_ASCII.test(start)).toBe(true);
+  });
+
+  test('renderWorkShader produces exact 7-bit grids for all 4 Selected Work projects', () => {
+    const slugs: WorkShaderSlug[] = ['tixwar', 'parkieee', 'isyaratku', 'seporsi-terakhir'];
+    for (const slug of slugs) {
+      const a = renderWorkShader(slug, 52, 22, 0.2);
+      const b = renderWorkShader(slug, 52, 22, 1.8);
+      const lines = a.split('\n');
+      expect(lines).toHaveLength(22);
+      for (const l of lines) expect(l.length).toBe(52);
+      expect(a).not.toBe(b);
+      expect(PRINTABLE_7BIT_ASCII.test(a)).toBe(true);
+    }
   });
 });

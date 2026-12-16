@@ -1,10 +1,9 @@
 /**
- * Pure 7-bit printable ASCII animation engine:
- * - Full-bleed rotating Pluto + Charon + orbital rings + click shockwaves
- * - Live signal divider rails
- * - Animated architecture diagram packet flow
- * - Interactive footer banner glint & hover ripple
- * - Fixed-length glyph scramble transitions
+ * Pure 7-bit printable ASCII generative shader engine:
+ * - High-density Yannick/Aino-inspired Pluto + flowing gravity-field hero shader
+ * - Interactive pointer liquid wake + expanding click shockwave rings
+ * - Scroll-linked glyph decode (Yannick "_a_m _ve_ ch__s" -> resolved text)
+ * - Animated signal divider rails, diagram flow packets, and edge-to-edge banner wave
  */
 
 export interface ShockwavePulse {
@@ -24,11 +23,14 @@ export interface PlutoFrameOptions {
   centerYRatio?: number;
   pointerGridX?: number;
   pointerGridY?: number;
+  scrollProgress?: number;
   pulses?: ShockwavePulse[];
 }
 
-const SHADE_RAMP = ' .:-=+*#%@';
+const PLUTO_RAMP = ' .,-:=+*x#%@';
+const FIELD_RAMP = '  ..,::--==++//xc';
 const SCRAMBLE_GLYPHS = '.:-=+*#/@%';
+const DECODE_NOISE = '_/:+.-=';
 const PULSE_GLYPHS = '.:+*#@';
 
 export function clampPointer(value: number): number {
@@ -47,8 +49,11 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
   const px = clampPointer(options.pointerX);
   const py = clampPointer(options.pointerY);
   const phase = Number.isFinite(options.phase) ? options.phase : 0;
-  const centerXRatio = options.centerXRatio ?? 0.5;
-  const centerYRatio = options.centerYRatio ?? 0.5;
+  const scrollShift = Number.isFinite(options.scrollProgress)
+    ? (options.scrollProgress as number)
+    : 0;
+  const centerXRatio = options.centerXRatio ?? 0.66;
+  const centerYRatio = (options.centerYRatio ?? 0.44) - scrollShift * 0.14;
   const pulses = options.pulses ?? [];
   const hasPointerGrid =
     typeof options.pointerGridX === 'number' &&
@@ -56,30 +61,29 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
     Number.isFinite(options.pointerGridX) &&
     Number.isFinite(options.pointerGridY);
 
-  const cx = cols * centerXRatio + px * (cols * 0.032);
-  const cy = rows * centerYRatio + py * (rows * 0.042);
+  const cx = cols * centerXRatio + px * (cols * 0.036);
+  const cy = rows * centerYRatio + py * (rows * 0.044);
 
-  // Character cells are taller than wide (~2:1), so rx is ~2x ry to render a crisp circle
-  const ry = Math.min(rows * 0.34, cols * 0.145);
+  // Larger dramatic Pluto sphere with aspect-corrected circular radius
+  const ry = Math.min(rows * 0.36, cols * 0.148);
   const rx = ry * 2.02;
 
-  const tilt = -0.32;
+  const tilt = -0.3;
   const cosT = Math.cos(tilt);
   const sinT = Math.sin(tilt);
   const orbitRx = rx * 1.72;
-  const orbitRy = ry * 0.66;
-  const outerRx = rx * 2.24;
-  const outerRy = ry * 0.92;
+  const orbitRy = ry * 0.64;
+  const outerRx = rx * 2.35;
+  const outerRy = ry * 0.94;
 
-  const moonAngle = phase * 0.92;
+  const moonAngle = phase * 0.88;
   const rawMoonX = Math.cos(moonAngle) * orbitRx;
   const rawMoonY = Math.sin(moonAngle) * orbitRy;
   const moonX = cx + rawMoonX * cosT - rawMoonY * sinT;
   const moonY = cy + rawMoonX * sinT + rawMoonY * cosT;
   const moonInFront = Math.sin(moonAngle) >= 0;
 
-  // Secondary tiny orbital beacon (Styx/Nix nod) on outer ring
-  const beaconAngle = -phase * 0.54 + 1.8;
+  const beaconAngle = -phase * 0.52 + 2.1;
   const rawBX = Math.cos(beaconAngle) * outerRx;
   const rawBY = Math.sin(beaconAngle) * outerRy;
   const beaconX = cx + rawBX * cosT - rawBY * sinT;
@@ -90,7 +94,7 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
   for (let y = 0; y < rows; y += 1) {
     let line = '';
     for (let x = 0; x < cols; x += 1) {
-      // Interactive shockwave ring takes priority in open space and modulates surface
+      // 1. Expanding click shockwave ring
       let pulseGlyph = '';
       for (let pIdx = 0; pIdx < pulses.length; pIdx += 1) {
         const p = pulses[pIdx];
@@ -99,8 +103,8 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
         const pdy = y - p.y;
         const dist = Math.sqrt(pdx * pdx + pdy * pdy);
         const band = Math.abs(dist - p.radius);
-        if (band < 1.15) {
-          const intensity = (1 - band / 1.15) * p.strength;
+        if (band < 1.35) {
+          const intensity = (1 - band / 1.35) * p.strength;
           const idx = Math.min(
             PULSE_GLYPHS.length - 1,
             Math.max(0, Math.floor(intensity * PULSE_GLYPHS.length)),
@@ -114,14 +118,16 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
       const dy = (y - cy) / ry;
       const r2 = dx * dx + dy * dy;
 
-      const mdx = (x - moonX) / 1.5;
-      const mdy = (y - moonY) / 0.85;
+      // 2. Charon moon
+      const mdx = (x - moonX) / 1.55;
+      const mdy = (y - moonY) / 0.86;
       if (mdx * mdx + mdy * mdy <= 1 && (moonInFront || r2 > 1)) {
         line += 'O';
         continue;
       }
 
-      if (Math.abs(x - beaconX) < 0.85 && Math.abs(y - beaconY) < 0.65 && r2 > 1) {
+      // 3. Outer orbital beacon
+      if (Math.abs(x - beaconX) < 0.9 && Math.abs(y - beaconY) < 0.7 && r2 > 1) {
         line += '*';
         continue;
       }
@@ -133,33 +139,34 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
       const orbitDist = Math.abs(Math.sqrt(u * u + v * v) - 1);
       const orbitInFront = v >= 0;
 
-      if (orbitDist < 0.065 && orbitInFront && r2 <= 1) {
-        line += (x + y + Math.floor(phase * 4)) % 3 === 0 ? '=' : '-';
+      // 4. Foreground orbital ring crossing Pluto
+      if (orbitDist < 0.068 && orbitInFront && r2 <= 1) {
+        line += (x + y + Math.floor(phase * 5)) % 3 === 0 ? '=' : '-';
         continue;
       }
 
+      // 5. Pluto sphere with Tombaugh Regio heart + geological strata
       if (r2 <= 1) {
         if (pulseGlyph === '@' || pulseGlyph === '#') {
           line += pulseGlyph;
           continue;
         }
         const z = Math.sqrt(Math.max(0, 1 - r2));
-        const lon = Math.atan2(dx, z) + phase * 0.48;
+        const lon = Math.atan2(dx, z) + phase * 0.45;
         const lat = Math.asin(Math.max(-1, Math.min(1, dy)));
 
-        // Tombaugh Regio heart patch
         const wrappedLon =
           ((((lon + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
         const hx = wrappedLon * 1.45;
         const hy = -(lat + 0.05) * 1.85;
         const heartEq = Math.pow(hx * hx + hy * hy - 0.22, 3) - hx * hx * hy * hy * hy;
-        const heartBoost = heartEq < 0 ? 0.26 : 0;
+        const heartBoost = heartEq < 0 ? 0.28 : 0;
 
-        const band = Math.sin(lat * 6.5 + Math.cos(lon * 2.1) * 0.65) * 0.08;
-        const keyLight = dx * -0.44 + dy * -0.36 + z * 0.82;
-        const intensity = Math.max(0.15, Math.min(0.99, keyLight + heartBoost + band));
-        const idx = Math.min(SHADE_RAMP.length - 1, Math.floor(intensity * SHADE_RAMP.length));
-        line += SHADE_RAMP[idx];
+        const band = Math.sin(lat * 7.0 + Math.cos(lon * 2.2) * 0.7) * 0.09;
+        const keyLight = dx * -0.45 + dy * -0.35 + z * 0.82;
+        const intensity = Math.max(0.16, Math.min(0.99, keyLight + heartBoost + band));
+        const idx = Math.min(PLUTO_RAMP.length - 1, Math.floor(intensity * PLUTO_RAMP.length));
+        line += PLUTO_RAMP[idx];
         continue;
       }
 
@@ -168,45 +175,67 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
         continue;
       }
 
-      if (orbitDist < 0.062) {
-        line += (x + y) % 2 === 0 ? '-' : '.';
+      // 6. Inner & outer orbital tracks
+      if (orbitDist < 0.064) {
+        line += (x + y + Math.floor(phase * 3)) % 2 === 0 ? '=' : '.';
         continue;
       }
 
-      // Faint outer orbital arc
       const ou = (ox * cosT + oy * sinT) / outerRx;
       const ov = (-ox * sinT + oy * cosT) / outerRy;
       const outerDist = Math.abs(Math.sqrt(ou * ou + ov * ov) - 1);
-      if (outerDist < 0.036 && (x + Math.floor(phase * 3)) % 3 === 0) {
-        line += '.';
+      if (outerDist < 0.042 && (x + Math.floor(phase * 4)) % 2 === 0) {
+        line += ':';
         continue;
       }
 
-      // Pointer localized shimmer field
+      // 7. Pointer liquid wake ripple (Yannick/Bierman feel)
       if (hasPointerGrid) {
-        const pdx = (x - (options.pointerGridX as number)) * 0.55;
+        const pdx = (x - (options.pointerGridX as number)) * 0.52;
         const pdy = y - (options.pointerGridY as number);
         const pdist = Math.sqrt(pdx * pdx + pdy * pdy);
-        if (pdist < 4.4 && (x + y + Math.floor(phase * 8)) % 3 === 0) {
-          line += pdist < 1.9 ? '+' : ':';
-          continue;
+        if (pdist < 6.2) {
+          const ripple = Math.sin(pdist * 1.5 - phase * 6.5);
+          if (pdist < 2.1) {
+            line += ripple > 0 ? '+' : 'x';
+            continue;
+          }
+          if (ripple > 0.2) {
+            line += pdist < 4.0 ? '/' : ':';
+            continue;
+          }
         }
       }
 
-      // Drifting ambient field wave + twinkling starfield
+      // 8. High-density Yannick-style organic flowing ASCII shader field
+      // Quiet radial pocket around bottom-left poster copy on wide desktop so display type stays razor-legible
+      const nx = x / cols;
+      const ny = y / rows;
+      const inCopyPocket = cols >= 90 && nx < 0.44 && ny > 0.48;
+
+      const fieldA = Math.sin(x * 0.085 - phase * 0.9 + Math.cos(y * 0.19 + phase * 0.42) * 1.6);
+      const fieldB = Math.cos(
+        Math.sqrt(dx * dx + dy * dy) * 2.15 - phase * 1.15 + Math.sin(x * 0.05) * 0.9,
+      );
+      const combined = (fieldA * 0.55 + fieldB * 0.45 + 1) * 0.5;
+
       const n = cellNoise(x, y);
-      if (n > 0.988) {
-        const twinkle = Math.sin(phase * 2.1 + n * 48);
-        line += twinkle > 0.35 ? '+' : twinkle > -0.25 ? ':' : '.';
-      } else if (n > 0.968) {
+      if (n > 0.992 && !inCopyPocket) {
+        const twinkle = Math.sin(phase * 2.2 + n * 52);
+        line += twinkle > 0.25 ? '+' : '*';
+      } else if (inCopyPocket) {
+        // Ultra-quiet subtle paper grain in typography zone
+        line += combined > 0.86 && (x + y) % 3 === 0 ? '.' : ' ';
+      } else if (combined > 0.64) {
+        const mapped = Math.min(
+          FIELD_RAMP.length - 1,
+          Math.floor(((combined - 0.64) / 0.36) * FIELD_RAMP.length),
+        );
+        line += FIELD_RAMP[mapped];
+      } else if (n > 0.974) {
         line += '.';
       } else {
-        const wave = Math.sin(x * 0.14 - phase * 1.15 + Math.cos(y * 0.25 + phase * 0.45));
-        if (wave > 0.955 && (x + y) % 2 === 0) {
-          line += '.';
-        } else {
-          line += ' ';
-        }
+        line += ' ';
       }
     }
     lines[y] = line;
@@ -234,6 +263,34 @@ export function scrambleAscii(target: string, progress: number, seed = 1): strin
         cellNoise(i * 3 + seed, Math.floor(clamped * 20)) * SCRAMBLE_GLYPHS.length,
       );
       out += SCRAMBLE_GLYPHS[idx];
+    }
+  }
+  return out;
+}
+
+/** Yannick-style progressive character decode ("_a_m _ve_ ch__s" -> resolved text) */
+export function decodeGlyphText(target: string, progress: number, seed = 3): string {
+  const clamped = Math.max(0, Math.min(1, progress));
+  if (clamped >= 1) return target;
+
+  let out = '';
+  for (let i = 0; i < target.length; i += 1) {
+    const ch = target[i];
+    if (ch === ' ' || ch === '\n' || ch === '.' || ch === ',' || ch === "'" || ch === '-') {
+      out += ch;
+      continue;
+    }
+    const lockPoint =
+      (i / Math.max(1, target.length)) * 0.55 + cellNoise(i + seed, seed * 7) * 0.45;
+    if (clamped >= lockPoint) {
+      out += ch;
+    } else if (clamped >= lockPoint - 0.22) {
+      const idx = Math.floor(
+        cellNoise(i * 5 + seed, Math.floor(clamped * 24)) * DECODE_NOISE.length,
+      );
+      out += DECODE_NOISE[idx];
+    } else {
+      out += '_';
     }
   }
   return out;
@@ -274,7 +331,6 @@ export function animateDiagramFlow(diagram: string, tick: number): string {
         const next = col + 1 < chars.length ? chars[col + 1] : '';
 
         if (ch === '-' && prev === '-' && next === '-') {
-          // Find bounds of this contiguous '-' run; skip solid box borders (+---+)
           let left = col;
           while (left > 0 && line[left - 1] === '-') left -= 1;
           let right = col;
@@ -325,11 +381,11 @@ export function renderBannerWave(
 
         if (hoverCol >= 0 && hoverRow >= 0) {
           const dist = Math.hypot((col - hoverCol) * 0.65, rowIdx - hoverRow);
-          if (dist < 2.2) {
+          if (dist < 2.4) {
             out += (col + rowIdx + tick) % 2 === 0 ? '#' : '*';
             continue;
           }
-          if (dist < 4.2 && (col + tick) % 2 === 0) {
+          if (dist < 4.5 && (col + tick) % 2 === 0) {
             out += '+';
             continue;
           }
@@ -337,9 +393,9 @@ export function renderBannerWave(
 
         const diag = col - rowIdx * 1.8;
         const delta = Math.abs(diag - sweep);
-        if (delta < 1.1) {
+        if (delta < 1.2) {
           out += '*';
-        } else if (delta < 2.3 && ch === '_') {
+        } else if (delta < 2.4 && ch === '_') {
           out += '=';
         } else {
           out += ch;

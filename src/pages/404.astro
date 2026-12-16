@@ -9,30 +9,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   canonicalPath="/404"
   noindex={true}
 >
-  <section class="mx-auto flex max-w-3xl flex-col items-start px-5 py-20 sm:px-8 sm:py-28">
+  <section
+    data-chapter="ERR // 404"
+    class="mx-auto flex max-w-4xl flex-col items-start px-5 py-20 sm:px-8 sm:py-28"
+  >
     <p data-gsap-hero class="font-mono text-xs text-accent">[404] ORBIT NOT FOUND</p>
 
-    <h1 data-gsap-hero class="mt-4 font-sans text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+    <h1 data-gsap-hero class="mt-4 font-sans text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
       Pluto drifted off orbit.
     </h1>
 
-    <p data-gsap-hero class="mt-4 max-w-[54ch] text-base leading-relaxed text-muted">
+    <p data-gsap-hero class="mt-4 max-w-[54ch] text-base leading-relaxed text-muted sm:text-lg">
       The page you opened does not exist here or the address changed. Head back home to browse the projects and lab experiments.
     </p>
 
-    <div data-gsap-hero class="mt-8 w-full max-w-md border border-line bg-surface/65 p-5" aria-hidden="true">
+    <div data-gsap-hero class="mt-10 w-full max-w-md border-l-2 border-accent pl-5 py-2" aria-hidden="true">
       <pre
         data-ascii-404
         class="m-0 overflow-hidden font-mono text-xs leading-[1.35] text-ink sm:text-sm"
       >{SITE.lostPlutoAscii}</pre>
     </div>
 
-    <div class="mt-8 flex flex-wrap items-center gap-3">
-      <a href="/" class="btn-primary">
+    <div data-gsap-hero class="mt-10 flex flex-wrap items-center gap-x-7 gap-y-2">
+      <a href="/" class="editorial-cta editorial-cta-accent">
+        <span aria-hidden="true">[</span>
         <span data-scramble>Back home</span>
+        <span aria-hidden="true">-&gt; ]</span>
       </a>
-      <a href="/#work" class="btn-secondary">
+      <a href="/#work" class="editorial-cta">
+        <span aria-hidden="true">[</span>
         <span data-scramble>See Selected Work</span>
+        <span aria-hidden="true">]</span>
       </a>
     </div>
   </section>

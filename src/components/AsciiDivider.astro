@@ -8,20 +8,20 @@ interface Props {
 }
 
 const { marker, label, id } = Astro.props;
-const initialRail = renderSignalDivider(88, 18);
+const initialRail = renderSignalDivider(110, 18);
 ---
 
-<div class="mx-auto max-w-6xl px-5 sm:px-8" id={id}>
+<div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12" id={id}>
   <div
     data-gsap-divider
     class="flex items-center gap-3 overflow-hidden py-2 font-mono text-[11px] text-muted select-none"
     aria-hidden="true"
   >
-    <span class="shrink-0 text-accent">[{marker}]</span>
-    <span class="shrink-0 uppercase tracking-[0.08em] text-ink">{label}</span>
+    <span class="shrink-0 text-accent">[/{marker}]</span>
+    <span class="shrink-0 uppercase tracking-[0.1em] text-ink">{label}</span>
     <span
       data-ascii-divider
-      class="min-w-0 flex-1 overflow-hidden whitespace-nowrap tracking-[0.14em] text-muted/85"
+      class="min-w-0 flex-1 overflow-hidden whitespace-nowrap tracking-[0.14em] text-muted/80"
     >{initialRail}</span>
     <span class="hidden shrink-0 text-accent/90 sm:inline">[+]</span>
   </div>
