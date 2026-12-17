@@ -355,6 +355,31 @@
   color: #f06a35;
 }
 
+/* Session-once 7-bit ASCII Pluto preloader */
+.ascii-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: #111110;
+  color: #eae5db;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0%);
+  will-change: transform, opacity;
+}
+
+:root[data-preload='active'],
+:root[data-preload='active'] body {
+  overflow: hidden;
+}
+
+:root[data-preload='active'] .ascii-preloader {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* GSAP ASCII Glyph Curtain for smooth page-to-page transitions */
 .ascii-curtain {
   position: fixed;

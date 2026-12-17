@@ -31,7 +31,7 @@ function initMotionSystem(): void {
     gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
-    if (!isGlobalMotionActive()) {
+    if (!isGlobalMotionActive() || document.documentElement.dataset.preload === 'active') {
       lenis.stop();
     }
 
