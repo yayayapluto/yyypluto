@@ -45,10 +45,9 @@ function formatRail(pct: number): string {
 }
 
 function getPhaseLabel(pct: number): string {
-  if (pct >= 100) return '[OK] READY // ENTERING YAYAYAPLUTO';
-  if (pct >= 73) return '[03] MOUNTING SCROLL TIMELINE';
-  if (pct >= 36) return '[02] LOADING TYPEFACES + SHADERS';
-  return '[01] LOCKING ORBIT TELEMETRY';
+  if (pct >= 100) return 'ready';
+  if (pct >= 65) return 'almost there';
+  return 'loading...';
 }
 
 function initPreloader(): void {

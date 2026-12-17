@@ -29,9 +29,9 @@ function initPageTransition(): void {
   }
 
   if (root.dataset.transit === 'enter' || pendingRoute) {
-    const label = `[ TRANSIT // ${(pendingRoute || window.location.pathname).toUpperCase()} ]`;
+    const label = pendingRoute || window.location.pathname || '/';
     if (routeEl) routeEl.textContent = label;
-    if (railEl) railEl.textContent = renderSignalDivider(72, 16);
+    if (railEl) railEl.textContent = renderSignalDivider(72, 18);
 
     if (reducedMotion) {
       hideCurtain();
@@ -40,16 +40,20 @@ function initPageTransition(): void {
       const obj = { p: 0 };
       gsap.to(obj, {
         p: 1,
-        duration: 0.24,
+        duration: 0.48,
+        ease: 'power2.out',
         onUpdate: () => {
           if (routeEl) routeEl.textContent = scrambleAscii(label, obj.p, 11);
-          if (railEl) railEl.textContent = renderSignalDivider(72, Math.floor(obj.p * 28));
+          if (railEl) railEl.textContent = renderSignalDivider(72, Math.floor(18 + obj.p * 32));
+        },
+        onComplete: () => {
+          if (routeEl) routeEl.textContent = label;
         },
       });
       gsap.to(curtain, {
         yPercent: -100,
-        duration: 0.54,
-        delay: 0.08,
+        duration: 0.88,
+        delay: 0.28,
         ease: 'expo.inOut',
         onComplete: hideCurtain,
       });
@@ -95,7 +99,7 @@ function initPageTransition(): void {
     event.preventDefault();
     navigating = true;
 
-    const targetLabel = `[ TRANSIT // ${url.pathname.toUpperCase()} ]`;
+    const targetLabel = url.pathname || '/';
     if (routeEl) routeEl.textContent = targetLabel;
     try {
       sessionStorage.setItem(TRANSIT_KEY, url.pathname);
@@ -105,28 +109,34 @@ function initPageTransition(): void {
 
     const railState = { t: 0 };
     gsap.to(railState, {
-      t: 36,
-      duration: 0.4,
+      t: 48,
+      duration: 0.72,
       ease: 'none',
       onUpdate: () => {
-        if (routeEl) routeEl.textContent = scrambleAscii(targetLabel, railState.t / 36, 5);
+        if (routeEl) routeEl.textContent = scrambleAscii(targetLabel, railState.t / 48, 5);
         if (railEl) railEl.textContent = renderSignalDivider(72, Math.floor(railState.t));
+      },
+      onComplete: () => {
+        if (routeEl) routeEl.textContent = targetLabel;
       },
     });
 
-    gsap.fromTo(
+    const tl = gsap.timeline({
+      onComplete: () => {
+        window.location.href = url.toString();
+      },
+    });
+
+    tl.fromTo(
       curtain,
       { autoAlpha: 1, yPercent: 100 },
       {
         autoAlpha: 1,
         yPercent: 0,
-        duration: 0.4,
+        duration: 0.68,
         ease: 'expo.inOut',
-        onComplete: () => {
-          window.location.href = url.toString();
-        },
       },
-    );
+    ).to(curtain, { duration: 0.22 });
   });
 }
 
