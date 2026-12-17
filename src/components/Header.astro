@@ -20,7 +20,7 @@ import { SITE } from '../data/site';
       </span>
     </a>
 
-    {/* Live scroll-storytelling chapter spine (desktop) */}
+    {/* Live scroll-storytelling chapter spine & warp telemetry (desktop) */}
     <div
       class="hidden items-center gap-3 font-mono text-[11px] text-muted lg:flex"
       aria-hidden="true"
@@ -29,6 +29,10 @@ import { SITE } from '../data/site';
         CH.00 // ORBIT
       </span>
       <span class="opacity-40">/</span>
+      <span id="story-warp-readout" class="tabular-nums-mono hidden text-muted xl:inline">
+        ALT 1188KM
+      </span>
+      <span class="hidden opacity-40 xl:inline">/</span>
       <span id="story-scroll-pct" class="tabular-nums-mono text-accent">000%</span>
     </div>
 
@@ -45,6 +49,23 @@ import { SITE } from '../data/site';
           ))
         }
       </nav>
+
+      <button
+        id="header-audio-toggle"
+        type="button"
+        data-audio-toggle
+        hidden
+        class="icon-control ml-1"
+        data-cursor="[ AUDIO ]"
+        aria-label="Enable ambient space audio"
+      >
+        <span data-audio-icon class="inline-flex" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M22 9l-6 6M16 9l6 6" />
+          </svg>
+        </span>
+      </button>
 
       <button
         id="theme-toggle"

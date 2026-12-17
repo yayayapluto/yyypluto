@@ -1,0 +1,38 @@
+---
+const WAYPOINTS = [
+  { code: '00', zone: 'orbit', label: 'Orbit', target: '#pluto-stage-root' },
+  { code: '01', zone: 'wormhole', label: 'Wormhole', target: '#wormhole-dive-stage' },
+  { code: '02', zone: 'systems', label: 'Systems', target: '#work-story-section' },
+  { code: '03', zone: 'kuiper', label: 'Lab', target: '#lab-horizontal-section' },
+  { code: '04', zone: 'gravity', label: 'Craft', target: '#capabilities' },
+  { code: '05', zone: 'signal', label: 'Signal', target: '#contact' },
+] as const;
+---
+
+<nav
+  id="warp-waypoint-rail"
+  aria-label="Dimensional scroll waypoints"
+  class="fixed top-1/2 right-3 z-30 hidden -translate-y-1/2 flex-col items-end gap-0.5 xl:flex"
+>
+  {
+    WAYPOINTS.map((wp, idx) => (
+      <button
+        type="button"
+        data-warp-jump={wp.target}
+        data-warp-zone={wp.zone}
+        aria-label={`Jump to ${wp.code} ${wp.label}`}
+        aria-current={idx === 0 ? 'location' : 'false'}
+        class:list={[
+          'warp-rail-btn group inline-flex min-h-[44px] min-w-[44px] items-center justify-end gap-2 px-2 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors duration-150',
+          idx === 0 ? 'is-active text-ink' : 'text-muted hover:text-ink',
+        ]}
+      >
+        <span class="warp-rail-label pointer-events-none opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+          {wp.label}
+        </span>
+        <span class="tabular-nums-mono text-[10px]">{wp.code}</span>
+        <span class="warp-rail-dot h-1.5 w-1.5 rounded-full bg-current transition-transform duration-150" aria-hidden="true" />
+      </button>
+    ))
+  }
+</nav>

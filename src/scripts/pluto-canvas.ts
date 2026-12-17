@@ -1,5 +1,6 @@
 import { clampPointer, renderPlutoFrame, type ShockwavePulse } from '../lib/pluto-ascii';
 import { initGlobalMotion, isGlobalMotionActive, subscribeGlobalMotion } from './motion-state';
+import { playPulseSonar } from './warp-audio';
 
 function initPlutoCanvas(): void {
   initGlobalMotion();
@@ -18,6 +19,7 @@ function initPlutoCanvas(): void {
   const canvas: HTMLCanvasElement = canvasNode;
   const ctx: CanvasRenderingContext2D = context;
 
+  const desktopQuery = window.matchMedia('(min-width: 1024px)');
   const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
 
   let phase = 0.42;
@@ -38,7 +40,7 @@ function initPlutoCanvas(): void {
   const pulses: ShockwavePulse[] = [];
 
   function shouldRun(): boolean {
-    return isVisible && (isGlobalMotionActive() || pulses.length > 0);
+    return !desktopQuery.matches && isVisible && (isGlobalMotionActive() || pulses.length > 0);
   }
 
   function readColors(): { ink: string; muted: string; accent: string } {
@@ -126,8 +128,10 @@ function initPlutoCanvas(): void {
   }
 
   function spawnPulse(gridX: number, gridY: number): void {
+    if (desktopQuery.matches) return;
     if (pulses.length >= 3) pulses.shift();
     pulses.push({ x: gridX, y: gridY, radius: 1.2, strength: 1 });
+    playPulseSonar();
     drawFrame();
     scheduleLoop();
   }
@@ -169,11 +173,21 @@ function initPlutoCanvas(): void {
     scheduleLoop();
   }
 
-  if (resize()) {
+  if (!desktopQuery.matches && resize()) {
     drawFrame();
     canvas.style.opacity = '1';
     if (fallbackPre) fallbackPre.style.visibility = 'hidden';
   }
+
+  desktopQuery.addEventListener('change', (ev) => {
+    if (ev.matches) {
+      stopLoop();
+    } else if (resize()) {
+      drawFrame();
+      canvas.style.opacity = '1';
+      if (shouldRun()) scheduleLoop();
+    }
+  });
 
   if (shouldRun()) {
     scheduleLoop();

@@ -130,23 +130,27 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
       </div>
     </div>
 
-    {/* GSAP ASCII Glyph Curtain for smooth page-to-page transitions */}
+    {/* GSAP Radial 2.5D ASCII Wormhole Page Transition */}
     <div id="ascii-curtain" class="ascii-curtain" aria-hidden="true">
-      <div class="mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 py-10 font-mono text-xs sm:px-12">
+      <pre
+        id="ascii-curtain-vortex"
+        class="pointer-events-none absolute inset-0 m-0 flex items-center justify-center overflow-hidden font-mono text-[11px] leading-[1.2] text-[#F06A35]/45 select-none"
+      ></pre>
+      <div class="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 py-10 font-mono text-xs sm:px-12">
         <div class="flex items-center justify-between text-[#A19B93]">
           <span>(o)-. yayayapluto</span>
-          <span>...</span>
+          <span>[ RADIAL WARP ]</span>
         </div>
-        <div class="space-y-3">
-          <div id="ascii-curtain-route" class="text-sm tracking-[0.08em] text-[#F06A35] sm:text-base">
-            /
+        <div class="mx-auto w-full max-w-2xl space-y-3 text-center">
+          <div id="ascii-curtain-route" class="text-sm tracking-[0.1em] uppercase text-[#F06A35] sm:text-base">
+            [ WARP // / ]
           </div>
-          <div id="ascii-curtain-rail" class="overflow-hidden whitespace-nowrap tracking-[0.16em] text-[#EAE5DB]/75">
+          <div id="ascii-curtain-rail" class="overflow-hidden whitespace-nowrap tracking-[0.16em] text-[#EAE5DB]/80">
             ---.:+=*+=:.------------------------------------------------------------
           </div>
         </div>
         <div class="flex items-center justify-between text-[#A19B93]">
-          <span>pluto</span>
+          <span>obj 134340 // pluto</span>
           <span>. : + * #</span>
         </div>
       </div>
@@ -160,6 +164,7 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
 
     <script src="../scripts/preloader.ts"></script>
     <script src="../scripts/theme-toggle.ts"></script>
+    <script src="../scripts/warp-audio.ts"></script>
     <script src="../scripts/page-transition.ts"></script>
     <script src="../scripts/ascii-fx.ts"></script>
     <script src="../scripts/motion-gsap.ts"></script>

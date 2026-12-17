@@ -72,6 +72,23 @@
   --accent-ink: #111110;
 }
 
+/* Smooth Obsidian Core polarity shift when diving through Pluto's Wormhole & Subspace Systems */
+:root.warp-core-active {
+  --bg: #111110;
+  --surface: #1b1a18;
+  --border: #2e2c29;
+  --ink: #f3efe6;
+  --muted: #a8a29b;
+  --accent: #f06a35;
+  --accent-ink: #111110;
+}
+
+:root[data-theme='dark'].warp-core-active {
+  --bg: #0a0a09;
+  --surface: #161513;
+  --border: #33302c;
+}
+
 @layer base {
   html {
     background-color: var(--bg);
@@ -121,6 +138,9 @@
     color: var(--ink);
     min-height: 100dvh;
     overflow-x: clip;
+    transition:
+      background-color 480ms var(--ease-out-expo),
+      color 360ms ease;
   }
 
   ::selection {
@@ -380,7 +400,7 @@
   pointer-events: auto;
 }
 
-/* GSAP ASCII Glyph Curtain for smooth page-to-page transitions */
+/* GSAP Radial 2.5D ASCII Wormhole Page Transition */
 .ascii-curtain {
   position: fixed;
   inset: 0;
@@ -390,14 +410,14 @@
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(100%);
+  transform: scale(1.06);
   will-change: transform, opacity;
 }
 
 :root[data-transit='enter'] .ascii-curtain {
   visibility: visible;
   opacity: 1;
-  transform: translateY(0%);
+  transform: scale(1);
 }
 
 /* Theme toggle icon visibility purely in CSS to avoid hydration icon flash */
@@ -421,6 +441,46 @@
 .tabular-nums-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* 2.5D perspective containers (desktop only; zero blur on resting reading plateaus) */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .stage-25d {
+    perspective: 1100px;
+    transform-style: preserve-3d;
+  }
+
+  .work-25d-perspective {
+    perspective: 1200px;
+  }
+
+  .lab-25d-viewport {
+    perspective: 1100px;
+  }
+}
+
+/* Right-edge dimensional waypoint jump rail */
+.warp-rail-btn.is-active .warp-rail-dot {
+  background-color: var(--accent);
+  transform: scale(1.45);
+}
+
+.warp-rail-btn.is-active .warp-rail-label {
+  opacity: 1;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-25d,
+  .work-25d-perspective,
+  .lab-25d-viewport {
+    perspective: none;
+    transform-style: flat;
+  }
+
+  body {
+    transition: none;
+  }
 }
 
 /* Scrollbar subtlety */

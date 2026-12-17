@@ -2,6 +2,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { animateDiagramFlow, scrambleAscii } from '../lib/pluto-ascii';
 import { initGlobalMotion, isGlobalMotionActive, subscribeGlobalMotion } from './motion-state';
+import { playTelemetryClick } from './warp-audio';
+import { triggerMicroWarp } from './warp-state';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -61,6 +63,8 @@ function initWorkStoryDeck(): void {
   const bpTelemetryEl = document.getElementById('work-blueprint-telemetry');
   const bpLinesHost = document.getElementById('work-blueprint-lines');
   const simulateBtn = document.getElementById('work-simulate-btn');
+  const deck25d = document.getElementById('work-25d-deck');
+  const blueprintPanel = document.getElementById('work-blueprint-panel');
 
   if (!bpLinesHost) return;
   const linesContainer: HTMLElement = bpLinesHost;
@@ -152,6 +156,8 @@ function initWorkStoryDeck(): void {
       bpTelemetryEl.textContent = step.telemetry;
     }
 
+    playTelemetryClick(940);
+    triggerMicroWarp(0.28);
     renderBlueprint(false);
   }
 
@@ -189,19 +195,36 @@ function initWorkStoryDeck(): void {
         if (d) d.textContent = step.detail;
       });
 
-      if (withScramble && isGlobalMotionActive() && nameEl) {
-        gsap.fromTo(
-          [nameEl, taglineEl],
-          { y: 12, opacity: 0.35 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.36,
-            stagger: 0.04,
-            ease: 'expo.out',
-            clearProps: 'transform,opacity',
-          },
-        );
+      if (withScramble && isGlobalMotionActive()) {
+        playTelemetryClick(740);
+        triggerMicroWarp(0.92);
+        if (deck25d) {
+          gsap.fromTo(
+            deck25d,
+            { z: -110, scale: 0.96, opacity: 0.32 },
+            {
+              z: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.44,
+              ease: 'expo.out',
+              clearProps: 'transform,opacity',
+            },
+          );
+        } else if (nameEl) {
+          gsap.fromTo(
+            [nameEl, taglineEl],
+            { y: 12, opacity: 0.35 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.36,
+              stagger: 0.04,
+              ease: 'expo.out',
+              clearProps: 'transform,opacity',
+            },
+          );
+        }
       }
     }
 
@@ -332,6 +355,34 @@ function initWorkStoryDeck(): void {
       renderBlueprint(false);
     }
   });
+
+  // Subtle 2.5D pointer tilt on the right ASCII blueprint panel (desktop fine-pointer only)
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (blueprintPanel && finePointer && !reducedMotion) {
+    const rotXTo = gsap.quickTo(blueprintPanel, 'rotationX', {
+      duration: 0.36,
+      ease: 'power3.out',
+    });
+    const rotYTo = gsap.quickTo(blueprintPanel, 'rotationY', {
+      duration: 0.36,
+      ease: 'power3.out',
+    });
+
+    blueprintPanel.addEventListener('pointermove', (event) => {
+      if (!isGlobalMotionActive()) return;
+      const rect = blueprintPanel.getBoundingClientRect();
+      const nx = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+      const ny = (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+      rotYTo(nx * 3.6);
+      rotXTo(-ny * 3.2);
+    });
+
+    blueprintPanel.addEventListener('pointerleave', () => {
+      rotXTo(0);
+      rotYTo(0);
+    });
+  }
 
   renderBlueprint(false);
 }

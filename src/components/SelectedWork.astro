@@ -26,7 +26,7 @@ const firstActiveSet = new Set(first.storySteps[0].activeLines);
 
 <section
   id="work-story-section"
-  data-chapter="CH.01 // SYSTEMS"
+  data-chapter="CH.02 // SYSTEMS"
   class="pt-16 pb-16 sm:pt-24 lg:pt-20 lg:pb-0"
   aria-labelledby="heading-work"
 >
@@ -69,8 +69,9 @@ const firstActiveSet = new Set(first.storySteps[0].activeLines);
         </div>
       </div>
 
-      {/* Main 2-column storytelling spread: Narrative left, Real Interactive ASCII Blueprint right */}
-      <div class="mt-10 grid grid-cols-[1.02fr_0.98fr] items-center gap-14">
+      {/* Main 2-column 2.5D storytelling spread: Narrative left, Real Interactive ASCII Blueprint right */}
+      <div class="work-25d-perspective mt-10">
+      <div id="work-25d-deck" class="grid grid-cols-[1.02fr_0.98fr] items-center gap-14 will-change-transform">
         <div class="min-w-0">
           <div class="flex items-center gap-3 font-mono text-xs text-muted">
             <span id="work-story-code" class="text-accent">[/{first.index}]</span>
@@ -147,7 +148,7 @@ const firstActiveSet = new Set(first.storySteps[0].activeLines);
         </div>
 
         {/* Right: REAL Interactive ASCII Architecture Blueprint (Step-Highlighted, Zero Random Art) */}
-        <div class="diagram-panel overflow-hidden">
+        <div id="work-blueprint-panel" class="diagram-panel overflow-hidden will-change-transform">
           <div class="diagram-panel-header flex items-center justify-between gap-3 px-5 py-3 font-mono text-[11px]">
             <div class="min-w-0">
               <div id="work-blueprint-title" class="diagram-panel-accent font-medium">
@@ -192,6 +193,7 @@ const firstActiveSet = new Set(first.storySteps[0].activeLines);
             <span>[7-BIT SYSTEM FLOW]</span>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>

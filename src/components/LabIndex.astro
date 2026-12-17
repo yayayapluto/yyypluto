@@ -5,7 +5,7 @@ import { LAB_ITEMS } from '../data/lab';
 
 <section
   id="lab-horizontal-section"
-  data-chapter="CH.02 // LAB"
+  data-chapter="CH.03 // KUIPER"
   class="overflow-hidden pt-20 pb-20 sm:pt-24 sm:pb-24 lg:py-0"
   aria-labelledby="heading-lab"
 >
@@ -32,8 +32,8 @@ import { LAB_ITEMS } from '../data/lab';
       </div>
     </div>
 
-    {/* Desktop horizontal scroll-scrubbed gallery; mobile/tablet clean vertical stack */}
-    <div class="mt-10 w-full overflow-hidden px-5 sm:px-8 lg:mt-12 lg:px-12">
+    {/* Desktop horizontal 2.5D orbital corridor; mobile/tablet clean vertical stack */}
+    <div class="lab-25d-viewport mt-10 w-full overflow-hidden px-5 sm:px-8 lg:mt-12 lg:px-12">
       <div
         id="lab-horizontal-track"
         class="grid gap-6 md:grid-cols-2 lg:flex lg:w-max lg:flex-nowrap lg:gap-8"
@@ -44,7 +44,8 @@ import { LAB_ITEMS } from '../data/lab';
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="lab-card group flex flex-col justify-between border border-line bg-ground p-6 transition-colors duration-200 lg:w-[410px] lg:shrink-0 lg:p-7"
+              data-lab-card
+              class="lab-card group flex flex-col justify-between border border-line bg-ground/92 p-6 backdrop-blur-[2px] transition-colors duration-200 will-change-transform lg:w-[410px] lg:shrink-0 lg:p-7"
             >
               <div>
                 <div class="flex items-center justify-between gap-2 font-mono text-[11px]">

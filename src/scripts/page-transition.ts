@@ -1,8 +1,16 @@
 import gsap from 'gsap';
 import { renderSignalDivider, scrambleAscii } from '../lib/pluto-ascii';
+import { renderRadialJumpFrame } from '../lib/pluto-warp';
 import { initGlobalMotion, isGlobalMotionActive } from './motion-state';
+import { playWarpJump } from './warp-audio';
 
 const TRANSIT_KEY = 'pluto-transit';
+
+function computeVortexDims(): { cols: number; rows: number } {
+  const cols = Math.max(44, Math.min(130, Math.floor(window.innerWidth / 8.5)));
+  const rows = Math.max(18, Math.min(44, Math.floor(window.innerHeight / 16)));
+  return { cols, rows };
+}
 
 function initPageTransition(): void {
   initGlobalMotion();
@@ -10,6 +18,7 @@ function initPageTransition(): void {
   const curtain = document.getElementById('ascii-curtain');
   const routeEl = document.getElementById('ascii-curtain-route');
   const railEl = document.getElementById('ascii-curtain-rail');
+  const vortexEl = document.getElementById('ascii-curtain-vortex');
   if (!curtain) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +26,8 @@ function initPageTransition(): void {
 
   function hideCurtain(): void {
     delete root.dataset.transit;
-    gsap.set(curtain, { autoAlpha: 0, yPercent: 100 });
+    gsap.set(curtain, { autoAlpha: 0, scale: 1, yPercent: 0 });
+    if (vortexEl) vortexEl.textContent = '';
   }
 
   let pendingRoute = '';
@@ -29,31 +39,45 @@ function initPageTransition(): void {
   }
 
   if (root.dataset.transit === 'enter' || pendingRoute) {
-    const label = pendingRoute || window.location.pathname || '/';
+    const label = `[ WARP // -> ${(pendingRoute || window.location.pathname || '/').toUpperCase()} ]`;
     if (routeEl) routeEl.textContent = label;
-    if (railEl) railEl.textContent = renderSignalDivider(72, 18);
+    if (railEl) railEl.textContent = renderSignalDivider(64, 18);
 
     if (reducedMotion) {
       hideCurtain();
     } else {
-      gsap.set(curtain, { autoAlpha: 1, yPercent: 0 });
+      const dims = computeVortexDims();
+      gsap.set(curtain, { autoAlpha: 1, scale: 1, yPercent: 0 });
+      playWarpJump('out');
+
       const obj = { p: 0 };
       gsap.to(obj, {
         p: 1,
-        duration: 0.48,
+        duration: 0.56,
         ease: 'power2.out',
         onUpdate: () => {
           if (routeEl) routeEl.textContent = scrambleAscii(label, obj.p, 11);
-          if (railEl) railEl.textContent = renderSignalDivider(72, Math.floor(18 + obj.p * 32));
+          if (railEl) railEl.textContent = renderSignalDivider(64, Math.floor(18 + obj.p * 32));
+          if (vortexEl) {
+            vortexEl.textContent = renderRadialJumpFrame({
+              cols: dims.cols,
+              rows: dims.rows,
+              progress: obj.p,
+              phase: obj.p * 3.2,
+              direction: 'out',
+            });
+          }
         },
         onComplete: () => {
           if (routeEl) routeEl.textContent = label;
         },
       });
+
       gsap.to(curtain, {
-        yPercent: -100,
-        duration: 0.88,
-        delay: 0.28,
+        autoAlpha: 0,
+        scale: 1.09,
+        duration: 0.52,
+        delay: 0.18,
         ease: 'expo.inOut',
         onComplete: hideCurtain,
       });
@@ -99,7 +123,7 @@ function initPageTransition(): void {
     event.preventDefault();
     navigating = true;
 
-    const targetLabel = url.pathname || '/';
+    const targetLabel = `[ WARP // -> ${(url.pathname || '/').toUpperCase()} ]`;
     if (routeEl) routeEl.textContent = targetLabel;
     try {
       sessionStorage.setItem(TRANSIT_KEY, url.pathname);
@@ -107,36 +131,49 @@ function initPageTransition(): void {
       // ignore restricted storage
     }
 
-    const railState = { t: 0 };
-    gsap.to(railState, {
-      t: 48,
-      duration: 0.72,
-      ease: 'none',
+    playWarpJump('in');
+    const dims = computeVortexDims();
+
+    const state = { p: 0 };
+    gsap.to(state, {
+      p: 1,
+      duration: 0.44,
+      ease: 'power2.in',
       onUpdate: () => {
-        if (routeEl) routeEl.textContent = scrambleAscii(targetLabel, railState.t / 48, 5);
-        if (railEl) railEl.textContent = renderSignalDivider(72, Math.floor(railState.t));
+        if (routeEl) routeEl.textContent = scrambleAscii(targetLabel, state.p, 5);
+        if (railEl) railEl.textContent = renderSignalDivider(64, Math.floor(state.p * 42));
+        if (vortexEl) {
+          vortexEl.textContent = renderRadialJumpFrame({
+            cols: dims.cols,
+            rows: dims.rows,
+            progress: state.p,
+            phase: state.p * 3.8,
+            direction: 'in',
+          });
+        }
       },
       onComplete: () => {
         if (routeEl) routeEl.textContent = targetLabel;
       },
     });
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        window.location.href = url.toString();
-      },
-    });
-
-    tl.fromTo(
-      curtain,
-      { autoAlpha: 1, yPercent: 100 },
-      {
-        autoAlpha: 1,
-        yPercent: 0,
-        duration: 0.68,
-        ease: 'expo.inOut',
-      },
-    ).to(curtain, { duration: 0.22 });
+    gsap
+      .timeline({
+        onComplete: () => {
+          window.location.href = url.toString();
+        },
+      })
+      .fromTo(
+        curtain,
+        { autoAlpha: 0, scale: 1.07, yPercent: 0 },
+        {
+          autoAlpha: 1,
+          scale: 1,
+          duration: 0.36,
+          ease: 'expo.out',
+        },
+      )
+      .to(curtain, { duration: 0.12 });
   });
 }
 

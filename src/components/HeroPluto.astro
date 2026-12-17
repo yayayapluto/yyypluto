@@ -17,7 +17,7 @@ const initialHeroFrame = renderPlutoFrame({
   id="pluto-stage-root"
   data-chapter="CH.00 // ORBIT"
   data-cursor="[ PULSE ]"
-  class="relative flex min-h-[calc(100svh-68px)] w-full flex-col justify-between overflow-hidden border-b border-line bg-ground"
+  class="stage-25d relative flex min-h-[calc(100svh-68px)] w-full flex-col justify-between overflow-hidden border-b border-line bg-ground lg:bg-transparent"
   aria-label="Hero introduction and interactive ASCII Pluto field"
 >
   {/* Full-bleed edge-to-edge Yannick/Aino ASCII Pluto shader (100vw x 100svh on desktop) */}
@@ -42,10 +42,10 @@ const initialHeroFrame = renderPlutoFrame({
     </p>
   </div>
 
-  {/* Dedicated full-width Pluto stage on mobile/tablet; full-bleed absolute canvas on desktop */}
+  {/* Dedicated full-width Pluto stage on mobile/tablet; desktop uses unified WarpStage canvas */}
   <div
     data-gsap-hero-canvas
-    class="relative my-4 h-[300px] w-full sm:h-[380px] lg:pointer-events-none lg:absolute lg:inset-0 lg:my-0 lg:h-full"
+    class="relative my-4 h-[300px] w-full sm:h-[380px] lg:hidden"
     aria-hidden="true"
   >
     <canvas id="pluto-ascii-canvas" class="block h-full w-full opacity-0"></canvas>
@@ -126,6 +126,19 @@ const initialHeroFrame = renderPlutoFrame({
           </button>
 
           <button
+            id="pluto-sound-btn"
+            type="button"
+            data-audio-toggle
+            hidden
+            data-cursor="[ AUDIO ]"
+            class="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-muted transition-colors duration-150 hover:text-accent"
+            aria-label="Enable ambient space audio"
+          >
+            <span data-audio-icon class="inline-flex" aria-hidden="true"></span>
+            <span data-audio-label>Sound: Off</span>
+          </button>
+
+          <button
             id="pluto-pause-btn"
             type="button"
             data-motion-toggle
@@ -143,7 +156,7 @@ const initialHeroFrame = renderPlutoFrame({
         </div>
 
         <span class="hidden text-[11px] tracking-[0.08em] uppercase text-muted lg:inline" aria-hidden="true">
-          scroll to enter systems v
+          scroll to dive into pluto v
         </span>
       </div>
     </div>
