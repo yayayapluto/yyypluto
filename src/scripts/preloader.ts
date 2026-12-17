@@ -34,6 +34,15 @@ const PLUTO_FRAMES = [
     '    .:+=###=+:.  *  ',
     '      .   .         ',
   ].join('\n'),
+  [
+    '     .    .   *     ',
+    '    .:+=###=+:.  *  ',
+    ' *.:+#@@%%%@@#+:.   ',
+    ' .:+##@@+++@@##+:.  ',
+    '  .:+#@@%%%@@#+:. . ',
+    '    .:+=###=+:.     ',
+    '   *      .    .    ',
+  ].join('\n'),
 ];
 
 function formatRail(pct: number): string {
@@ -107,20 +116,20 @@ function initPreloader(): void {
     const tl = gsap.timeline({ onComplete: cleanup });
     if (inner) {
       tl.to(inner, {
-        y: -18,
+        y: -22,
         opacity: 0,
-        duration: 0.22,
-        ease: 'power2.in',
+        duration: 0.38,
+        ease: 'power2.inOut',
       });
     }
     tl.to(
       overlay,
       {
         yPercent: -100,
-        duration: 0.62,
+        duration: 0.95,
         ease: 'expo.inOut',
       },
-      inner ? '-=0.06' : 0,
+      inner ? '-=0.12' : 0,
     );
   };
 
@@ -130,9 +139,9 @@ function initPreloader(): void {
     }
   };
 
-  // Wait for fonts with a strict max wait cap so preloader stays snappy
+  // Wait for fonts with a generous cap matching the unhurried pacing
   const fontPromise = document.fonts ? document.fonts.ready : Promise.resolve();
-  Promise.race([fontPromise, new Promise((resolve) => window.setTimeout(resolve, 1100))]).then(
+  Promise.race([fontPromise, new Promise((resolve) => window.setTimeout(resolve, 2200))]).then(
     () => {
       fontsDone = true;
       tryExit();
@@ -144,7 +153,7 @@ function initPreloader(): void {
     fontsDone = true;
     counterDone = true;
     runExit();
-  }, 1900);
+  }, 5200);
 
   let frameIdx = 0;
   let lastTick = 0;
@@ -152,8 +161,8 @@ function initPreloader(): void {
 
   gsap.to(state, {
     pct: 100,
-    duration: 1.08,
-    ease: 'power3.inOut',
+    duration: 2.35,
+    ease: 'power2.inOut',
     onUpdate: () => {
       const val = Math.round(state.pct);
       if (pctEl) {
@@ -168,7 +177,7 @@ function initPreloader(): void {
           val < 96 ? scrambleAscii(label, 0.72 + (val % 15) * 0.018, val) : label;
       }
       const now = performance.now();
-      if (orbEl && now - lastTick > 110) {
+      if (orbEl && now - lastTick > 140) {
         lastTick = now;
         frameIdx = (frameIdx + 1) % PLUTO_FRAMES.length;
         orbEl.textContent = PLUTO_FRAMES[frameIdx];
@@ -181,7 +190,7 @@ function initPreloader(): void {
       if (phaseEl) phaseEl.textContent = getPhaseLabel(100);
       if (orbEl) orbEl.textContent = PLUTO_FRAMES[0];
       counterDone = true;
-      window.setTimeout(tryExit, 120);
+      window.setTimeout(tryExit, 450);
     },
   });
 
