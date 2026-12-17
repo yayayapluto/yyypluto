@@ -9,15 +9,6 @@ import { getWarpState, subscribeWarpState, triggerMicroWarp, updateWarpState } f
 
 gsap.registerPlugin(ScrollTrigger);
 
-function setCorePolarity(active: boolean): void {
-  const root = document.documentElement;
-  const had = root.classList.contains('warp-core-active');
-  if (had === active) return;
-  root.classList.toggle('warp-core-active', active);
-  updateWarpState({ coreActive: active });
-  window.dispatchEvent(new CustomEvent('pluto:polaritychange', { detail: { active } }));
-}
-
 function initMotionSystem(): void {
   initGlobalMotion();
 
@@ -402,29 +393,8 @@ function initMotionSystem(): void {
         },
       });
       if (heroCopy) {
-        // Foreground typography separates toward camera in 2.5D as Pluto opens behind it
-        heroTl.to(heroCopy, { z: 95, y: -32, opacity: 0, ease: 'power1.in' }, 0.15);
-      }
-
-      // Subtle damped 2.5D pointer tilt on hero copy plane at rest
-      if (heroCopy && finePointer) {
-        const tiltX = gsap.quickTo(heroCopy, 'rotationX', { duration: 0.42, ease: 'power3.out' });
-        const tiltY = gsap.quickTo(heroCopy, 'rotationY', { duration: 0.42, ease: 'power3.out' });
-        heroStage.addEventListener('pointermove', (event) => {
-          if (!isGlobalMotionActive() || getWarpState().diveProgress > 0.18) {
-            tiltX(0);
-            tiltY(0);
-            return;
-          }
-          const nx = event.clientX / Math.max(1, window.innerWidth) - 0.5;
-          const ny = event.clientY / Math.max(1, window.innerHeight) - 0.5;
-          tiltY(nx * 3.2);
-          tiltX(-ny * 2.6);
-        });
-        heroStage.addEventListener('pointerleave', () => {
-          tiltX(0);
-          tiltY(0);
-        });
+        // Clean non-blurry foreground separation as Pluto expands behind Hero
+        heroTl.to(heroCopy, { y: -42, opacity: 0, ease: 'power1.in' }, 0.14);
       }
     }
 
@@ -437,33 +407,37 @@ function initMotionSystem(): void {
         scrollTrigger: {
           trigger: wormholePin,
           start: 'top 68px',
-          end: '+=115%',
+          end: '+=105%',
           pin: true,
           scrub: 0.75,
           anticipatePin: 1,
           onEnter: () => {
-            setCorePolarity(true);
-            updateWarpState({ zone: 'wormhole', wormholeWeight: 0.85 });
+            updateWarpState({ zone: 'wormhole', wormholeWeight: 0.85, coreActive: true });
           },
           onEnterBack: () => {
-            setCorePolarity(true);
-            updateWarpState({ zone: 'wormhole', wormholeWeight: 0.85 });
+            updateWarpState({ zone: 'wormhole', wormholeWeight: 0.85, coreActive: true });
+          },
+          onLeave: () => {
+            updateWarpState({ zone: 'systems', wormholeWeight: 0.06, coreActive: false });
           },
           onLeaveBack: () => {
-            setCorePolarity(false);
-            updateWarpState({ zone: 'orbit', wormholeWeight: 0, diveProgress: 0 });
+            updateWarpState({
+              zone: 'orbit',
+              wormholeWeight: 0,
+              diveProgress: 0,
+              coreActive: false,
+            });
           },
           onUpdate: (self) => {
             const p = self.progress;
-            // Peak full polar wormhole across middle of gate, then settle cleanly into Subspace Core
             const weight =
-              p < 0.78
-                ? 0.65 + Math.sin(Math.min(1, p / 0.78) * Math.PI) * 0.35
-                : ((1 - p) / 0.22) * 0.65;
+              p < 0.8
+                ? 0.65 + Math.sin(Math.min(1, p / 0.8) * Math.PI) * 0.35
+                : ((1 - p) / 0.2) * 0.65;
             updateWarpState({
               diveProgress: 0.52 + p * 0.48,
               wormholeWeight: Math.max(0.08, Math.min(1, weight)),
-              zone: p < 0.88 ? 'wormhole' : 'systems',
+              zone: p < 0.9 ? 'wormhole' : 'systems',
             });
             if (wormholeReadout) {
               const depth = Math.round(p * 420);
@@ -482,20 +456,16 @@ function initMotionSystem(): void {
         wormholeTl
           .fromTo(
             wormholeTitle,
-            { z: -180, scale: 0.88, opacity: 0 },
-            { z: 0, scale: 1, opacity: 1, duration: 0.35, ease: 'power2.out' },
+            { y: 24, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.28, ease: 'power2.out' },
             0,
           )
-          .to(wormholeTitle, { z: 0, scale: 1, opacity: 1, duration: 0.32, ease: 'none' }, 0.35)
-          .to(
-            wormholeTitle,
-            { z: 140, scale: 1.08, opacity: 0, duration: 0.33, ease: 'power2.in' },
-            0.67,
-          );
+          .to(wormholeTitle, { y: 0, opacity: 1, duration: 0.44, ease: 'none' }, 0.28)
+          .to(wormholeTitle, { y: -24, opacity: 0, duration: 0.28, ease: 'power2.in' }, 0.72);
       }
     }
 
-    // Maintain Obsidian Core polarity cleanly across Selected Work Subspace Core, exit at Lab
+    // Selected Work zone telemetry + subtle exit micro-warp into Lab
     const workSection = document.getElementById('work-story-section');
     if (workSection) {
       ScrollTrigger.create({
@@ -503,22 +473,19 @@ function initMotionSystem(): void {
         start: 'top 60%',
         end: 'bottom 40%',
         onEnter: () => {
-          setCorePolarity(true);
-          updateWarpState({ zone: 'systems', wormholeWeight: 0.08 });
+          updateWarpState({ zone: 'systems', wormholeWeight: 0.04, coreActive: false });
         },
         onEnterBack: () => {
-          setCorePolarity(true);
-          updateWarpState({ zone: 'systems', wormholeWeight: 0.08 });
+          updateWarpState({ zone: 'systems', wormholeWeight: 0.04, coreActive: false });
         },
         onLeave: () => {
-          setCorePolarity(false);
-          triggerMicroWarp(0.68);
-          updateWarpState({ zone: 'kuiper', wormholeWeight: 0.05 });
+          triggerMicroWarp(0.55);
+          updateWarpState({ zone: 'kuiper', wormholeWeight: 0.04, coreActive: false });
         },
       });
     }
 
-    // Scene 3: Lab Horizontal 2.5D Orbital Corridor
+    // Scene 3: Lab Horizontal Orbital Track (crisp elevation without blurry rotateY)
     const labPinWrap = document.getElementById('lab-pin-wrap');
     const labTrack = document.getElementById('lab-horizontal-track');
     const labCards = gsap.utils.toArray<HTMLElement>('[data-lab-card]');
@@ -529,18 +496,14 @@ function initMotionSystem(): void {
         return Math.max(0, labTrack.scrollWidth - containerWidth + paddingOffset);
       };
 
-      const applyOrbitalCurve = () => {
+      const applyOrbitalFocus = () => {
         const centerX = window.innerWidth * 0.5;
-        const halfW = Math.max(320, centerX);
+        const halfW = Math.max(360, centerX);
         labCards.forEach((card) => {
           const rect = card.getBoundingClientRect();
           const cardCenter = rect.left + rect.width * 0.5;
-          const norm = Math.max(-1.2, Math.min(1.2, (cardCenter - centerX) / halfW));
-          const absNorm = Math.abs(norm);
-          // Center card sits flat (0deg, z=0) for razor-sharp reading; flanking cards curve gently in 2.5D
-          const rotY = absNorm < 0.16 ? 0 : -norm * 5.2;
-          const zDepth = absNorm < 0.16 ? 0 : -absNorm * 34;
-          gsap.set(card, { rotationY: rotY, z: zDepth });
+          const dist = Math.min(1, Math.abs(cardCenter - centerX) / halfW);
+          gsap.set(card, { y: Math.round(dist * 10), opacity: 1 - dist * 0.16 });
         });
       };
 
@@ -556,21 +519,19 @@ function initMotionSystem(): void {
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onEnter: () => {
-            setCorePolarity(false);
-            updateWarpState({ zone: 'kuiper', wormholeWeight: 0.04 });
-            applyOrbitalCurve();
+            updateWarpState({ zone: 'kuiper', wormholeWeight: 0.04, coreActive: false });
+            applyOrbitalFocus();
           },
           onEnterBack: () => {
-            setCorePolarity(false);
-            updateWarpState({ zone: 'kuiper', wormholeWeight: 0.04 });
-            applyOrbitalCurve();
+            updateWarpState({ zone: 'kuiper', wormholeWeight: 0.04, coreActive: false });
+            applyOrbitalFocus();
           },
           onUpdate: (self) => {
             updateWarpState({ lateralDrift: self.progress * 140 });
-            applyOrbitalCurve();
+            applyOrbitalFocus();
           },
           onLeave: () => {
-            labCards.forEach((card) => gsap.set(card, { clearProps: 'transform' }));
+            labCards.forEach((card) => gsap.set(card, { clearProps: 'transform,opacity' }));
           },
         },
       });
@@ -593,7 +554,7 @@ function initMotionSystem(): void {
     }
 
     return () => {
-      setCorePolarity(false);
+      updateWarpState({ coreActive: false });
     };
   });
 

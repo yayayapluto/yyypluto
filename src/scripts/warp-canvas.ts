@@ -109,15 +109,21 @@ function initWarpCanvas(): void {
     const startX = Math.max(6, (rect.width - totalWidth) / 2);
     const startY = Math.max(6, (rect.height - totalHeight) / 2);
 
-    const isWarpIntense = warp.zone === 'wormhole' || warp.microBurst > 0.25;
+    const isWormhole = warp.zone === 'wormhole';
+    const isWarpIntense = isWormhole || warp.microBurst > 0.25;
+
+    // Dedicated Obsidian fill ONLY while inside the Wormhole portal chamber (zero theme-flip lag)
+    if (isWormhole) {
+      ctx.fillStyle = '#111110';
+      ctx.fillRect(0, 0, rect.width, rect.height);
+    }
+
     const baseOpacity =
-      warp.zone === 'orbit'
-        ? 0.92
-        : warp.zone === 'wormhole'
-          ? 0.96
-          : warp.microBurst > 0.2
-            ? 0.78
-            : 0.48;
+      warp.zone === 'orbit' ? 0.86 : isWormhole ? 0.72 : warp.microBurst > 0.25 ? 0.38 : 0.24;
+
+    const glyphPrimary = isWormhole ? '#EAE5DB' : cachedColors.ink;
+    const glyphSecondary = isWormhole ? '#A8A29B' : cachedColors.muted;
+    const glyphAccent = isWormhole ? '#F06A35' : cachedColors.accent;
 
     ctx.save();
     ctx.globalAlpha = baseOpacity;
@@ -126,8 +132,7 @@ function initWarpCanvas(): void {
       const line = lines[rowIdx];
       const y = startY + rowIdx * lineHeight;
 
-      ctx.fillStyle =
-        warp.zone === 'orbit' || isWarpIntense ? cachedColors.ink : cachedColors.muted;
+      ctx.fillStyle = warp.zone === 'orbit' || isWarpIntense ? glyphPrimary : glyphSecondary;
       ctx.fillText(line, startX, y);
 
       for (let colIdx = 0; colIdx < line.length; colIdx += 1) {
@@ -140,7 +145,7 @@ function initWarpCanvas(): void {
           ch === '#' ||
           (isWarpIntense && (ch === '/' || ch === '\\'))
         ) {
-          ctx.fillStyle = cachedColors.accent;
+          ctx.fillStyle = glyphAccent;
           ctx.fillText(ch, startX + colIdx * charWidth, y);
         }
       }

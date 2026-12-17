@@ -12,7 +12,7 @@ const WAYPOINTS = [
 <nav
   id="warp-waypoint-rail"
   aria-label="Dimensional scroll waypoints"
-  class="fixed top-1/2 right-3 z-30 hidden -translate-y-1/2 flex-col items-end gap-0.5 xl:flex"
+  class="fixed top-1/2 right-2 z-30 hidden -translate-y-1/2 flex-col items-end gap-0.5 2xl:flex"
 >
   {
     WAYPOINTS.map((wp, idx) => (
@@ -23,15 +23,14 @@ const WAYPOINTS = [
         aria-label={`Jump to ${wp.code} ${wp.label}`}
         aria-current={idx === 0 ? 'location' : 'false'}
         class:list={[
-          'warp-rail-btn group inline-flex min-h-[44px] min-w-[44px] items-center justify-end gap-2 px-2 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors duration-150',
+          'warp-rail-btn group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-end gap-2 px-2 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors duration-150',
           idx === 0 ? 'is-active text-ink' : 'text-muted hover:text-ink',
         ]}
       >
-        <span class="warp-rail-label pointer-events-none opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
-          {wp.label}
+        <span class="warp-rail-label pointer-events-none absolute right-8 rounded-[2px] border border-line bg-ground px-2 py-0.5 whitespace-nowrap text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+          {wp.code} {wp.label}
         </span>
-        <span class="tabular-nums-mono text-[10px]">{wp.code}</span>
-        <span class="warp-rail-dot h-1.5 w-1.5 rounded-full bg-current transition-transform duration-150" aria-hidden="true" />
+        <span class="warp-rail-dot h-2 w-2 rounded-full border border-current bg-transparent transition-all duration-150" aria-hidden="true" />
       </button>
     ))
   }

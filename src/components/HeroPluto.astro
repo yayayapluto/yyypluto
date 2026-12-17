@@ -34,10 +34,10 @@ const initialHeroFrame = renderPlutoFrame({
 
   {/* Top editorial poster telemetry bar */}
   <div class="relative z-10 mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 pt-6 sm:px-8 lg:px-12 lg:pt-8">
-    <p data-gsap-hero class="font-mono text-xs text-muted sm:text-[13px]">
+    <p data-gsap-hero class="rounded-[2px] bg-ground/90 px-2 py-0.5 font-mono text-xs text-muted sm:text-[13px]">
       <span class="text-accent">[status: building]</span> backend / tools / experiments
     </p>
-    <p data-gsap-hero class="tabular-nums-mono hidden text-xs text-muted sm:block" aria-hidden="true">
+    <p data-gsap-hero class="tabular-nums-mono hidden rounded-[2px] bg-ground/90 px-2 py-0.5 text-xs text-muted sm:block" aria-hidden="true">
       OBJ 134340 // PLUTO + CHARON // ORBIT <span id="pluto-orbit-deg" class="text-ink">024.1</span> DEG
     </p>
   </div>
@@ -110,7 +110,7 @@ const initialHeroFrame = renderPlutoFrame({
       {/* Bottom-right live motion HUD & scroll storytelling cue */}
       <div
         data-gsap-hero
-        class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4 font-mono text-xs text-muted lg:flex-col lg:items-end lg:border-t-0 lg:pt-0"
+        class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4 font-mono text-xs text-muted lg:flex-col lg:items-end lg:rounded-[2px] lg:border-t-0 lg:bg-ground/92 lg:px-3.5 lg:py-2"
       >
         <div class="flex items-center gap-3">
           <button

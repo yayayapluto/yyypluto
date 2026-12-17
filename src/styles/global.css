@@ -72,23 +72,6 @@
   --accent-ink: #111110;
 }
 
-/* Smooth Obsidian Core polarity shift when diving through Pluto's Wormhole & Subspace Systems */
-:root.warp-core-active {
-  --bg: #111110;
-  --surface: #1b1a18;
-  --border: #2e2c29;
-  --ink: #f3efe6;
-  --muted: #a8a29b;
-  --accent: #f06a35;
-  --accent-ink: #111110;
-}
-
-:root[data-theme='dark'].warp-core-active {
-  --bg: #0a0a09;
-  --surface: #161513;
-  --border: #33302c;
-}
-
 @layer base {
   html {
     background-color: var(--bg);
@@ -289,10 +272,19 @@
 @media (min-width: 1024px) {
   .hero-copy-veil {
     background: radial-gradient(
-      ellipse at 35% 50%,
-      color-mix(in srgb, var(--bg) 92%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 78%, transparent) 62%,
+      ellipse at 38% 50%,
+      color-mix(in srgb, var(--bg) 98%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 92%, transparent) 58%,
       transparent 100%
+    );
+  }
+
+  .wormhole-title-scrim {
+    background: radial-gradient(
+      ellipse at 50% 50%,
+      rgba(17, 17, 16, 0.96) 0%,
+      rgba(17, 17, 16, 0.86) 56%,
+      rgba(17, 17, 16, 0) 100%
     );
   }
 }
@@ -443,41 +435,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 2.5D perspective containers (desktop only; zero blur on resting reading plateaus) */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .stage-25d {
-    perspective: 1100px;
-    transform-style: preserve-3d;
-  }
-
-  .work-25d-perspective {
-    perspective: 1200px;
-  }
-
-  .lab-25d-viewport {
-    perspective: 1100px;
-  }
-}
-
-/* Right-edge dimensional waypoint jump rail */
+/* Right-edge dimensional waypoint jump rail (dot-only default; pill tooltip on hover/focus) */
 .warp-rail-btn.is-active .warp-rail-dot {
   background-color: var(--accent);
-  transform: scale(1.45);
-}
-
-.warp-rail-btn.is-active .warp-rail-label {
-  opacity: 1;
-  color: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.3);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-25d,
-  .work-25d-perspective,
-  .lab-25d-viewport {
-    perspective: none;
-    transform-style: flat;
-  }
-
   body {
     transition: none;
   }

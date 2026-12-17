@@ -200,10 +200,10 @@ export function renderWarpFrame(options: WarpFrameOptions): string {
   const beaconY = cy + rawBX * sinT + rawBY * cosT;
 
   // 2.5D Wormhole vanishing point steered by mouse (far center vs near ring offset)
-  const vanishX = cols * (0.5 + px * 0.085);
-  const vanishY = rows * (0.5 + py * 0.085);
+  const vanishX = cols * (0.5 + px * 0.075);
+  const vanishY = rows * (0.5 + py * 0.075);
   const tunnelTravel = phase * (2.6 + speed * 1.45) + dive * 11.5 + microBurst * 4.5;
-  const holeRadius = Math.max(1.8, Math.min(rows, cols * 0.5) * (0.14 - microBurst * 0.03));
+  const holeRadius = Math.max(2.2, Math.min(rows, cols * 0.5) * (0.16 - microBurst * 0.02));
 
   const lines: string[] = new Array(rows);
   const isCalmZone =
@@ -259,14 +259,15 @@ export function renderWarpFrame(options: WarpFrameOptions): string {
       const wr = Math.hypot(wdx, wdy);
       const wTheta = Math.atan2(wdy, wdx);
 
-      // Layer 3 (Near-plane z=1.38): Foreground radial hyperspace streaks when moving fast or inside wormhole
+      // Layer 3 (Near-plane z=1.38): Foreground radial hyperspace streaks strictly around perimeter
+      const inCenterReadOval = Math.pow((nx - 0.5) / 0.34, 2) + Math.pow((ny - 0.5) / 0.28, 2) < 1;
       const streakEnergy = wormholeWeight * 0.85 + Math.min(1, speed * 0.45) + microBurst;
-      if (streakEnergy > 0.35 && wr > holeRadius * 1.45) {
+      if (streakEnergy > 0.35 && wr > holeRadius * 1.65 && !inCenterReadOval) {
         const raySlot = Math.floor(((wTheta + Math.PI) / (Math.PI * 2)) * 28);
         const raySeed = cellNoise(raySlot, 19.7);
         const rayDist = (wr * 0.42 - tunnelTravel * (0.9 + raySeed * 0.7)) % 7.5;
         const wrappedDist = ((rayDist % 7.5) + 7.5) % 7.5;
-        if (raySeed > 0.62 && wrappedDist < 0.72 * Math.min(1.5, streakEnergy)) {
+        if (raySeed > 0.65 && wrappedDist < 0.68 * Math.min(1.4, streakEnergy)) {
           const absCos = Math.abs(Math.cos(wTheta));
           const absSin = Math.abs(Math.sin(wTheta));
           if (absCos > 0.84) line += '-';
@@ -288,24 +289,15 @@ export function renderWarpFrame(options: WarpFrameOptions): string {
         wormholeWeight > 0.08 &&
         (options.zone !== 'orbit' || insidePortalAperture || dive > 0.45)
       ) {
-        // Keep central reading zone clean when resting in calm subspace zones (Reading Plateau Rule)
-        const readingPocket =
-          isCalmZone &&
-          microBurst < 0.15 &&
-          speed < 0.5 &&
-          nx > 0.12 &&
-          nx < 0.88 &&
-          ny > 0.12 &&
-          ny < 0.88;
+        // Strict reading pocket: keep center clear in calm zones AND clear behind Wormhole title
+        const calmReadingPocket = isCalmZone && nx > 0.08 && nx < 0.92 && ny > 0.08 && ny < 0.92;
+        const wormholeTitlePocket =
+          options.zone === 'wormhole' &&
+          Math.pow((nx - 0.5) / 0.3, 2) + Math.pow((ny - 0.5) / 0.24, 2) < 1;
 
-        if (!readingPocket) {
+        if (!calmReadingPocket && !wormholeTitlePocket) {
           if (wr < holeRadius && options.zone === 'wormhole') {
-            // Event horizon dark singularity with subtle pulsing center reticle
-            if (wr < 0.85) {
-              line += '+';
-            } else {
-              line += ' ';
-            }
+            line += ' ';
             continue;
           }
 
@@ -313,16 +305,16 @@ export function renderWarpFrame(options: WarpFrameOptions): string {
           const twist = wTheta + Math.sin(tunnelZ * 0.52) * (0.55 + speed * 0.18);
           const ribs = Math.sin(twist * 8.0 + phase * 1.4);
           const rings = Math.cos(tunnelZ * 2.15 - phase * 1.8);
-          const horizonRim = Math.exp(-Math.pow((wr - holeRadius * 1.25) / 1.9, 2));
+          const horizonRim = Math.exp(-Math.pow((wr - holeRadius * 1.35) / 2.1, 2));
 
           let signal = (ribs * 0.42 + rings * 0.58 + 1) * 0.5;
           signal = signal * wormholeWeight + horizonRim * 0.55 * wormholeWeight;
 
-          // Fade slightly toward far center depth for atmospheric 2.5D fog
-          const depthCue = 0.45 + 0.55 * depthNorm;
+          // Fade smoothly toward far center depth for atmospheric 2.5D contrast
+          const depthCue = 0.42 + 0.58 * depthNorm;
           signal *= depthCue;
 
-          if (signal > 0.26) {
+          if (signal > 0.28) {
             const rampIdx = Math.min(
               WORMHOLE_RAMP.length - 1,
               Math.max(1, Math.floor(signal * WORMHOLE_RAMP.length)),
@@ -420,7 +412,8 @@ export function renderWarpFrame(options: WarpFrameOptions): string {
 
       // Layer 1 (Far-plane z=0.22): Zone-tailored ambient 2.5D depth field
       if (options.zone === 'orbit') {
-        const inCopyPocket = cols >= 90 && nx < 0.44 && ny > 0.48 && dive < 0.25;
+        const inCopyPocket = cols >= 90 && nx < 0.5 && ny > 0.42 && dive < 0.32;
+        const inTopHud = ny < 0.1;
         const farX = x + px * 2.2;
         const farY = y + py * 1.4;
         const fieldA = Math.sin(
@@ -432,60 +425,61 @@ export function renderWarpFrame(options: WarpFrameOptions): string {
         const combined = (fieldA * 0.55 + fieldB * 0.45 + 1) * 0.5;
         const n = cellNoise(Math.floor(farX), Math.floor(farY));
 
-        if (n > 0.992 && !inCopyPocket) {
+        if (inCopyPocket || inTopHud) {
+          line += ' ';
+        } else if (n > 0.992) {
           const twinkle = Math.sin(phase * 2.2 + n * 52);
           line += twinkle > 0.25 ? '+' : '*';
-        } else if (inCopyPocket) {
-          line += combined > 0.86 && (x + y) % 3 === 0 ? '.' : ' ';
-        } else if (combined > 0.65) {
+        } else if (combined > 0.67) {
           const mapped = Math.min(
             FIELD_RAMP.length - 1,
-            Math.floor(((combined - 0.65) / 0.35) * FIELD_RAMP.length),
+            Math.floor(((combined - 0.67) / 0.33) * FIELD_RAMP.length),
           );
           line += FIELD_RAMP[mapped];
-        } else if (n > 0.976) {
+        } else if (n > 0.978) {
           line += '.';
         } else {
           line += ' ';
         }
       } else if (options.zone === 'kuiper') {
-        // Horizontal 2.5D multi-layer starfield drifting opposite to Lab track scroll
-        const nearX = Math.floor(x + lateralDrift * 0.55 + px * 4.5);
-        const farX = Math.floor(x + lateralDrift * 0.18 + px * 1.6);
-        const nNear = cellNoise(nearX, y * 2);
-        const nFar = cellNoise(farX, y);
-        const isEdgeBand = ny < 0.14 || ny > 0.86 || nx < 0.06 || nx > 0.94;
-        if (nNear > (isEdgeBand ? 0.978 : 0.994)) {
-          line += speed > 0.6 ? '-' : '+';
-        } else if (nFar > (isEdgeBand ? 0.968 : 0.99)) {
-          line += '.';
-        } else {
+        // Strictly perimeter-only 2.5D starfield so Lab headings & cards stay 100% legible
+        const isEdgeBand = ny < 0.11 || ny > 0.89 || nx < 0.05 || nx > 0.95;
+        if (!isEdgeBand) {
           line += ' ';
+        } else {
+          const nearX = Math.floor(x + lateralDrift * 0.55 + px * 4.5);
+          const farX = Math.floor(x + lateralDrift * 0.18 + px * 1.6);
+          const nNear = cellNoise(nearX, y * 2);
+          const nFar = cellNoise(farX, y);
+          if (nNear > 0.978) {
+            line += speed > 0.6 ? '-' : '+';
+          } else if (nFar > 0.968) {
+            line += '.';
+          } else {
+            line += ' ';
+          }
         }
       } else if (options.zone === 'gravity') {
-        // Ultra-calm architectural gravity coordinate ticks around perimeter
-        const gx = Math.floor(x + px * 2);
-        const gy = Math.floor(y + py * 1.4);
-        const isPerimeter = nx < 0.08 || nx > 0.92;
-        if (isPerimeter && gx % 10 === 0 && gy % 5 === 0) {
-          line += '+';
-        } else if (isPerimeter && cellNoise(gx, gy) > 0.985) {
-          line += '.';
-        } else {
+        const isPerimeter = nx < 0.05 || nx > 0.95;
+        if (!isPerimeter) {
           line += ' ';
+        } else {
+          const gx = Math.floor(x + px * 2);
+          const gy = Math.floor(y + py * 1.4);
+          if (gx % 10 === 0 && gy % 5 === 0) line += '+';
+          else if (cellNoise(gx, gy) > 0.985) line += '.';
+          else line += ' ';
         }
       } else {
-        // Systems Subspace Core & Signal open space: sparse perimeter stars so content stays razor sharp
-        const isPerimeter = nx < 0.1 || nx > 0.9 || ny < 0.12 || ny > 0.88;
-        const farX = Math.floor(x + px * 2.4);
-        const farY = Math.floor(y + py * 1.6);
-        const n = cellNoise(farX, farY);
-        if (isPerimeter && n > 0.982) {
-          line += Math.sin(phase * 1.8 + n * 40) > 0.3 ? '+' : '.';
-        } else if (!isPerimeter && n > 0.9965) {
-          line += '.';
-        } else {
+        // Systems & Signal: strictly outer margin ticks only, zero bleed behind content
+        const isPerimeter = nx < 0.05 || nx > 0.95 || ny < 0.08 || ny > 0.92;
+        if (!isPerimeter) {
           line += ' ';
+        } else {
+          const farX = Math.floor(x + px * 2.4);
+          const farY = Math.floor(y + py * 1.6);
+          const n = cellNoise(farX, farY);
+          line += n > 0.982 ? (Math.sin(phase * 1.8 + n * 40) > 0.3 ? '+' : '.') : ' ';
         }
       }
     }
