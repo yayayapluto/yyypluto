@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { renderSignalDivider, scrambleAscii } from '../lib/pluto-ascii';
+import { renderSignalDivider } from '../lib/pluto-ascii';
 import { renderRadialJumpFrame } from '../lib/pluto-warp';
 import { initGlobalMotion, isGlobalMotionActive } from './motion-state';
 import { playWarpJump } from './warp-audio';
@@ -7,8 +7,8 @@ import { playWarpJump } from './warp-audio';
 const TRANSIT_KEY = 'pluto-transit';
 
 function computeVortexDims(): { cols: number; rows: number } {
-  const cols = Math.max(44, Math.min(130, Math.floor(window.innerWidth / 8.5)));
-  const rows = Math.max(18, Math.min(44, Math.floor(window.innerHeight / 16)));
+  const cols = Math.max(44, Math.min(120, Math.floor(window.innerWidth / 9)));
+  const rows = Math.max(18, Math.min(40, Math.floor(window.innerHeight / 17)));
   return { cols, rows };
 }
 
@@ -39,11 +39,11 @@ function initPageTransition(): void {
   }
 
   if (root.dataset.transit === 'enter' || pendingRoute) {
-    const label = `[ WARP // -> ${(pendingRoute || window.location.pathname || '/').toUpperCase()} ]`;
+    const label = (pendingRoute || window.location.pathname || '/').toUpperCase();
     if (routeEl) routeEl.textContent = label;
     if (railEl) railEl.textContent = renderSignalDivider(64, 18);
 
-    if (reducedMotion) {
+    if (reducedMotion || !isGlobalMotionActive()) {
       hideCurtain();
     } else {
       const dims = computeVortexDims();
@@ -53,31 +53,27 @@ function initPageTransition(): void {
       const obj = { p: 0 };
       gsap.to(obj, {
         p: 1,
-        duration: 0.56,
+        duration: 0.34,
         ease: 'power2.out',
         onUpdate: () => {
-          if (routeEl) routeEl.textContent = scrambleAscii(label, obj.p, 11);
-          if (railEl) railEl.textContent = renderSignalDivider(64, Math.floor(18 + obj.p * 32));
+          if (railEl) railEl.textContent = renderSignalDivider(64, Math.floor(18 + obj.p * 24));
           if (vortexEl) {
             vortexEl.textContent = renderRadialJumpFrame({
               cols: dims.cols,
               rows: dims.rows,
               progress: obj.p,
-              phase: obj.p * 3.2,
+              phase: obj.p * 2.4,
               direction: 'out',
             });
           }
-        },
-        onComplete: () => {
-          if (routeEl) routeEl.textContent = label;
         },
       });
 
       gsap.to(curtain, {
         autoAlpha: 0,
-        scale: 1.09,
-        duration: 0.52,
-        delay: 0.18,
+        scale: 1.05,
+        duration: 0.32,
+        delay: 0.1,
         ease: 'expo.inOut',
         onComplete: hideCurtain,
       });
@@ -117,13 +113,12 @@ function initPageTransition(): void {
     }
 
     if (url.origin !== window.location.origin) return;
-    if (url.pathname === window.location.pathname && url.hash) return;
-    if (url.pathname === window.location.pathname && !url.hash) return;
+    if (url.pathname === window.location.pathname) return;
 
     event.preventDefault();
     navigating = true;
 
-    const targetLabel = `[ WARP // -> ${(url.pathname || '/').toUpperCase()} ]`;
+    const targetLabel = (url.pathname || '/').toUpperCase();
     if (routeEl) routeEl.textContent = targetLabel;
     try {
       sessionStorage.setItem(TRANSIT_KEY, url.pathname);
@@ -137,43 +132,35 @@ function initPageTransition(): void {
     const state = { p: 0 };
     gsap.to(state, {
       p: 1,
-      duration: 0.44,
+      duration: 0.28,
       ease: 'power2.in',
       onUpdate: () => {
-        if (routeEl) routeEl.textContent = scrambleAscii(targetLabel, state.p, 5);
-        if (railEl) railEl.textContent = renderSignalDivider(64, Math.floor(state.p * 42));
+        if (railEl) railEl.textContent = renderSignalDivider(64, Math.floor(state.p * 32));
         if (vortexEl) {
           vortexEl.textContent = renderRadialJumpFrame({
             cols: dims.cols,
             rows: dims.rows,
             progress: state.p,
-            phase: state.p * 3.8,
+            phase: state.p * 2.8,
             direction: 'in',
           });
         }
       },
-      onComplete: () => {
-        if (routeEl) routeEl.textContent = targetLabel;
-      },
     });
 
-    gsap
-      .timeline({
+    gsap.fromTo(
+      curtain,
+      { autoAlpha: 0, scale: 1.04, yPercent: 0 },
+      {
+        autoAlpha: 1,
+        scale: 1,
+        duration: 0.26,
+        ease: 'expo.out',
         onComplete: () => {
           window.location.href = url.toString();
         },
-      })
-      .fromTo(
-        curtain,
-        { autoAlpha: 0, scale: 1.07, yPercent: 0 },
-        {
-          autoAlpha: 1,
-          scale: 1,
-          duration: 0.36,
-          ease: 'expo.out',
-        },
-      )
-      .to(curtain, { duration: 0.12 });
+      },
+    );
   });
 }
 

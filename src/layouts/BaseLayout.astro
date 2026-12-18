@@ -44,11 +44,6 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
           }
           if (sessionStorage.getItem('pluto-transit')) {
             document.documentElement.dataset.transit = 'enter';
-          } else if (
-            !sessionStorage.getItem('pluto-preloaded') &&
-            !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-          ) {
-            document.documentElement.dataset.preload = 'active';
           }
         } catch (e) {}
       })();
@@ -70,7 +65,7 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
   </head>
-  <body class="bg-ground text-ink antialiased selection:bg-accent selection:text-accent-ink">
+  <body id="top" class="bg-ground text-ink antialiased selection:bg-accent selection:text-accent-ink">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <Header />
     <main id="main-content" tabindex="-1" class="outline-none">
@@ -78,79 +73,27 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
     </main>
     <Footer />
 
-    {/* Session-once 7-bit ASCII Pluto preloader */}
-    <div id="ascii-preloader" class="ascii-preloader" aria-hidden="true">
-      <div
-        id="ascii-preloader-inner"
-        class="mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 py-8 font-mono text-xs sm:px-12 sm:py-10"
-      >
-        <div class="flex items-center justify-between text-[#A19B93]">
-          <span>(o)-. yayayapluto</span>
-          <span>loading</span>
-        </div>
-
-        <div class="mx-auto flex w-full max-w-md flex-col items-center gap-5 text-center">
-          <pre
-            id="ascii-preloader-orb"
-            class="select-none text-[11px] leading-[1.15] text-[#F06A35] sm:text-xs"
-          >{`      .  *    .     
-    .:+=###=+:.     
-  .:+#@@@@@@@#+:.  *
- .:+##@@%%%@@##+:.  
-  .:+#@@@@@@@#+:.   
- *  .:+=###=+:.  .  
-       .    *       `}</pre>
-
-          <div
-            id="ascii-preloader-pct"
-            class="tabular-nums-mono text-5xl font-medium tracking-[-0.04em] text-[#EAE5DB] sm:text-6xl"
-          >
-            000%
-          </div>
-
-          <div
-            id="ascii-preloader-rail"
-            class="w-full overflow-hidden whitespace-nowrap text-xs tracking-[0.12em] text-[#F06A35] sm:text-sm"
-          >
-            [............................]
-          </div>
-
-          <div
-            id="ascii-preloader-phase"
-            class="min-h-[1.25rem] text-xs tracking-[0.08em] text-[#A19B93]"
-          >
-            loading...
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between text-[#A19B93]">
-          <span>shidiq</span>
-          <span>. : + * #</span>
-        </div>
-      </div>
-    </div>
-
-    {/* GSAP Radial 2.5D ASCII Wormhole Page Transition */}
+    {/* Fast, unobtrusive route transition curtain for / <-> /work/[slug] */}
     <div id="ascii-curtain" class="ascii-curtain" aria-hidden="true">
       <pre
         id="ascii-curtain-vortex"
-        class="pointer-events-none absolute inset-0 m-0 flex items-center justify-center overflow-hidden font-mono text-[11px] leading-[1.2] text-[#F06A35]/45 select-none"
+        class="pointer-events-none absolute inset-0 m-0 flex items-center justify-center overflow-hidden font-mono text-[11px] leading-[1.2] text-[#F06A35]/40 select-none"
       ></pre>
       <div class="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-6 py-10 font-mono text-xs sm:px-12">
-        <div class="flex items-center justify-between text-[#A19B93]">
+        <div class="flex items-center justify-between text-[#B5AFA6]">
           <span>(o)-. yayayapluto</span>
-          <span>[ RADIAL WARP ]</span>
+          <span>TRANSITION</span>
         </div>
         <div class="mx-auto w-full max-w-2xl space-y-3 text-center">
-          <div id="ascii-curtain-route" class="text-sm tracking-[0.1em] uppercase text-[#F06A35] sm:text-base">
-            [ WARP // / ]
+          <div id="ascii-curtain-route" class="text-sm tracking-[0.08em] uppercase text-[#F06A35] sm:text-base">
+            /
           </div>
-          <div id="ascii-curtain-rail" class="overflow-hidden whitespace-nowrap tracking-[0.16em] text-[#EAE5DB]/80">
+          <div id="ascii-curtain-rail" class="overflow-hidden whitespace-nowrap tracking-[0.14em] text-[#EAE5DB]/80">
             ---.:+=*+=:.------------------------------------------------------------
           </div>
         </div>
-        <div class="flex items-center justify-between text-[#A19B93]">
-          <span>obj 134340 // pluto</span>
+        <div class="flex items-center justify-between text-[#B5AFA6]">
+          <span>shidiq</span>
           <span>. : + * #</span>
         </div>
       </div>
@@ -159,12 +102,9 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
     <div id="smooth-cursor" class="smooth-cursor" aria-hidden="true">
       <div id="smooth-cursor-ring" class="smooth-cursor-ring"></div>
       <div id="smooth-cursor-dot" class="smooth-cursor-dot"></div>
-      <span id="smooth-cursor-tag" class="smooth-cursor-tag"></span>
     </div>
 
-    <script src="../scripts/preloader.ts"></script>
     <script src="../scripts/theme-toggle.ts"></script>
-    <script src="../scripts/warp-audio.ts"></script>
     <script src="../scripts/page-transition.ts"></script>
     <script src="../scripts/ascii-fx.ts"></script>
     <script src="../scripts/motion-gsap.ts"></script>

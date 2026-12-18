@@ -4,6 +4,10 @@ export interface WarpRuntimeState {
   scrollProgress: number;
   diveProgress: number;
   wormholeWeight: number;
+  /** 0..1 continuous crossfade between active theme ground (0) and Obsidian Core (1) */
+  voidMix: number;
+  /** 0 or 1 narrative beat inside Event Horizon */
+  wormholeBeat: number;
   velocity: number;
   microBurst: number;
   lateralDrift: number;
@@ -18,6 +22,8 @@ const state: WarpRuntimeState = {
   scrollProgress: 0,
   diveProgress: 0,
   wormholeWeight: 0,
+  voidMix: 0,
+  wormholeBeat: 0,
   velocity: 0,
   microBurst: 0,
   lateralDrift: 0,
@@ -32,8 +38,15 @@ export function getWarpState(): Readonly<WarpRuntimeState> {
   return state;
 }
 
+function clamp01(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(1, value));
+}
+
 export function updateWarpState(patch: Partial<WarpRuntimeState>): void {
   let changed = false;
+  let polarityChanged = false;
+
   if (patch.scrollProgress !== undefined && patch.scrollProgress !== state.scrollProgress) {
     state.scrollProgress = patch.scrollProgress;
     changed = true;
@@ -44,6 +57,17 @@ export function updateWarpState(patch: Partial<WarpRuntimeState>): void {
   }
   if (patch.wormholeWeight !== undefined && patch.wormholeWeight !== state.wormholeWeight) {
     state.wormholeWeight = patch.wormholeWeight;
+    changed = true;
+  }
+  if (patch.voidMix !== undefined) {
+    const nextMix = clamp01(patch.voidMix);
+    if (Math.abs(nextMix - state.voidMix) > 0.002) {
+      state.voidMix = nextMix;
+      changed = true;
+    }
+  }
+  if (patch.wormholeBeat !== undefined && patch.wormholeBeat !== state.wormholeBeat) {
+    state.wormholeBeat = patch.wormholeBeat;
     changed = true;
   }
   if (patch.velocity !== undefined && patch.velocity !== state.velocity) {
@@ -65,6 +89,14 @@ export function updateWarpState(patch: Partial<WarpRuntimeState>): void {
   if (patch.coreActive !== undefined && patch.coreActive !== state.coreActive) {
     state.coreActive = patch.coreActive;
     changed = true;
+    polarityChanged = true;
+  }
+
+  if (polarityChanged && typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('warp-core-active', state.coreActive);
+    window.dispatchEvent(
+      new CustomEvent('pluto:polaritychange', { detail: { coreActive: state.coreActive } }),
+    );
   }
 
   if (changed) {
@@ -73,7 +105,7 @@ export function updateWarpState(patch: Partial<WarpRuntimeState>): void {
 }
 
 export function triggerMicroWarp(strength = 0.85): void {
-  const clamped = Math.max(0, Math.min(1, strength));
+  const clamped = clamp01(strength);
   if (clamped > state.microBurst) {
     state.microBurst = clamped;
     stateListeners.forEach((fn) => fn(state));

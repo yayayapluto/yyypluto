@@ -2,11 +2,14 @@
 import { SITE } from '../data/site';
 ---
 
-<header class="sticky top-0 z-30 border-b border-line bg-ground/90 backdrop-blur-[4px]">
-  <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-0.5 px-5 py-1.5 sm:px-8 lg:px-12 sm:py-2.5">
+<header
+  id="site-header"
+  class="sticky top-0 z-30 border-b border-line bg-ground/95 backdrop-blur-[4px]"
+>
+  <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-4 py-1.5 sm:px-8 sm:py-2 lg:px-12">
     <a
       href="/"
-      class="inline-flex min-h-[44px] items-center gap-2.5 text-ink transition-opacity duration-150 hover:opacity-80"
+      class="order-1 inline-flex min-h-[44px] items-center gap-2.5 text-ink transition-opacity duration-150 hover:opacity-80"
       aria-label="yayayapluto home"
     >
       <span
@@ -15,63 +18,42 @@ import { SITE } from '../data/site';
       >
         {SITE.plutoMark}
       </span>
-      <span class="font-sans text-sm font-semibold tracking-tight" translate="no" data-scramble>
+      <span class="font-sans text-sm font-semibold tracking-tight" translate="no">
         {SITE.handle}
       </span>
     </a>
 
-    {/* Live scroll-storytelling chapter spine & warp telemetry (desktop) */}
+    {/* Accurate active section name & scroll percentage (desktop, zero fake space telemetry) */}
     <div
-      class="hidden items-center gap-3 font-mono text-[11px] text-muted lg:flex"
+      class="order-2 hidden items-center gap-2.5 font-mono text-xs text-muted lg:flex"
       aria-hidden="true"
     >
-      <span id="story-chapter-label" class="uppercase tracking-[0.08em] text-ink">
-        CH.00 // ORBIT
-      </span>
+      <span id="story-chapter-label" class="text-ink">Overview</span>
       <span class="opacity-40">/</span>
-      <span id="story-warp-readout" class="tabular-nums-mono hidden text-muted xl:inline">
-        ALT 1188KM
-      </span>
-      <span class="hidden opacity-40 xl:inline">/</span>
-      <span id="story-scroll-pct" class="tabular-nums-mono text-accent">000%</span>
+      <span id="story-scroll-pct" class="tabular-nums-mono text-accent">00%</span>
     </div>
 
-    <div class="flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-end sm:gap-2">
-      <nav aria-label="Primary navigation" class="flex items-center gap-0.5 sm:gap-1">
+    <div class="order-3 flex w-full items-center justify-between border-t border-line/60 pt-0.5 sm:order-3 sm:w-auto sm:justify-end sm:gap-1 sm:border-t-0 sm:pt-0">
+      <nav aria-label="Primary navigation" class="flex w-full items-center justify-between sm:w-auto sm:gap-1">
         {
           SITE.nav.map((item) => (
             <a
               href={item.href}
-              class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 font-mono text-xs text-muted transition-colors duration-150 hover:text-ink sm:px-3 sm:text-[13px]"
+              data-nav-section={item.sectionId}
+              class="nav-link inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-mono text-xs text-muted transition-colors duration-150 hover:text-ink sm:px-3 sm:text-[13px]"
             >
-              <span data-scramble>{item.label}</span>
+              {item.label}
             </a>
           ))
         }
       </nav>
+    </div>
 
-      <button
-        id="header-audio-toggle"
-        type="button"
-        data-audio-toggle
-        hidden
-        class="icon-control ml-1"
-        data-cursor="[ AUDIO ]"
-        aria-label="Enable ambient space audio"
-      >
-        <span data-audio-icon class="inline-flex" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 5L6 9H2v6h4l5 4V5z" />
-            <path d="M22 9l-6 6M16 9l6 6" />
-          </svg>
-        </span>
-      </button>
-
+    <div class="order-2 flex items-center gap-1.5 sm:order-4">
       <button
         id="theme-toggle"
         type="button"
-        class="icon-control ml-1"
-        data-cursor="[ THEME ]"
+        class="icon-control"
         aria-label="Switch to dark mode"
       >
         <span class="theme-icon-moon" aria-hidden="true">
@@ -89,7 +71,7 @@ import { SITE } from '../data/site';
     </div>
   </div>
 
-  {/* Continuous 1px scroll progress bar driven by GSAP ScrollTrigger */}
+  {/* Continuous 1px accurate scroll progress bar */}
   <div class="h-px w-full overflow-hidden bg-transparent" aria-hidden="true">
     <div
       id="story-progress-bar"

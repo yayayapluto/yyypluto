@@ -207,11 +207,10 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
         }
       }
 
-      // 8. High-density Yannick-style organic flowing ASCII shader field
-      // Quiet radial pocket around bottom-left poster copy on wide desktop so display type stays razor-legible
+      // 8. Quiet safe-zone around bottom-left editorial copy on desktop so zero glyphs collide with headline/CTAs
       const nx = x / cols;
       const ny = y / rows;
-      const inCopyPocket = cols >= 90 && nx < 0.44 && ny > 0.48;
+      const inCopyPocket = cols >= 90 && nx < 0.54 && ny > 0.24;
 
       const fieldA = Math.sin(x * 0.085 - phase * 0.9 + Math.cos(y * 0.19 + phase * 0.42) * 1.6);
       const fieldB = Math.cos(
@@ -220,12 +219,11 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
       const combined = (fieldA * 0.55 + fieldB * 0.45 + 1) * 0.5;
 
       const n = cellNoise(x, y);
-      if (n > 0.992 && !inCopyPocket) {
+      if (inCopyPocket) {
+        line += ' ';
+      } else if (n > 0.992) {
         const twinkle = Math.sin(phase * 2.2 + n * 52);
         line += twinkle > 0.25 ? '+' : '*';
-      } else if (inCopyPocket) {
-        // Ultra-quiet subtle paper grain in typography zone
-        line += combined > 0.86 && (x + y) % 3 === 0 ? '.' : ' ';
       } else if (combined > 0.64) {
         const mapped = Math.min(
           FIELD_RAMP.length - 1,
@@ -393,9 +391,10 @@ export function renderBannerWave(
 
         const diag = col - rowIdx * 1.8;
         const delta = Math.abs(diag - sweep);
-        if (delta < 1.2) {
+        const isCompact = maxWidth <= 42;
+        if (delta < (isCompact ? 0.65 : 1.2) && (!isCompact || ch === '_' || ch === '|')) {
           out += '*';
-        } else if (delta < 2.4 && ch === '_') {
+        } else if (delta < (isCompact ? 1.5 : 2.4) && ch === '_') {
           out += '=';
         } else {
           out += ch;

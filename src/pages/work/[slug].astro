@@ -29,122 +29,107 @@ const walkthroughJson = JSON.stringify({
   description={project.tagline}
   canonicalPath={`/work/${project.slug}`}
 >
-  <article data-chapter={`WORK // ${project.index}`}>
-    {/* 1. Full-bleed case-study hero with scrubbed GSAP exit */}
-    <header
-      id="detail-hero-stage"
-      class="relative flex min-h-[72svh] flex-col justify-between border-b border-line bg-ground"
-    >
-      <div class="mx-auto w-full max-w-[1440px] px-5 pt-8 sm:px-8 lg:px-12">
+  <article id="work-case-study" data-section={`Work / ${project.name}`}>
+    {/* 1. Case study header */}
+    <header class="border-b border-line bg-ground py-12 sm:py-16 lg:py-20">
+      <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <nav aria-label="Breadcrumb" class="font-mono text-xs text-muted">
           <a
             href="/#work"
             class="inline-flex min-h-[44px] items-center gap-2 transition-colors duration-150 hover:text-ink"
           >
             <span aria-hidden="true">&lt;-</span>
-            <span data-scramble>Back to Selected Work</span>
+            <span>Back to Work</span>
           </a>
         </nav>
-      </div>
 
-      <div
-        data-gsap-detail-hero
-        class="mx-auto w-full max-w-[1440px] px-5 pt-10 pb-14 sm:px-8 lg:px-12 lg:pb-20"
-      >
-        <div
-          data-gsap-hero
-          class="flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-xs text-muted"
-        >
-          <span class="text-accent">[/{project.index}]</span>
+        <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
           <span>{project.year}</span>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <span>{project.context}</span>
-          <span>/</span>
-          <span class="text-ink">Role: {project.role}</span>
         </div>
 
-        <h1
-          data-gsap-hero
-          class="mt-4 font-sans text-[clamp(3rem,8vw,6.75rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-ink"
-        >
+        <h1 class="mt-4 font-sans text-[clamp(2.75rem,6.8vw,5.5rem)] font-semibold leading-[1.0] tracking-[-0.035em] text-ink">
           {project.name}
         </h1>
 
-        <div class="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <p
-            data-gsap-hero
-            class="max-w-[60ch] text-base leading-relaxed text-muted sm:text-xl"
-          >
+        <div class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+          <p class="max-w-[60ch] text-base leading-relaxed text-muted sm:text-lg">
             {project.generalOverview}
           </p>
 
-          <div
-            data-gsap-hero
-            class="flex flex-wrap items-center gap-x-7 gap-y-2 lg:justify-end"
-          >
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 lg:justify-end">
             {
-              project.repos.map((repo, idx) => (
-                <a
-                  href={repo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class={idx === 0 ? 'editorial-cta editorial-cta-accent' : 'editorial-cta'}
-                >
-                  <span aria-hidden="true">[</span>
-                  <span data-scramble>GitHub: {repo.label}</span>
-                  <span aria-hidden="true">↗ ]</span>
-                </a>
-              ))
+              project.repos.map((repo, rIdx) => {
+                const sourceLabel =
+                  project.slug === 'tixwar'
+                    ? rIdx === 0
+                      ? 'Source code: API'
+                      : 'Source code: Web'
+                    : project.repos.length > 1
+                      ? rIdx === 0
+                        ? 'Source code'
+                        : project.slug === 'parkieee'
+                          ? 'Source code: OCR'
+                          : 'Source code: Cam'
+                      : 'Source code';
+                return (
+                  <a
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent sm:text-sm"
+                  >
+                    <span>{sourceLabel}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                );
+              })
             }
           </div>
         </div>
       </div>
     </header>
 
-    {/* 2. Pinned Interactive Architecture Walkthrough (How It Works synced live to Real ASCII Diagram) */}
+    {/* 2. Interactive Architecture Walkthrough (unpinned, always readable) */}
     <section
       id="detail-walkthrough-section"
-      data-chapter={`ARCH // ${project.index}`}
-      class="border-b border-line py-16 lg:py-0"
+      class="border-b border-line bg-ground py-14 sm:py-16 lg:py-20"
       aria-labelledby="heading-architecture"
     >
       <div
         id="detail-walkthrough-pin"
         data-walkthrough-json={walkthroughJson}
-        class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:flex lg:min-h-[calc(100svh-68px)] lg:flex-col lg:justify-center lg:px-12 lg:py-10"
+        class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"
       >
         <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-4">
-          <div>
-            <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
-              [/> interactive system walkthrough]
-            </p>
-            <h2
-              id="heading-architecture"
-              data-gsap-decode
-              class="mt-2 font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
-            >
-              How {project.name} works step by step.
-            </h2>
-          </div>
-          <span class="shrink-0 whitespace-nowrap font-mono text-xs text-muted">
-            [ARCH // 01..0{project.howItWorks.length}]
+          <h2
+            id="heading-architecture"
+            class="font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+          >
+            How {project.name} works step by step
+          </h2>
+          <span class="tabular-nums-mono font-mono text-xs text-muted">
+            0{project.howItWorks.length} STEPS
           </span>
         </div>
 
-        <div class="mt-8 grid gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-center lg:gap-12">
-          {/* Left: Interactive 01..04 Walkthrough Steps */}
-          <div class="border-t border-line" role="list" aria-label="How it works steps">
+        <div class="mt-8 grid gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-start lg:gap-10">
+          <div class="space-y-2.5" role="group" aria-label="Architecture walkthrough steps">
             {
               project.howItWorks.map((step, idx) => (
                 <button
                   type="button"
                   data-detail-step={String(idx)}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
                   class:list={[
-                    'detail-step-btn flex w-full items-start gap-4 border-b border-line py-4 text-left transition-colors duration-150',
-                    idx === 0 ? 'is-active' : 'opacity-65 hover:opacity-95',
+                    'detail-step-btn flex w-full items-start gap-3.5 border p-4 text-left transition-colors duration-150',
+                    idx === 0
+                      ? 'is-active border-accent bg-surface'
+                      : 'border-line bg-transparent hover:border-ink/40 hover:bg-surface/40',
                   ]}
                 >
-                  <span class="tabular-nums-mono mt-0.5 shrink-0 font-mono text-xs text-accent">
+                  <span class="tabular-nums-mono mt-0.5 shrink-0 font-mono text-xs font-medium text-accent">
                     0{idx + 1}
                   </span>
                   <span class="text-sm leading-relaxed text-ink sm:text-[15px]">{step}</span>
@@ -153,22 +138,17 @@ const walkthroughJson = JSON.stringify({
             }
           </div>
 
-          {/* Right: Pinned Real Dark ASCII Architecture Diagram with Live Step Highlight */}
           <figure class="diagram-panel overflow-hidden">
-            <div class="diagram-panel-header flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 font-mono text-xs">
+            <div class="diagram-panel-header flex flex-wrap items-center justify-between gap-2 px-4 py-3 font-mono text-xs">
               <span class="diagram-panel-accent">{project.previewTitle}</span>
-              <div class="flex items-center gap-3">
-                <button
-                  id="detail-simulate-btn"
-                  type="button"
-                  data-cursor="[ TRACE ]"
-                  class="inline-flex min-h-[34px] items-center gap-1.5 border border-[#3E3B36] px-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EAE5DB] transition-colors duration-150 hover:border-[#F06A35] hover:text-[#F06A35]"
-                >
-                  <span aria-hidden="true">&gt;</span>
-                  <span>Simulate full flow</span>
-                </button>
-                <span class="sm:hidden text-[10px]">Scroll -&gt;</span>
-              </div>
+              <button
+                id="detail-simulate-btn"
+                type="button"
+                class="inline-flex min-h-[44px] items-center gap-2 border border-[#46423D] bg-[#1D1C1A] px-3.5 font-mono text-xs text-[#EAE5DB] transition-colors duration-150 hover:border-[#F06A35] hover:text-[#F06A35]"
+              >
+                <span aria-hidden="true">&gt;</span>
+                <span>Trace full flow</span>
+              </button>
             </div>
 
             <div
@@ -180,7 +160,7 @@ const walkthroughJson = JSON.stringify({
               <div
                 id="detail-arch-lines"
                 aria-hidden="true"
-                class="mx-auto block w-fit font-mono text-[clamp(8.5px,2.1vw,12px)] leading-[1.35] whitespace-pre select-none"
+                class="mx-auto block w-fit font-mono text-[clamp(9px,1.7vw,12.5px)] leading-[1.38] whitespace-pre select-none"
               >
                 {
                   archLines.map((line, lIdx) => (
@@ -195,7 +175,7 @@ const walkthroughJson = JSON.stringify({
               </div>
             </div>
 
-            <figcaption class="border-t border-[#2E2C29] px-4 py-3 text-xs leading-relaxed text-[#A19B93]">
+            <figcaption class="border-t border-[#2E2C29] px-4 py-3 text-xs leading-relaxed text-[#B5AFA6]">
               {project.architectureSummary}
             </figcaption>
           </figure>
@@ -203,67 +183,60 @@ const walkthroughJson = JSON.stringify({
       </div>
     </section>
 
-    {/* 3. High-Contrast Tension Spread: Problem (Warm Paper) vs Technical Highlight (Dark OpenCode Panel) */}
+    {/* 3. Problem vs Engineering Decision */}
     <section
-      class="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28"
-      aria-label="Problem and technical highlights"
+      class="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20"
+      aria-label="Problem and engineering decision"
     >
-      <div class="grid gap-10 lg:grid-cols-2 lg:items-stretch">
-        <div data-gsap-clip class="flex flex-col justify-between border-t border-line pt-8 lg:pr-8">
+      <div class="grid gap-8 lg:grid-cols-2 lg:items-stretch">
+        <div class="flex flex-col justify-between border border-line bg-ground p-6 sm:p-8">
           <div>
-            <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
-              [+] Problem Solved
-            </p>
-            <h2 class="mt-3 font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              Why the naive approach breaks.
+            <h2 class="font-sans text-2xl font-semibold tracking-tight text-ink">
+              Problem solved
             </h2>
-            <p class="mt-5 max-w-[54ch] text-base leading-relaxed text-muted sm:text-lg">
+            <p class="mt-4 max-w-[54ch] text-base leading-relaxed text-muted">
               {project.problem}
             </p>
           </div>
-          <p class="mt-8 font-mono text-xs text-muted">
-            CONTEXT // {project.context.toUpperCase()}
+          <p class="mt-6 border-t border-line pt-4 font-mono text-xs text-muted">
+            Context: {project.context}
           </p>
         </div>
 
-        <div
-          data-gsap-clip
-          class="diagram-panel flex flex-col justify-between p-7 sm:p-10"
-        >
+        <div class="diagram-panel flex flex-col justify-between p-6 sm:p-8">
           <div>
-            <p class="diagram-panel-accent font-mono text-xs uppercase tracking-[0.1em]">
-              [+] Most Interesting Technical Detail
-            </p>
-            <h2 class="mt-3 font-sans text-2xl font-semibold tracking-tight text-[#EAE5DB] sm:text-3xl">
-              The core engineering decision.
+            <h2 class="font-sans text-2xl font-semibold tracking-tight text-[#F3EFE6]">
+              Key engineering decision
             </h2>
-            <p class="mt-5 text-base leading-relaxed text-[#EAE5DB]/90 sm:text-lg">
+            <p class="mt-4 text-base leading-relaxed text-[#EAE5DB]">
               {project.technicalHighlight}
             </p>
           </div>
-          <p class="mt-8 border-t border-[#2E2C29] pt-4 font-mono text-xs text-[#A19B93]">
-            ROLE // {project.role.toUpperCase()}
+          <p class="mt-6 border-t border-[#2E2C29] pt-4 font-mono text-xs text-[#B5AFA6]">
+            {project.year} / {project.context}
           </p>
         </div>
       </div>
     </section>
 
-    {/* 4. Structured Hairline Stack Ledger */}
+    {/* 4. Stack breakdown */}
     <section
-      class="mx-auto max-w-[1440px] border-t border-line px-5 py-16 sm:px-8 lg:px-12 lg:py-24"
+      class="mx-auto max-w-[1440px] border-t border-line px-5 py-14 sm:px-8 lg:px-12 lg:py-16"
       aria-labelledby="heading-stack"
     >
-      <div data-gsap-fade class="flex items-baseline justify-between gap-4">
-        <h2 id="heading-stack" class="font-sans text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          Core Stack Ledger
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 id="heading-stack" class="font-sans text-2xl font-semibold tracking-tight text-ink">
+          Stack breakdown
         </h2>
-        <span class="font-mono text-xs text-muted">0{project.stackRoles.length} LAYERS</span>
+        <span class="tabular-nums-mono font-mono text-xs text-muted">
+          0{project.stackRoles.length} LAYERS
+        </span>
       </div>
 
-      <ol data-gsap-stagger class="mt-8 border-t border-line" role="list">
+      <ol class="mt-6 border-t border-line" role="list">
         {
           project.stackRoles.map((row, idx) => (
-            <li class="grid gap-2 border-b border-line py-5 sm:grid-cols-[56px_260px_1fr] sm:items-baseline sm:gap-6">
+            <li class="grid gap-2 border-b border-line py-4 sm:grid-cols-[48px_240px_1fr] sm:items-baseline sm:gap-6">
               <span class="tabular-nums-mono font-mono text-xs text-accent">0{idx + 1}</span>
               <span class="font-sans text-sm font-semibold text-ink sm:text-base">{row.layer}</span>
               <span class="font-mono text-xs text-muted sm:text-right sm:text-[13px]">{row.tech}</span>
@@ -273,33 +246,26 @@ const walkthroughJson = JSON.stringify({
       </ol>
     </section>
 
-    {/* 5. Cinematic Full-Width Next-Project Portal */}
-    <nav
-      aria-label="Next project navigation"
-      class="border-t border-line bg-surface/40"
-    >
+    {/* 5. Next project */}
+    <nav aria-label="Next case study" class="border-t border-line bg-surface/40">
       <a
         href={`/work/${nextProject.slug}`}
-        data-cursor="[ NEXT ]"
-        class="next-project-row group mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-5 py-14 transition-colors duration-200 sm:px-8 lg:px-12 lg:py-20"
+        class="next-project-row group mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-5 py-12 transition-colors duration-150 sm:px-8 lg:px-12 lg:py-16"
       >
         <div>
-          <span class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
-            Next case study [/{nextProject.index}]
+          <span class="font-mono text-xs text-accent">
+            Next case study ({nextProject.index} / 04)
           </span>
-          <p
-            class="mt-3 font-sans text-[clamp(2rem,5vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink transition-colors duration-150 group-hover:text-accent"
-            data-scramble
-          >
+          <p class="mt-2 font-sans text-[clamp(1.85rem,4.2vw,3.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink transition-colors duration-150 group-hover:text-accent">
             {nextProject.name}
           </p>
-          <p class="mt-3 max-w-[54ch] text-sm text-muted sm:text-base">
+          <p class="mt-2 max-w-[54ch] text-sm text-muted sm:text-base">
             {nextProject.tagline}
           </p>
         </div>
 
         <span
-          class="shrink-0 font-mono text-2xl text-muted transition-transform duration-200 group-hover:translate-x-3 group-hover:text-accent sm:text-4xl"
+          class="shrink-0 font-mono text-2xl text-muted transition-transform duration-150 group-hover:translate-x-2 group-hover:text-accent sm:text-3xl"
           aria-hidden="true"
         >
           -&gt;
@@ -310,30 +276,6 @@ const walkthroughJson = JSON.stringify({
 </BaseLayout>
 
 <style>
-  .detail-step-btn {
-    border-left: 2px solid transparent;
-    padding-left: 0.75rem;
-  }
-
-  .detail-step-btn.is-active {
-    border-left-color: var(--accent);
-    background-color: color-mix(in srgb, var(--surface) 65%, transparent);
-    opacity: 1;
-  }
-
-  .bp-line {
-    color: #5e5a54;
-    transition: color 180ms ease;
-  }
-
-  .bp-line.is-lit {
-    color: #eae5db;
-  }
-
-  .bp-line.is-lit-accent {
-    color: #f06a35;
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .next-project-row:hover {
       background-color: var(--surface);

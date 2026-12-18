@@ -4,42 +4,34 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title={`404 / Lost Pluto / ${SITE.handle}`}
-  description="The page you are looking for drifted out of yayayapluto's orbit."
+  title={`404 / ${SITE.handle}`}
+  description="The page you requested could not be found."
   canonicalPath="/404"
   noindex={true}
 >
-  <section
-    data-chapter="ERR // 404"
-    class="mx-auto flex max-w-4xl flex-col items-start px-5 py-20 sm:px-8 sm:py-28"
-  >
-    <p data-gsap-hero class="font-mono text-xs text-accent">[404] ORBIT NOT FOUND</p>
-
-    <h1 data-gsap-hero class="mt-4 font-sans text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
-      Pluto drifted off orbit.
+  <section class="mx-auto flex max-w-4xl flex-col items-start px-5 py-20 sm:px-8 sm:py-28">
+    <h1 class="font-sans text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
+      Page not found (404).
     </h1>
 
-    <p data-gsap-hero class="mt-4 max-w-[54ch] text-base leading-relaxed text-muted sm:text-lg">
-      The page you opened does not exist here or the address changed. Head back home to browse the projects and lab experiments.
+    <p class="mt-4 max-w-[54ch] text-base leading-relaxed text-muted sm:text-lg">
+      The page you opened does not exist or moved. Return to the homepage to inspect the projects and lab experiments.
     </p>
 
-    <div data-gsap-hero class="mt-10 w-full max-w-md border-l-2 border-accent pl-5 py-2" aria-hidden="true">
+    <div class="mt-10 w-full max-w-md border border-line bg-surface/40 p-5" aria-hidden="true">
       <pre
         data-ascii-404
         class="m-0 overflow-hidden font-mono text-xs leading-[1.35] text-ink sm:text-sm"
       >{SITE.lostPlutoAscii}</pre>
     </div>
 
-    <div data-gsap-hero class="mt-10 flex flex-wrap items-center gap-x-7 gap-y-2">
-      <a href="/" class="editorial-cta editorial-cta-accent">
-        <span aria-hidden="true">[</span>
-        <span data-scramble>Back home</span>
-        <span aria-hidden="true">-&gt; ]</span>
+    <div class="mt-10 flex flex-wrap items-center gap-3.5">
+      <a href="/" class="btn-primary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-sm font-medium">
+        <span>Back home</span>
+        <span aria-hidden="true">-&gt;</span>
       </a>
-      <a href="/#work" class="editorial-cta">
-        <span aria-hidden="true">[</span>
-        <span data-scramble>See Selected Work</span>
-        <span aria-hidden="true">]</span>
+      <a href="/#work" class="btn-secondary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-sm font-medium">
+        <span>See Work</span>
       </a>
     </div>
   </section>

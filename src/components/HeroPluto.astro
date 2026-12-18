@@ -4,160 +4,99 @@ import { renderPlutoFrame } from '../lib/pluto-ascii';
 
 const initialHeroFrame = renderPlutoFrame({
   cols: 120,
-  rows: 42,
+  rows: 40,
   phase: 0.42,
   pointerX: 0,
   pointerY: 0,
-  centerXRatio: 0.68,
-  centerYRatio: 0.44,
+  centerXRatio: 0.72,
+  centerYRatio: 0.48,
 });
 ---
 
 <section
-  id="pluto-stage-root"
-  data-chapter="CH.00 // ORBIT"
-  data-cursor="[ PULSE ]"
-  class="stage-25d relative flex min-h-[calc(100svh-68px)] w-full flex-col justify-between overflow-hidden border-b border-line bg-ground lg:bg-transparent"
-  aria-label="Hero introduction and interactive ASCII Pluto field"
+  id="hero"
+  data-section="Overview"
+  class="relative flex min-h-[calc(100svh-64px)] w-full flex-col justify-between overflow-hidden border-b border-line bg-ground"
+  aria-label="Hero introduction and interactive ASCII Pluto"
 >
-  {/* Full-bleed edge-to-edge Yannick/Aino ASCII Pluto shader (100vw x 100svh on desktop) */}
-  <div
-    data-gsap-hero-canvas
-    class="pointer-events-none hidden lg:block lg:absolute lg:inset-0"
-    aria-hidden="true"
-  >
+  {/* Desktop full-bleed Pluto ASCII canvas (strictly scoped to Hero; auto-pauses when off-screen) */}
+  <div class="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
     <pre
       id="pluto-fallback-pre"
-      class="m-0 flex h-full w-full items-center justify-center overflow-hidden p-4 font-mono text-[11px] leading-[1.2] text-ink/85 select-none"
+      class="m-0 flex h-full w-full items-center justify-center overflow-hidden p-4 font-mono text-[11px] leading-[1.2] text-ink/80 select-none"
     >{initialHeroFrame}</pre>
+    <canvas
+      id="pluto-hero-canvas-desktop"
+      class="absolute inset-0 block h-full w-full opacity-0 transition-opacity duration-200"
+    ></canvas>
   </div>
 
-  {/* Top editorial poster telemetry bar */}
-  <div class="relative z-10 mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 pt-6 sm:px-8 lg:px-12 lg:pt-8">
-    <p data-gsap-hero class="rounded-[2px] bg-ground/90 px-2 py-0.5 font-mono text-xs text-muted sm:text-[13px]">
-      <span class="text-accent">[status: building]</span> backend / tools / experiments
-    </p>
-    <p data-gsap-hero class="tabular-nums-mono hidden rounded-[2px] bg-ground/90 px-2 py-0.5 text-xs text-muted sm:block" aria-hidden="true">
-      OBJ 134340 // PLUTO + CHARON // ORBIT <span id="pluto-orbit-deg" class="text-ink">024.1</span> DEG
-    </p>
-  </div>
-
-  {/* Dedicated full-width Pluto stage on mobile/tablet; desktop uses unified WarpStage canvas */}
+  {/* Mobile & Tablet dedicated Pluto ASCII frame cleanly separated above copy */}
   <div
-    data-gsap-hero-canvas
-    class="relative my-4 h-[300px] w-full sm:h-[380px] lg:hidden"
+    class="relative mx-auto mt-4 h-[250px] w-full max-w-[1440px] sm:h-[320px] lg:hidden"
     aria-hidden="true"
   >
-    <canvas id="pluto-ascii-canvas" class="block h-full w-full opacity-0"></canvas>
+    <canvas id="pluto-ascii-canvas" class="block h-full w-full opacity-0 transition-opacity duration-200"></canvas>
   </div>
 
-  {/* Bottom-anchored asymmetric editorial poster copy (Aino + Paco + Yannick) */}
-  <div class="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-8 sm:px-8 lg:px-12 lg:pb-12">
+  {/* Hero foreground copy + primary CTAs (strictly clear of ASCII glyphs via left safe-zone + clean backdrop) */}
+  <div class="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-5 pt-4 pb-8 sm:px-8 lg:justify-between lg:px-12 lg:pt-14 lg:pb-12">
+    <div class="hidden lg:block" aria-hidden="true"></div>
+
     <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-      <div class="hero-copy-veil max-w-2xl lg:p-6 lg:-ml-6" data-gsap-hero-copy>
-        <h1
-          data-gsap-hero
-          class="font-sans text-[clamp(3rem,7.4vw,6.25rem)] font-semibold leading-[0.98] tracking-[-0.04em] text-ink"
-        >
+      <div class="hero-copy-surface max-w-[44rem] lg:p-8 lg:-ml-8">
+        <h1 class="font-sans text-[clamp(2.75rem,6.4vw,5.5rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink">
           {SITE.hero.greeting}
         </h1>
 
-        <p
-          data-gsap-hero
-          class="mt-3 font-sans text-2xl leading-snug text-ink sm:text-3xl"
-        >
-          <span class="font-serif text-[1.28em] italic font-normal text-accent" translate="no">
+        <p class="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-sans text-lg leading-snug text-ink sm:text-xl">
+          <span class="font-serif text-[1.35em] italic font-normal text-accent" translate="no">
             {SITE.handle}
-          </span>{' '}
-          online.
+          </span>
+          <span class="hidden text-muted sm:inline" aria-hidden="true">/</span>
+          <span class="w-full text-ink sm:w-auto">{SITE.positioning}</span>
         </p>
 
-        <p
-          data-gsap-hero
-          class="mt-5 max-w-[48ch] text-base leading-relaxed text-muted sm:text-lg"
-        >
+        <p class="mt-5 max-w-[54ch] text-base leading-relaxed text-muted sm:text-lg">
           {SITE.hero.pitch}
         </p>
 
-        {/* Raw editorial bracket links: zero SaaS rectangle buttons */}
-        <div
-          data-gsap-hero
-          class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-2"
-        >
+        {/* Primary CTA clearly dominates; secondary hairline Say hello CTA (no GitHub in Hero) */}
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
           <a
             href={SITE.hero.primaryCta.href}
-            class="editorial-cta editorial-cta-accent"
-            data-cursor="[ EXPLORE ]"
+            class="btn-primary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-sm font-medium"
           >
-            <span aria-hidden="true">[</span>
-            <span data-scramble>{SITE.hero.primaryCta.label}</span>
-            <span aria-hidden="true">-&gt; ]</span>
+            <span>{SITE.hero.primaryCta.label}</span>
+            <span aria-hidden="true">-&gt;</span>
           </a>
 
           <a
             href={SITE.hero.secondaryCta.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="editorial-cta"
+            class="btn-secondary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-sm font-medium"
           >
-            <span aria-hidden="true">[</span>
-            <span data-scramble>{SITE.hero.secondaryCta.label}</span>
-            <span aria-hidden="true">↗ ]</span>
+            <span>{SITE.hero.secondaryCta.label}</span>
           </a>
         </div>
       </div>
 
-      {/* Bottom-right live motion HUD & scroll storytelling cue */}
-      <div
-        data-gsap-hero
-        class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4 font-mono text-xs text-muted lg:flex-col lg:items-end lg:rounded-[2px] lg:border-t-0 lg:bg-ground/92 lg:px-3.5 lg:py-2"
-      >
-        <div class="flex items-center gap-3">
-          <button
-            id="pluto-pulse-btn"
-            type="button"
-            data-cursor="[ PULSE ]"
-            class="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-muted transition-colors duration-150 hover:text-accent"
-            aria-label="Send ASCII shockwave pulse across Pluto"
-          >
-            <span class="text-accent" aria-hidden="true">[ +</span>
-            <span>Pulse</span>
-            <span class="text-accent" aria-hidden="true">]</span>
-          </button>
-
-          <button
-            id="pluto-sound-btn"
-            type="button"
-            data-audio-toggle
-            hidden
-            data-cursor="[ AUDIO ]"
-            class="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-muted transition-colors duration-150 hover:text-accent"
-            aria-label="Enable ambient space audio"
-          >
-            <span data-audio-icon class="inline-flex" aria-hidden="true"></span>
-            <span data-audio-label>Sound: Off</span>
-          </button>
-
-          <button
-            id="pluto-pause-btn"
-            type="button"
-            data-motion-toggle
-            hidden
-            class="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-ink transition-colors duration-150 hover:text-accent"
-            aria-label="Pause ASCII animations"
-          >
-            <span data-motion-icon class="inline-flex" aria-hidden="true">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M8 5v14M16 5v14" />
-              </svg>
-            </span>
-            <span data-motion-label>Pause</span>
-          </button>
-        </div>
-
-        <span class="hidden text-[11px] tracking-[0.08em] uppercase text-muted lg:inline" aria-hidden="true">
-          scroll to dive into pluto v
-        </span>
+      {/* Quiet single Pause utility control (no Pulse/Sound buttons; clicking Pluto triggers shockwave) */}
+      <div class="flex items-center justify-start border-t border-line pt-4 font-mono text-xs text-muted lg:border-0 lg:pt-0">
+        <button
+          id="pluto-pause-btn"
+          type="button"
+          data-motion-toggle
+          hidden
+          class="utility-btn inline-flex min-h-[44px] items-center gap-1.5 border border-line bg-ground px-3 text-ink transition-colors duration-150 hover:border-accent hover:text-accent"
+          aria-label="Pause ASCII animations"
+        >
+          <span data-motion-icon class="inline-flex" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M8 5v14M16 5v14" />
+            </svg>
+          </span>
+          <span data-motion-label>Pause</span>
+        </button>
       </div>
     </div>
   </div>

@@ -1,58 +1,71 @@
 import { clampPointer, renderPlutoFrame, type ShockwavePulse } from '../lib/pluto-ascii';
 import { initGlobalMotion, isGlobalMotionActive, subscribeGlobalMotion } from './motion-state';
-import { playPulseSonar } from './warp-audio';
 
+/**
+ * Hero-scoped interactive 7-bit ASCII Pluto renderer for desktop and mobile.
+ * - Light mode runs at lower density/opacity so editorial copy stays dominant.
+ * - Click/tap on Pluto triggers a single visible ASCII shockwave (off under prefers-reduced-motion).
+ * - Responds to scroll morph progress via `pluto:morph` custom event.
+ * - Strictly pauses when off-screen, tab-hidden, paused by user, or under prefers-reduced-motion.
+ */
 function initPlutoCanvas(): void {
   initGlobalMotion();
 
-  const stageNode = document.getElementById('pluto-stage-root');
-  const canvasNode = document.getElementById('pluto-ascii-canvas') as HTMLCanvasElement | null;
+  const stageNode = document.getElementById('hero');
+  const desktopCanvas = document.getElementById(
+    'pluto-hero-canvas-desktop',
+  ) as HTMLCanvasElement | null;
+  const mobileCanvas = document.getElementById('pluto-ascii-canvas') as HTMLCanvasElement | null;
   const fallbackPre = document.getElementById('pluto-fallback-pre');
-  const orbitReadout = document.getElementById('pluto-orbit-deg');
-  const pulseBtn = document.getElementById('pluto-pulse-btn');
 
-  if (!stageNode || !canvasNode) return;
-  const context = canvasNode.getContext('2d');
-  if (!context) return;
-
+  if (!stageNode || (!desktopCanvas && !mobileCanvas)) return;
   const stage: HTMLElement = stageNode;
-  const canvas: HTMLCanvasElement = canvasNode;
-  const ctx: CanvasRenderingContext2D = context;
 
   const desktopQuery = window.matchMedia('(min-width: 1024px)');
   const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let phase = 0.42;
+  let scrollMorph = 0;
   let targetPointerX = 0;
   let targetPointerY = 0;
   let currentPointerX = 0;
   let currentPointerY = 0;
   let pointerGridX: number | undefined;
   let pointerGridY: number | undefined;
-  let scrollProgress = 0;
   let isVisible = true;
-  let cols = 96;
-  let rows = 34;
-  let fontSize = 11;
-  let lineHeight = 13.5;
-  let lastDrawTime = 0;
+  let cols = 120;
+  let rows = 40;
+  let fontSize = 12;
+  let lineHeight = 15;
+  let lastFrameTime = 0;
   let rafId = 0;
   const pulses: ShockwavePulse[] = [];
 
-  function shouldRun(): boolean {
-    return !desktopQuery.matches && isVisible && (isGlobalMotionActive() || pulses.length > 0);
+  function getActiveCanvas(): HTMLCanvasElement | null {
+    return desktopQuery.matches ? desktopCanvas : mobileCanvas;
   }
 
-  function readColors(): { ink: string; muted: string; accent: string } {
+  function shouldRun(): boolean {
+    return isVisible && !document.hidden && (isGlobalMotionActive() || pulses.length > 0);
+  }
+
+  function readColors(): { ink: string; muted: string; accent: string; isDark: boolean } {
     const style = getComputedStyle(document.documentElement);
     return {
       ink: style.getPropertyValue('--ink').trim() || '#111110',
       muted: style.getPropertyValue('--muted').trim() || '#57534E',
       accent: style.getPropertyValue('--accent').trim() || '#AF3E12',
+      isDark: document.documentElement.dataset.theme === 'dark',
     };
   }
 
   function resize(): boolean {
+    const canvas = getActiveCanvas();
+    if (!canvas) return false;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return false;
 
@@ -61,20 +74,35 @@ function initPlutoCanvas(): void {
     canvas.height = Math.round(rect.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    fontSize = rect.width < 460 ? 8.5 : rect.width < 900 ? 10 : 11.5;
-    lineHeight = Math.round(fontSize * 1.24);
-    const charWidth = fontSize * 0.61;
-    cols = Math.max(36, Math.min(220, Math.floor((rect.width - 12) / charWidth)));
-    rows = Math.max(18, Math.min(46, Math.floor((rect.height - 12) / lineHeight)));
+    if (desktopQuery.matches) {
+      fontSize = Math.max(11, Math.min(18, rect.width / 118));
+    } else {
+      fontSize = rect.width < 460 ? 8.5 : 10.5;
+    }
+    lineHeight = Math.max(11, Math.round(fontSize * 1.24));
+    ctx.font = `500 ${fontSize}px "Chivo Mono Variable", "Chivo Mono Fallback", ui-monospace, monospace`;
+    const charWidth = ctx.measureText('M').width || fontSize * 0.61;
+    cols = Math.max(38, Math.ceil(rect.width / charWidth) + 2);
+    rows = Math.max(16, Math.ceil(rect.height / lineHeight) + 2);
     return true;
   }
 
-  function getPlutoCenterRatio(width: number): { x: number; y: number } {
-    if (width >= 960) return { x: 0.68, y: 0.44 };
+  function getPlutoCenterRatio(): { x: number; y: number } {
+    if (desktopQuery.matches) {
+      return {
+        x: 0.74 - scrollMorph * 0.14,
+        y: 0.48 + scrollMorph * 0.16,
+      };
+    }
     return { x: 0.5, y: 0.5 };
   }
 
   function drawFrame(): void {
+    const canvas = getActiveCanvas();
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
@@ -83,55 +111,73 @@ function initPlutoCanvas(): void {
     ctx.font = `500 ${fontSize}px "Chivo Mono Variable", "Chivo Mono Fallback", ui-monospace, monospace`;
     ctx.textBaseline = 'top';
 
-    const center = getPlutoCenterRatio(rect.width);
+    const center = getPlutoCenterRatio();
     const frame = renderPlutoFrame({
       cols,
       rows,
-      phase,
+      phase: phase + scrollMorph * 1.4,
       pointerX: currentPointerX,
       pointerY: currentPointerY,
       centerXRatio: center.x,
       centerYRatio: center.y,
       pointerGridX,
       pointerGridY,
-      scrollProgress,
+      scrollProgress: scrollMorph,
       pulses,
     });
 
     const lines = frame.split('\n');
     const charWidth = ctx.measureText('M').width || fontSize * 0.61;
-    const totalWidth = cols * charWidth;
-    const totalHeight = lines.length * lineHeight;
-    const startX = Math.max(8, (rect.width - totalWidth) / 2);
-    const startY = Math.max(6, (rect.height - totalHeight) / 2);
+    const startX = -charWidth * 0.5;
+    const startY = -lineHeight * 0.25;
+
+    ctx.save();
+    // Lower ASCII density/alpha on light mode so editorial copy remains dominant
+    const baseAlpha = colors.isDark
+      ? desktopQuery.matches
+        ? 0.82
+        : 0.88
+      : desktopQuery.matches
+        ? 0.52
+        : 0.66;
+    ctx.globalAlpha = baseAlpha;
 
     for (let rowIdx = 0; rowIdx < lines.length; rowIdx += 1) {
       const line = lines[rowIdx];
       const y = startY + rowIdx * lineHeight;
 
-      ctx.fillStyle = colors.ink;
-      ctx.fillText(line, startX, y);
+      let baseRow = '';
+      let accentRow = '';
+      let hasAccent = false;
 
       for (let colIdx = 0; colIdx < line.length; colIdx += 1) {
         const ch = line[colIdx];
         if (ch === 'O' || ch === '+' || ch === '*' || ch === '@' || ch === '#') {
-          ctx.fillStyle = colors.accent;
-          ctx.fillText(ch, startX + colIdx * charWidth, y);
+          baseRow += ' ';
+          accentRow += ch;
+          hasAccent = true;
+        } else {
+          baseRow += ch;
+          accentRow += ' ';
         }
+      }
+
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(baseRow, startX, y);
+
+      if (hasAccent) {
+        ctx.fillStyle = colors.accent;
+        ctx.fillText(accentRow, startX, y);
       }
     }
 
-    if (orbitReadout) {
-      const deg = (((phase * 57.2958) % 360) + 360) % 360;
-      orbitReadout.textContent = deg.toFixed(1).padStart(5, '0');
-    }
+    ctx.restore();
   }
 
   function spawnPulse(gridX: number, gridY: number): void {
-    if (desktopQuery.matches) return;
-    if (pulses.length >= 3) pulses.shift();
-    pulses.push({ x: gridX, y: gridY, radius: 1.2, strength: 1 });
-    playPulseSonar();
+    if (reducedMotionQuery.matches || !isGlobalMotionActive()) return;
+    pulses.length = 0;
+    pulses.push({ x: gridX, y: gridY, radius: 1.5, strength: 1.15 });
     drawFrame();
     scheduleLoop();
   }
@@ -152,17 +198,18 @@ function initPlutoCanvas(): void {
     rafId = 0;
     if (!shouldRun()) return;
 
-    if (now - lastDrawTime >= 35) {
-      lastDrawTime = now;
+    const dt = lastFrameTime > 0 ? Math.min(0.05, (now - lastFrameTime) / 1000) : 0.032;
+    if (now - lastFrameTime >= 30) {
+      lastFrameTime = now;
       if (isGlobalMotionActive()) {
-        phase += 0.036;
-        currentPointerX += (targetPointerX - currentPointerX) * 0.1;
-        currentPointerY += (targetPointerY - currentPointerY) * 0.1;
+        phase += dt * 0.85;
+        currentPointerX += (targetPointerX - currentPointerX) * Math.min(1, dt * 6);
+        currentPointerY += (targetPointerY - currentPointerY) * Math.min(1, dt * 6);
       }
 
       for (let i = pulses.length - 1; i >= 0; i -= 1) {
-        pulses[i].radius += 1.45;
-        pulses[i].strength *= 0.92;
+        pulses[i].radius += dt * 44;
+        pulses[i].strength *= Math.pow(0.92, dt * 30);
         if (pulses[i].strength < 0.05 || pulses[i].radius > Math.max(cols, rows)) {
           pulses.splice(i, 1);
         }
@@ -173,47 +220,45 @@ function initPlutoCanvas(): void {
     scheduleLoop();
   }
 
-  if (!desktopQuery.matches && resize()) {
-    drawFrame();
-    canvas.style.opacity = '1';
-    if (fallbackPre) fallbackPre.style.visibility = 'hidden';
-  }
-
-  desktopQuery.addEventListener('change', (ev) => {
-    if (ev.matches) {
-      stopLoop();
-    } else if (resize()) {
+  function mount(): void {
+    const canvas = getActiveCanvas();
+    if (!canvas) return;
+    if (resize()) {
       drawFrame();
       canvas.style.opacity = '1';
+      if (fallbackPre && desktopQuery.matches) {
+        fallbackPre.style.visibility = 'hidden';
+      }
       if (shouldRun()) scheduleLoop();
     }
-  });
-
-  if (shouldRun()) {
-    scheduleLoop();
   }
 
-  subscribeGlobalMotion(() => {
-    if (shouldRun()) {
-      scheduleLoop();
-    } else {
-      stopLoop();
-      drawFrame();
-    }
+  mount();
+
+  desktopQuery.addEventListener('change', () => {
+    stopLoop();
+    lastFrameTime = 0;
+    mount();
   });
 
-  if (finePointerQuery.matches) {
-    stage.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || !isGlobalMotionActive()) return;
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = (event.clientX - rect.left) / rect.width;
-      const ny = (event.clientY - rect.top) / rect.height;
-      targetPointerX = clampPointer((nx - 0.5) * 2);
-      targetPointerY = clampPointer((ny - 0.5) * 2);
-      pointerGridX = nx * cols;
-      pointerGridY = ny * rows;
-    });
+  if (finePointerQuery.matches && !reducedMotionQuery.matches) {
+    stage.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse' || !isGlobalMotionActive()) return;
+        const canvas = getActiveCanvas();
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nx = (event.clientX - rect.left) / rect.width;
+        const ny = (event.clientY - rect.top) / rect.height;
+        targetPointerX = clampPointer((nx - 0.5) * 2);
+        targetPointerY = clampPointer((ny - 0.5) * 2);
+        pointerGridX = nx * cols;
+        pointerGridY = ny * rows;
+      },
+      { passive: true },
+    );
 
     stage.addEventListener('pointerleave', () => {
       targetPointerX = 0;
@@ -223,10 +268,11 @@ function initPlutoCanvas(): void {
     });
   }
 
-  // Click anywhere on open hero stage to trigger an ASCII shockwave
   stage.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
     if (target?.closest('a, button')) return;
+    const canvas = getActiveCanvas();
+    if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
     const gx = Math.max(0, Math.min(cols - 1, ((event.clientX - rect.left) / rect.width) * cols));
@@ -234,12 +280,13 @@ function initPlutoCanvas(): void {
     spawnPulse(gx, gy);
   });
 
-  if (pulseBtn) {
-    pulseBtn.addEventListener('click', () => {
-      const center = getPlutoCenterRatio(canvas.getBoundingClientRect().width);
-      spawnPulse(cols * center.x, rows * center.y);
-    });
-  }
+  window.addEventListener('pluto:morph', ((event: CustomEvent<number>) => {
+    const next = Math.max(0, Math.min(1, Number(event.detail) || 0));
+    if (Math.abs(next - scrollMorph) > 0.005) {
+      scrollMorph = next;
+      drawFrame();
+    }
+  }) as EventListener);
 
   const io = new IntersectionObserver(
     (entries) => {
@@ -247,23 +294,37 @@ function initPlutoCanvas(): void {
       if (!entry) return;
       isVisible = entry.isIntersecting;
       if (shouldRun()) {
+        lastFrameTime = 0;
         scheduleLoop();
       } else {
         stopLoop();
       }
     },
-    { threshold: 0.05 },
+    { threshold: 0.02 },
   );
   io.observe(stage);
 
-  window.addEventListener('pluto:themechange', () => {
-    drawFrame();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else if (shouldRun()) {
+      lastFrameTime = 0;
+      scheduleLoop();
+    }
   });
 
-  window.addEventListener('pluto:scroll', (event) => {
-    const custom = event as CustomEvent<{ progress?: number }>;
-    scrollProgress = typeof custom.detail?.progress === 'number' ? custom.detail.progress : 0;
-    if (!isGlobalMotionActive()) drawFrame();
+  subscribeGlobalMotion(() => {
+    if (shouldRun()) {
+      lastFrameTime = 0;
+      scheduleLoop();
+    } else {
+      pulses.length = 0;
+      stopLoop();
+      drawFrame();
+    }
+  });
+
+  window.addEventListener('pluto:themechange', () => {
+    drawFrame();
   });
 
   if (document.fonts && document.fonts.ready) {
@@ -275,7 +336,8 @@ function initPlutoCanvas(): void {
   const ro = new ResizeObserver(() => {
     if (resize()) drawFrame();
   });
-  ro.observe(canvas);
+  if (desktopCanvas) ro.observe(desktopCanvas);
+  if (mobileCanvas) ro.observe(mobileCanvas);
 }
 
 initPlutoCanvas();

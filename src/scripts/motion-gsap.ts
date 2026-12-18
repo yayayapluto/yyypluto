@@ -1,587 +1,529 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { decodeGlyphText, scrambleAscii } from '../lib/pluto-ascii';
-import { clampVelocity, computeWarpTelemetry, type WarpZone } from '../lib/pluto-warp';
 import { initGlobalMotion, isGlobalMotionActive, subscribeGlobalMotion } from './motion-state';
-import { playTelemetryClick } from './warp-audio';
-import { getWarpState, subscribeWarpState, triggerMicroWarp, updateWarpState } from './warp-state';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function initMotionSystem(): void {
+/**
+ * Scroll navigation, exact anchor alignment, and site-wide GSAP + ScrollTrigger motion.
+ * - Transform, opacity, and clip-path only (zero layout shift).
+ * - Content remains visible by default if JS fails (uses gsap.from with immediateRender: false where off-screen).
+ * - Pause and prefers-reduced-motion disable scrub/parallax/stagger and settle cleanly to final readable state.
+ */
+function initScrollAndMotion(): void {
   initGlobalMotion();
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  // 1. Lenis smooth inertial scroll synced with GSAP ticker + velocity bus
-  let lenis: Lenis | null = null;
-  let dampedVelocity = 0;
-
-  if (!reducedMotion) {
-    lenis = new Lenis({
-      lerp: 0.085,
-      smoothWheel: true,
-      wheelMultiplier: 0.92,
-      touchMultiplier: 1.2,
-    });
-
-    (window as unknown as { __plutoLenis?: Lenis }).__plutoLenis = lenis;
-    lenis.on('scroll', (instance: Lenis) => {
-      ScrollTrigger.update();
-      const rawVel = clampVelocity((instance.velocity || 0) * 0.065);
-      dampedVelocity = dampedVelocity * 0.72 + rawVel * 0.28;
-      updateWarpState({ velocity: dampedVelocity });
-    });
-
-    const onTick = (time: number) => {
-      lenis?.raf(time * 1000);
-      // Smooth velocity decay when user rests on a reading plateau
-      if (Math.abs(dampedVelocity) > 0.012) {
-        dampedVelocity *= 0.9;
-        updateWarpState({ velocity: dampedVelocity });
-      } else if (dampedVelocity !== 0) {
-        dampedVelocity = 0;
-        updateWarpState({ velocity: 0 });
-      }
-    };
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
-
-    if (!isGlobalMotionActive() || document.documentElement.dataset.preload === 'active') {
-      lenis.stop();
-    }
-
-    subscribeGlobalMotion(() => {
-      if (!lenis) return;
-      if (isGlobalMotionActive()) lenis.start();
-      else {
-        lenis.stop();
-        dampedVelocity = 0;
-        updateWarpState({ velocity: 0 });
-      }
-    });
-
-    // Smooth anchor jumps on same-page hash links
-    document.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement | null;
-      const anchor = target?.closest<HTMLAnchorElement>('a[href*="#"]');
-      if (!anchor || !lenis || !isGlobalMotionActive()) return;
-
-      const url = new URL(anchor.href, window.location.href);
-      if (url.pathname !== window.location.pathname || !url.hash) return;
-      const dest = document.querySelector<HTMLElement>(url.hash);
-      if (!dest) return;
-
-      event.preventDefault();
-      playTelemetryClick(820);
-      triggerMicroWarp(0.65);
-      lenis.scrollTo(dest, { offset: -72, duration: 0.95 });
-      history.pushState(null, '', url.hash);
-    });
-  }
-
-  // 2. Persistent Scroll Storytelling HUD (progress hairline + chapter + live warp telemetry)
+  const header = document.getElementById('site-header');
   const progressBar = document.getElementById('story-progress-bar');
   const scrollPctEl = document.getElementById('story-scroll-pct');
   const chapterLabelEl = document.getElementById('story-chapter-label');
-  const warpReadoutEl = document.getElementById('story-warp-readout');
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]'));
+  const waypointLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-waypoint-id]'),
+  );
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (progressBar || scrollPctEl || warpReadoutEl) {
-    ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      onUpdate: (self) => {
-        if (progressBar) {
-          gsap.set(progressBar, { scaleX: self.progress });
-        }
-        if (scrollPctEl) {
-          scrollPctEl.textContent = `${String(Math.round(self.progress * 100)).padStart(3, '0')}%`;
-        }
-        const telemetry = computeWarpTelemetry(self.progress, getWarpState().velocity);
-        if (warpReadoutEl) {
-          warpReadoutEl.textContent = telemetry.readout;
-        }
-        updateWarpState({ scrollProgress: self.progress });
-      },
-    });
+  function getHeaderOffset(): number {
+    return header ? Math.ceil(header.getBoundingClientRect().height) : 64;
   }
 
-  // Sync live zone + chapter label
-  const zoneByChapter: Record<string, WarpZone> = {
-    'CH.00 // ORBIT': 'orbit',
-    'CH.01 // WORMHOLE': 'wormhole',
-    'CH.02 // SYSTEMS': 'systems',
-    'CH.03 // KUIPER': 'kuiper',
-    'CH.04 // GRAVITY': 'gravity',
-    'CH.05 // SIGNAL': 'signal',
-  };
-
-  if (chapterLabelEl) {
-    const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter]'));
-    let activeChapter = chapterLabelEl.textContent?.trim() || '';
-    let chapterTween: gsap.core.Tween | null = null;
-
-    const setChapter = (label: string) => {
-      if (!label || label === activeChapter) return;
-      activeChapter = label;
-      const mappedZone = zoneByChapter[label];
-      if (mappedZone) {
-        updateWarpState({ zone: mappedZone });
-      }
-      if (chapterTween) chapterTween.kill();
-      if (!isGlobalMotionActive() || reducedMotion) {
-        chapterLabelEl.textContent = label;
-        return;
-      }
-      const obj = { p: 0 };
-      chapterTween = gsap.to(obj, {
-        p: 1,
-        duration: 0.34,
-        ease: 'power2.out',
-        onUpdate: () => {
-          chapterLabelEl.textContent = scrambleAscii(label, obj.p, 7);
-        },
-        onComplete: () => {
-          chapterLabelEl.textContent = label;
-        },
-      });
-    };
-
-    chapters.forEach((section) => {
-      const label = section.dataset.chapter || '';
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top 48%',
-        end: 'bottom 48%',
-        onEnter: () => setChapter(label),
-        onEnterBack: () => setChapter(label),
-      });
-    });
-  }
-
-  // Waypoint Warp Rail sync & instant jump
-  const railButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-warp-jump]'));
-  if (railButtons.length > 0) {
-    const syncRail = (activeZone: WarpZone) => {
-      railButtons.forEach((btn) => {
-        const match = btn.dataset.warpZone === activeZone;
-        btn.classList.toggle('is-active', match);
-        btn.classList.toggle('text-ink', match);
-        btn.classList.toggle('text-muted', !match);
-        btn.setAttribute('aria-current', match ? 'location' : 'false');
-      });
-    };
-
-    subscribeWarpState((st) => syncRail(st.zone));
-
-    railButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const selector = btn.dataset.warpJump || '';
-        const dest = selector ? document.querySelector<HTMLElement>(selector) : null;
-        if (!dest) return;
-        playTelemetryClick(840);
-        triggerMicroWarp(0.72);
-        if (lenis && isGlobalMotionActive()) {
-          lenis.scrollTo(dest, { offset: -68, duration: 0.9 });
-        } else {
-          dest.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
-        }
-      });
-    });
-  }
-
-  // 3. Multi-Mechanic GSAP ScrollTrigger Choreography
-  const mm = gsap.matchMedia();
-
-  // Shared entrance & reveal mechanics across all viewports (no reduced motion)
-  mm.add('(prefers-reduced-motion: no-preference)', () => {
-    const heroItems = gsap.utils.toArray<HTMLElement>('[data-gsap-hero]');
-    if (heroItems.length > 0) {
-      gsap.from(heroItems, {
-        y: 30,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.08,
-        ease: 'expo.out',
-        clearProps: 'transform,opacity',
-      });
-    }
-
-    // Yannick-style scroll-triggered glyph decode on chapter statements
-    gsap.utils.toArray<HTMLElement>('[data-gsap-decode]').forEach((el, idx) => {
-      const original = el.textContent?.trim() || '';
-      if (!original) return;
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top bottom-=30',
-        once: true,
-        onEnter: () => {
-          if (!isGlobalMotionActive()) return;
-          const obj = { p: 0.15 };
-          gsap.to(obj, {
-            p: 1,
-            duration: 0.72,
-            ease: 'power2.out',
-            onUpdate: () => {
-              el.textContent = decodeGlyphText(original, obj.p, idx + 3);
-            },
-            onComplete: () => {
-              el.textContent = original;
-            },
-          });
-        },
-      });
-    });
-
-    // Dividers draw across horizontally
-    gsap.utils.toArray<HTMLElement>('[data-gsap-divider]').forEach((divider) => {
-      gsap.from(divider, {
-        scaleX: 0.15,
-        opacity: 0,
-        transformOrigin: 'left center',
-        duration: 0.85,
-        ease: 'expo.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: divider,
-          start: 'top bottom-=20',
-          once: true,
-        },
-      });
-    });
-
-    // Clip-path mask reveals
-    gsap.utils.toArray<HTMLElement>('[data-gsap-clip]').forEach((el) => {
-      gsap.from(el, {
-        clipPath: 'inset(0% 0% 18% 0%)',
-        y: 24,
-        opacity: 0,
-        duration: 0.78,
-        ease: 'expo.out',
-        clearProps: 'clipPath,transform,opacity',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top bottom-=20',
-          once: true,
-        },
-      });
-    });
-
-    // Standard editorial fade & rise blocks
-    gsap.utils.toArray<HTMLElement>('[data-gsap-fade]').forEach((el) => {
-      gsap.from(el, {
-        y: 26,
-        opacity: 0,
-        duration: 0.72,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top bottom-=20',
-          once: true,
-        },
-      });
-    });
-
-    // Staggered groups (Timeline, Stack ledger)
-    gsap.utils.toArray<HTMLElement>('[data-gsap-stagger]').forEach((group) => {
-      const children = Array.from(group.children) as HTMLElement[];
-      if (children.length === 0) return;
-      gsap.from(children, {
-        y: 22,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.07,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: group,
-          start: 'top bottom-=20',
-          once: true,
-        },
-      });
-    });
-
-    // Capabilities scroll-scrubbed active focus band
-    const capRows = gsap.utils.toArray<HTMLElement>('[data-cap-row]');
-    if (capRows.length > 0) {
-      capRows.forEach((row, idx) => {
-        ScrollTrigger.create({
-          trigger: row,
-          start: 'top 64%',
-          end: 'bottom 36%',
-          onEnter: () => capRows.forEach((r, i) => r.classList.toggle('is-focus', i === idx)),
-          onEnterBack: () => capRows.forEach((r, i) => r.classList.toggle('is-focus', i === idx)),
-        });
-      });
-    }
-
-    // Chapter 04 storytelling timeline spine + milestone active focus
-    const timelineWrap = document.querySelector<HTMLElement>('[data-gsap-timeline]');
-    const timelineRail = document.getElementById('timeline-progress-rail');
-    const timelineSteps = gsap.utils.toArray<HTMLElement>('[data-timeline-step]');
-    if (timelineWrap && timelineRail) {
-      gsap.to(timelineRail, {
-        scaleY: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: timelineWrap,
-          start: 'top 76%',
-          end: 'bottom 64%',
-          scrub: true,
-        },
-      });
-    }
-    if (timelineSteps.length > 0) {
-      timelineSteps.forEach((step, idx) => {
-        ScrollTrigger.create({
-          trigger: step,
-          start: 'top 66%',
-          end: 'bottom 34%',
-          onEnter: () =>
-            timelineSteps.forEach((s, i) => s.classList.toggle('is-active', i === idx)),
-          onEnterBack: () =>
-            timelineSteps.forEach((s, i) => s.classList.toggle('is-active', i === idx)),
-        });
-      });
-    }
-
-    // Giant edge-to-edge WRDLSS footer banner scrubbed entrance
-    const bannerWrap = document.querySelector<HTMLElement>('[data-gsap-banner]');
-    if (bannerWrap) {
-      gsap.from(bannerWrap, {
-        y: 30,
-        scale: 0.96,
-        opacity: 0,
-        duration: 0.9,
-        ease: 'expo.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: bannerWrap.closest('footer') || bannerWrap,
-          start: 'top bottom-=16',
-          once: true,
-        },
-      });
-    }
-  });
-
-  // Desktop-only 2.5D Dive Into Pluto, Polar Wormhole & Orbital Corridor (>= 1024px)
-  mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-    // Scene 0: Hero 2.5D Orbit Dive into Pluto aperture
-    const heroStage = document.getElementById('pluto-stage-root');
-    const heroCopy = document.querySelector<HTMLElement>('[data-gsap-hero-copy]');
-    if (heroStage) {
-      const heroTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroStage,
-          start: 'top 68px',
-          end: '+=90%',
-          pin: true,
-          scrub: 0.85,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            const p = self.progress;
-            updateWarpState({
-              diveProgress: p * 0.52,
-              wormholeWeight: Math.max(0, (p - 0.16) / 0.84) * 0.55,
-              zone: p > 0.72 ? 'wormhole' : 'orbit',
-            });
-            window.dispatchEvent(new CustomEvent('pluto:scroll', { detail: { progress: p } }));
-          },
-        },
-      });
-      if (heroCopy) {
-        // Clean non-blurry foreground separation as Pluto expands behind Hero
-        heroTl.to(heroCopy, { y: -42, opacity: 0, ease: 'power1.in' }, 0.14);
-      }
-    }
-
-    // Scene 1: Event Horizon / 2.5D Polar ASCII Wormhole passage
-    const wormholePin = document.getElementById('wormhole-pin-frame');
-    const wormholeTitle = document.querySelector<HTMLElement>('[data-wormhole-title]');
-    const wormholeReadout = document.getElementById('wormhole-depth-readout');
-    if (wormholePin) {
-      const wormholeTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: wormholePin,
-          start: 'top 68px',
-          end: '+=105%',
-          pin: true,
-          scrub: 0.75,
-          anticipatePin: 1,
-          onEnter: () => {
-            updateWarpState({ zone: 'wormhole', wormholeWeight: 0.85, coreActive: true });
-          },
-          onEnterBack: () => {
-            updateWarpState({ zone: 'wormhole', wormholeWeight: 0.85, coreActive: true });
-          },
-          onLeave: () => {
-            updateWarpState({ zone: 'systems', wormholeWeight: 0.06, coreActive: false });
-          },
-          onLeaveBack: () => {
-            updateWarpState({
-              zone: 'orbit',
-              wormholeWeight: 0,
-              diveProgress: 0,
-              coreActive: false,
-            });
-          },
-          onUpdate: (self) => {
-            const p = self.progress;
-            const weight =
-              p < 0.8
-                ? 0.65 + Math.sin(Math.min(1, p / 0.8) * Math.PI) * 0.35
-                : ((1 - p) / 0.2) * 0.65;
-            updateWarpState({
-              diveProgress: 0.52 + p * 0.48,
-              wormholeWeight: Math.max(0.08, Math.min(1, weight)),
-              zone: p < 0.9 ? 'wormhole' : 'systems',
-            });
-            if (wormholeReadout) {
-              const depth = Math.round(p * 420);
-              const warpC = (
-                2.4 +
-                Math.sin(p * Math.PI) * 4.1 +
-                Math.abs(getWarpState().velocity) * 0.8
-              ).toFixed(1);
-              wormholeReadout.textContent = `CORE -${String(depth).padStart(3, '0')}KM // WARP ${warpC}c`;
-            }
-          },
-        },
-      });
-
-      if (wormholeTitle) {
-        wormholeTl
-          .fromTo(
-            wormholeTitle,
-            { y: 24, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.28, ease: 'power2.out' },
+  function scrollToElement(dest: HTMLElement, smooth: boolean): void {
+    const top =
+      dest.id === 'top'
+        ? 0
+        : Math.max(
             0,
-          )
-          .to(wormholeTitle, { y: 0, opacity: 1, duration: 0.44, ease: 'none' }, 0.28)
-          .to(wormholeTitle, { y: -24, opacity: 0, duration: 0.28, ease: 'power2.in' }, 0.72);
+            Math.round(dest.getBoundingClientRect().top + window.scrollY - getHeaderOffset()),
+          );
+    window.scrollTo({
+      top,
+      behavior: smooth && !reducedMotion ? 'smooth' : 'auto',
+    });
+  }
+
+  // Exact same-page hash link navigation (zero off-by-pin drift)
+  document.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    const anchor = target?.closest<HTMLAnchorElement>('a[href*="#"]');
+    if (!anchor) return;
+    if (anchor.classList.contains('skip-link')) return;
+
+    let url: URL;
+    try {
+      url = new URL(anchor.href, window.location.href);
+    } catch {
+      return;
+    }
+
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+    if (!url.hash || url.hash === '#') return;
+
+    const id = decodeURIComponent(url.hash.slice(1));
+    const dest = document.getElementById(id);
+    if (!dest) return;
+
+    event.preventDefault();
+    scrollToElement(dest, true);
+    if (window.location.hash !== url.hash) {
+      history.pushState(null, '', url.hash);
+    }
+  });
+
+  function alignInitialHash(): void {
+    if (!window.location.hash || window.location.hash === '#') return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const dest = document.getElementById(id);
+    if (!dest) return;
+    scrollToElement(dest, false);
+  }
+
+  window.addEventListener('hashchange', () => {
+    window.setTimeout(() => {
+      alignInitialHash();
+      syncProgressAndSection();
+    }, 0);
+  });
+
+  let rafPending = false;
+  let lastActiveKey = '';
+
+  function syncProgressAndSection(): void {
+    rafPending = false;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+
+    if (progressBar) {
+      progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    }
+    if (scrollPctEl) {
+      scrollPctEl.textContent = `${String(Math.round(progress * 100)).padStart(2, '0')}%`;
+    }
+
+    if (sections.length === 0) return;
+
+    const headerOffset = getHeaderOffset();
+    const probeY = headerOffset + Math.min(110, window.innerHeight * 0.16);
+    let activeSection = sections[0];
+
+    if (window.scrollY >= maxScroll - 24) {
+      activeSection = sections[sections.length - 1];
+    } else {
+      for (const sec of sections) {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          activeSection = sec;
+        }
       }
     }
 
-    // Selected Work zone telemetry + subtle exit micro-warp into Lab
-    const workSection = document.getElementById('work-story-section');
-    if (workSection) {
-      ScrollTrigger.create({
-        trigger: workSection,
-        start: 'top 60%',
-        end: 'bottom 40%',
-        onEnter: () => {
-          updateWarpState({ zone: 'systems', wormholeWeight: 0.04, coreActive: false });
-        },
-        onEnterBack: () => {
-          updateWarpState({ zone: 'systems', wormholeWeight: 0.04, coreActive: false });
-        },
-        onLeave: () => {
-          triggerMicroWarp(0.55);
-          updateWarpState({ zone: 'kuiper', wormholeWeight: 0.04, coreActive: false });
-        },
-      });
+    // Never leave the header stuck on "Overview" once Work is already framing the viewport
+    const workEl = document.getElementById('work');
+    if (workEl && activeSection.id === 'wormhole-bridge') {
+      const workTop = workEl.getBoundingClientRect().top;
+      if (workTop <= headerOffset + window.innerHeight * 0.35) {
+        activeSection = workEl;
+      }
     }
 
-    // Scene 3: Lab Horizontal Orbital Track (crisp elevation without blurry rotateY)
-    const labPinWrap = document.getElementById('lab-pin-wrap');
-    const labTrack = document.getElementById('lab-horizontal-track');
-    const labCards = gsap.utils.toArray<HTMLElement>('[data-lab-card]');
-    if (labPinWrap && labTrack) {
-      const getTravelDistance = () => {
-        const containerWidth = labPinWrap.clientWidth;
-        const paddingOffset = 96;
-        return Math.max(0, labTrack.scrollWidth - containerWidth + paddingOffset);
-      };
+    const activeId = activeSection.id === 'wormhole-bridge' ? 'hero' : activeSection.id || '';
+    const activeName = activeSection.dataset.section || '';
+    const activeKey = `${activeId}|${activeName}`;
 
-      const applyOrbitalFocus = () => {
-        const centerX = window.innerWidth * 0.5;
-        const halfW = Math.max(360, centerX);
-        labCards.forEach((card) => {
-          const rect = card.getBoundingClientRect();
-          const cardCenter = rect.left + rect.width * 0.5;
-          const dist = Math.min(1, Math.abs(cardCenter - centerX) / halfW);
-          gsap.set(card, { y: Math.round(dist * 10), opacity: 1 - dist * 0.16 });
-        });
-      };
-
-      gsap.to(labTrack, {
-        x: () => -getTravelDistance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: labPinWrap,
-          start: 'top 68px',
-          end: () => `+=${Math.max(400, getTravelDistance())}`,
-          pin: true,
-          scrub: 0.9,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onEnter: () => {
-            updateWarpState({ zone: 'kuiper', wormholeWeight: 0.04, coreActive: false });
-            applyOrbitalFocus();
-          },
-          onEnterBack: () => {
-            updateWarpState({ zone: 'kuiper', wormholeWeight: 0.04, coreActive: false });
-            applyOrbitalFocus();
-          },
-          onUpdate: (self) => {
-            updateWarpState({ lateralDrift: self.progress * 140 });
-            applyOrbitalFocus();
-          },
-          onLeave: () => {
-            labCards.forEach((card) => gsap.set(card, { clearProps: 'transform,opacity' }));
-          },
-        },
-      });
+    if (chapterLabelEl && activeName && chapterLabelEl.textContent !== activeName) {
+      chapterLabelEl.textContent = activeName;
     }
 
-    // Detail page hero smooth scroll-out handoff
-    const detailHeroStage = document.getElementById('detail-hero-stage');
-    const detailHeroInner = document.querySelector<HTMLElement>('[data-gsap-detail-hero]');
-    if (detailHeroStage && detailHeroInner) {
-      gsap.to(detailHeroInner, {
-        y: -36,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: detailHeroStage,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
+    if (activeKey !== lastActiveKey) {
+      lastActiveKey = activeKey;
+
+      const isWorkSubpage = window.location.pathname.startsWith('/work/');
+      navLinks.forEach((link) => {
+        const match =
+          link.dataset.navSection === activeId ||
+          (isWorkSubpage && activeId === 'work-case-study' && link.dataset.navSection === 'work');
+        link.classList.toggle('text-ink', match);
+        link.classList.toggle('text-muted', !match);
+        if (match) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+
+      waypointLinks.forEach((link) => {
+        const match = link.dataset.waypointId === activeId;
+        link.classList.toggle('is-active', match);
+        link.classList.toggle('text-ink', match);
+        link.classList.toggle('text-muted', !match);
+        if (match) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
     }
+  }
 
-    return () => {
-      updateWarpState({ coreActive: false });
-    };
-  });
+  function scheduleSync(): void {
+    if (rafPending) return;
+    rafPending = true;
+    window.requestAnimationFrame(syncProgressAndSection);
+  }
 
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
+  window.addEventListener('scroll', scheduleSync, { passive: true });
+  window.addEventListener('resize', scheduleSync, { passive: true });
+
+  if (window.location.hash) {
+    window.requestAnimationFrame(() => {
+      alignInitialHash();
+      syncProgressAndSection();
     });
   } else {
-    ScrollTrigger.sort();
-    ScrollTrigger.refresh();
+    syncProgressAndSection();
   }
 
-  // 4. Magnetic micro-pull on editorial CTAs & icon controls (desktop fine pointer only)
-  if (!reducedMotion && finePointer) {
-    const magnetics = document.querySelectorAll<HTMLElement>('.editorial-cta, .icon-control');
+  // Reduced motion: show final settled states for all scroll indicators and skip GSAP timelines
+  const orbitFill = document.getElementById('orbit-rail-fill');
+  const timelineFill = document.getElementById('about-timeline-fill');
+  const timelineDots = Array.from(document.querySelectorAll<HTMLElement>('[data-timeline-dot]'));
+
+  if (reducedMotion) {
+    if (orbitFill) orbitFill.style.transform = 'scaleY(1)';
+    if (timelineFill) timelineFill.style.transform = 'scaleY(1)';
+    timelineDots.forEach((dot) => dot.classList.add('is-lit'));
+    return;
+  }
+
+  const triggers: ScrollTrigger[] = [];
+
+  // 1. Global vertical orbit line filled with ScrollTrigger scrub
+  if (orbitFill) {
+    const t = gsap.to(orbitFill, {
+      scaleY: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.documentElement,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.25,
+      },
+    });
+    if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+  }
+
+  // 2. Hero -> Work transition: Pluto morphs/shifts with scrub; beat copy appears then clears before Work title
+  const heroEl = document.getElementById('hero');
+  const bridgeEl = document.getElementById('wormhole-bridge');
+  const beatCopy = document.getElementById('orbit-beat-copy');
+  if (heroEl && bridgeEl) {
+    const heroSt = ScrollTrigger.create({
+      trigger: heroEl,
+      start: 'top top',
+      endTrigger: bridgeEl,
+      end: 'bottom top',
+      scrub: true,
+      onUpdate: (self) => {
+        if (!isGlobalMotionActive()) return;
+        window.dispatchEvent(new CustomEvent('pluto:morph', { detail: self.progress }));
+      },
+    });
+    triggers.push(heroSt);
+  }
+
+  if (bridgeEl && beatCopy) {
+    const beatTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: bridgeEl,
+        start: 'top 92%',
+        end: 'bottom 22%',
+        scrub: 0.3,
+      },
+    });
+    beatTl
+      .fromTo(
+        beatCopy,
+        { opacity: 0.25, y: 14 },
+        { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' },
+      )
+      .to(beatCopy, { opacity: 0.15, y: -12, duration: 0.55, ease: 'power2.in' });
+    if (beatTl.scrollTrigger) triggers.push(beatTl.scrollTrigger);
+  }
+
+  // 3. Every section divider line (scaleX) + heading (y: 24px, fade once) + intro (+80ms)
+  document
+    .querySelectorAll<HTMLElement>('section[data-section], footer[data-section]')
+    .forEach((sec) => {
+      const dividerLine = sec.querySelector<HTMLElement>('[data-divider-line]');
+      const title = sec.querySelector<HTMLElement>('[data-section-title]');
+      const intro = sec.querySelector<HTMLElement>('[data-section-intro]');
+
+      if (dividerLine) {
+        const t = gsap.from(dividerLine, {
+          scaleX: 0,
+          duration: 0.65,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: { trigger: sec, start: 'top 86%', once: true },
+        });
+        if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+      }
+
+      if (title) {
+        const t = gsap.from(title, {
+          y: 24,
+          opacity: 0,
+          duration: 0.52,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: sec, start: 'top 86%', once: true },
+        });
+        if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+      }
+
+      if (intro) {
+        const t = gsap.from(intro, {
+          y: 16,
+          opacity: 0,
+          delay: 0.08,
+          duration: 0.48,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: sec, start: 'top 86%', once: true },
+        });
+        if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+      }
+    });
+
+  // 5. Lab: row stagger 60ms (y: 16px, fade) + tag rule scaleX + Charon gliding ~240px right -> left & <= 24px vertical
+  const labEl = document.getElementById('lab');
+  if (labEl) {
+    const labRows = Array.from(labEl.querySelectorAll<HTMLElement>('[data-lab-row]'));
+    const labTagRules = Array.from(labEl.querySelectorAll<HTMLElement>('[data-lab-tag-rule]'));
+    if (labRows.length > 0) {
+      const t = gsap.from(labRows, {
+        y: 16,
+        opacity: 0,
+        duration: 0.42,
+        stagger: 0.06,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: labEl, start: 'top 80%', once: true },
+      });
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+    }
+
+    if (labTagRules.length > 0) {
+      const t = gsap.from(labTagRules, {
+        scaleX: 0,
+        duration: 0.45,
+        stagger: 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: { trigger: labEl, start: 'top 80%', once: true },
+      });
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+    }
+
+    const labCharon = document.getElementById('lab-charon-bg');
+    if (labCharon) {
+      const t = gsap.fromTo(
+        labCharon,
+        { x: 0, y: -12 },
+        {
+          x: -240,
+          y: 12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: labEl,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.35,
+          },
+        },
+      );
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+    }
+  }
+
+  // 6. Craft: subtle heading signal scrub (<= 80px), top accent rules scaleX, 4 cards stagger 70ms, active marker shift
+  const craftEl = document.getElementById('craft');
+  if (craftEl) {
+    const craftSignal = document.getElementById('craft-signal-bg');
+    if (craftSignal) {
+      const t = gsap.fromTo(
+        craftSignal,
+        { x: 0 },
+        {
+          x: -72,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: craftEl,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.4,
+          },
+        },
+      );
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+    }
+
+    const craftCards = Array.from(craftEl.querySelectorAll<HTMLElement>('[data-craft-card]'));
+    const craftRules = Array.from(craftEl.querySelectorAll<HTMLElement>('[data-craft-rule]'));
+
+    if (craftCards.length > 0) {
+      const t = gsap.from(craftCards, {
+        y: 18,
+        opacity: 0,
+        duration: 0.46,
+        stagger: 0.07,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: craftEl, start: 'top 80%', once: true },
+      });
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+
+      craftCards.forEach((card) => {
+        const st = ScrollTrigger.create({
+          trigger: card,
+          start: 'top 72%',
+          end: 'bottom 28%',
+          toggleClass: { targets: card, className: 'is-active-card' },
+        });
+        triggers.push(st);
+      });
+    }
+
+    if (craftRules.length > 0) {
+      const t = gsap.from(craftRules, {
+        scaleX: 0,
+        duration: 0.55,
+        stagger: 0.07,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: { trigger: craftEl, start: 'top 80%', once: true },
+      });
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+    }
+  }
+
+  // 7. About & Now: vertical timeline scrub fills cleanly to 3rd dot + 3 sequential dot lights + Now parallax (<= 12px)
+  const timelineWrap = document.getElementById('about-timeline');
+  if (timelineWrap && timelineFill) {
+    const t = gsap.to(timelineFill, {
+      scaleY: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: timelineWrap,
+        start: 'top 82%',
+        end: 'bottom 76%',
+        scrub: 0.25,
+        onUpdate: (self) => {
+          const p = self.progress;
+          timelineDots.forEach((dot, idx) => {
+            const threshold = idx === 0 ? 0.04 : idx === 1 ? 0.46 : 0.85;
+            dot.classList.toggle('is-lit', p >= threshold);
+          });
+        },
+      },
+    });
+    if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+  }
+
+  const nowPanel = document.getElementById('about-now-panel');
+  const aboutEl = document.getElementById('about');
+  if (nowPanel && aboutEl && window.matchMedia('(min-width: 1024px)').matches) {
+    const t = gsap.fromTo(
+      nowPanel,
+      { y: 6 },
+      {
+        y: -6,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: aboutEl,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.35,
+        },
+      },
+    );
+    if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+  }
+
+  // 8. Contact & Footer: email underline self-draw, slow scroll signal strip, banner wave stagger
+  const contactEl = document.getElementById('contact');
+  const emailLine = document.getElementById('contact-email-line');
+  if (contactEl && emailLine) {
+    const t = gsap.from(emailLine, {
+      scaleX: 0,
+      duration: 0.65,
+      ease: 'power3.out',
+      clearProps: 'transform',
+      scrollTrigger: { trigger: contactEl, start: 'top 80%', once: true },
+    });
+    if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+  }
+
+  const signalStrip = document.getElementById('footer-signal-strip');
+  if (contactEl && signalStrip) {
+    const t = gsap.fromTo(
+      signalStrip,
+      { xPercent: 0 },
+      {
+        xPercent: -12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: contactEl,
+          start: 'top bottom',
+          end: 'bottom bottom',
+          scrub: 0.4,
+        },
+      },
+    );
+    if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+  }
+
+  const bannerWrap = document.getElementById('footer-banner-wrap');
+  if (bannerWrap) {
+    const bannerLines = Array.from(bannerWrap.querySelectorAll<HTMLElement>('[data-banner-line]'));
+    if (bannerLines.length > 0) {
+      const t = gsap.from(bannerLines, {
+        y: 12,
+        opacity: 0,
+        duration: 0.42,
+        stagger: 0.055,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: bannerWrap, start: 'top 92%', once: true },
+      });
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+    }
+  }
+
+  // Pause disables GSAP scrub/ambient motion cleanly while keeping all visible content settled
+  subscribeGlobalMotion(() => {
+    const active = isGlobalMotionActive();
+    triggers.forEach((st) => {
+      if (active) st.enable(false);
+      else st.disable(false);
+    });
+  });
+
+  // Subtle magnetic micro-pull (desktop mouse only; off on touch, Pause, reduced-motion; zero CLS)
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (finePointer) {
+    const magnetics = document.querySelectorAll<HTMLElement>(
+      '.btn-primary, .btn-secondary, .icon-control',
+    );
     magnetics.forEach((el) => {
-      const xTo = gsap.quickTo(el, 'x', { duration: 0.34, ease: 'power3.out' });
-      const yTo = gsap.quickTo(el, 'y', { duration: 0.34, ease: 'power3.out' });
+      const xTo = gsap.quickTo(el, 'x', { duration: 0.28, ease: 'power3.out' });
+      const yTo = gsap.quickTo(el, 'y', { duration: 0.28, ease: 'power3.out' });
 
       el.addEventListener('pointermove', (event) => {
-        if (!isGlobalMotionActive()) return;
+        if (event.pointerType !== 'mouse' || !isGlobalMotionActive()) return;
         const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
         const relX = (event.clientX - rect.left) / rect.width - 0.5;
         const relY = (event.clientY - rect.top) / rect.height - 0.5;
-        xTo(relX * 8);
-        yTo(relY * 5);
+        xTo(relX * 5);
+        yTo(relY * 4);
       });
 
       el.addEventListener('pointerleave', () => {
@@ -592,4 +534,4 @@ function initMotionSystem(): void {
   }
 }
 
-initMotionSystem();
+initScrollAndMotion();

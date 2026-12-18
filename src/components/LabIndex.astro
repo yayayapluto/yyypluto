@@ -1,100 +1,109 @@
 ---
 import AsciiDivider from './AsciiDivider.astro';
 import { LAB_ITEMS } from '../data/lab';
+
+const FUNCTION_GROUPS = ['Desktop', 'CLI', 'Hybrid', 'Web', 'Terminal'] as const;
+
+const CHARON_ASCII = [
+  '        .::--==++==--::.        ',
+  '     .:-=+*##@@@@@@##*+=-:.     ',
+  '   .:=+*#@@@@%%##%%@@@@#*+=:.   ',
+  '  .-+*#@@@%#*=::::=*#%@@@#*+-.  ',
+  ' .-=*#@@%#+-..::::..-+%@@@#*=-. ',
+  ' :=*#@@%#+:.::++++::.:+#%@@#*=:',
+  ' :=*#@@%#+:.::+@@+::.:+#%@@#*=:',
+  ' .-=*#@@%#+-..::::..-+%@@@#*=-. ',
+  '  .-+*#@@@%#*=::::=*#%@@@#*+-.  ',
+  '   .:=+*#@@@@%%##%%@@@@#*+=:.   ',
+  '     .:-=+*##@@@@@@##*+=-:.     ',
+  "        '::--==++==--::'        ",
+].join('\n');
 ---
 
 <section
-  id="lab-horizontal-section"
-  data-chapter="CH.03 // KUIPER"
-  class="overflow-hidden bg-ground pt-20 pb-20 sm:pt-24 sm:pb-24 lg:py-0"
+  id="lab"
+  data-section="Lab"
+  class="relative overflow-hidden border-b border-line bg-ground py-14 sm:py-16 lg:py-20"
   aria-labelledby="heading-lab"
 >
-  <div id="lab-pin-wrap" class="lg:flex lg:min-h-[calc(100svh-68px)] lg:flex-col lg:justify-center lg:py-12">
-    <AsciiDivider marker="02" label="Lab" id="lab" />
+  <AsciiDivider marker="02" label="Lab" />
 
-    <div class="mx-auto mt-10 w-full max-w-[1440px] px-5 sm:px-8 lg:mt-10 lg:px-12">
-      <div data-gsap-fade class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-3xl">
-          <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
-            [/> chapter 02 / tools & experiments]
-          </p>
-          <h2
-            id="heading-lab"
-            data-gsap-decode
-            class="mt-2 font-sans text-[clamp(1.85rem,4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink"
-          >
-            Smaller tools, viewers, and terminal experiments.
-          </h2>
-        </div>
-        <span class="tabular-nums-mono text-xs text-muted">
-          0{LAB_ITEMS.length} REPOS <span class="hidden lg:inline">// SCROLL HORIZONTALLY -&gt;</span>
-        </span>
+  {/* Soft-masked decorative ASCII Charon gliding right-to-left behind the Lab band without touching text */}
+  <pre
+    id="lab-charon-bg"
+    aria-hidden="true"
+    class="lab-charon-mask pointer-events-none absolute top-10 right-4 z-0 m-0 flex h-[160px] w-[160px] items-center justify-center font-mono text-[6.5px] leading-[1.12] text-ink opacity-[0.12] select-none sm:top-8 sm:right-12 sm:h-[240px] sm:w-[240px] sm:text-[9.5px] sm:opacity-[0.18] dark:opacity-[0.16] sm:dark:opacity-[0.28]"
+  >{CHARON_ASCII}</pre>
+
+  <div class="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <div class="flex flex-col gap-3 border-b border-line pb-5 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
+        <h2
+          id="heading-lab"
+          data-section-title
+          class="font-sans text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
+        >
+          Lab
+        </h2>
+        <p data-section-intro class="mt-2 text-base leading-relaxed text-muted">
+          Small tools, odd experiments, and things built because the existing option annoyed me.
+        </p>
       </div>
+
+      {/* Functional taxonomy tags only (no repo count) */}
+      <p class="font-mono text-xs text-muted">
+        {FUNCTION_GROUPS.join(' / ')}
+      </p>
     </div>
 
-    {/* Desktop horizontal 2.5D orbital corridor; mobile/tablet clean vertical stack */}
-    <div class="lab-25d-viewport mt-10 w-full overflow-hidden px-5 sm:px-8 lg:mt-12 lg:px-12">
-      <div
-        id="lab-horizontal-track"
-        class="grid gap-6 md:grid-cols-2 lg:flex lg:w-max lg:flex-nowrap lg:gap-8"
-      >
-        {
-          LAB_ITEMS.map((item, idx) => (
+    {/* Flat editorial index: zero raw repo names, zero stack lists, quiet secondary Source link */}
+    <ol class="divide-y divide-line border-b border-line" role="list">
+      {
+        LAB_ITEMS.map((item) => (
+          <li data-lab-row>
             <a
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              data-lab-card
-              class="lab-card group flex flex-col justify-between border border-line bg-ground p-6 transition-colors duration-200 will-change-transform lg:w-[410px] lg:shrink-0 lg:p-7"
+              class="lab-row group grid min-h-[64px] gap-2 bg-ground/92 py-4 transition-colors duration-150 sm:py-5 lg:grid-cols-[120px_260px_1fr_90px] lg:items-baseline lg:gap-6 lg:px-3"
             >
-              <div>
-                <div class="flex items-center justify-between gap-2 font-mono text-[11px]">
-                  <span class="text-accent">[L0{idx + 1}] {item.tag.toUpperCase()}</span>
-                  <span class="text-muted transition-transform duration-150 group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true">
-                    ↗
-                  </span>
-                </div>
+              <span class="lab-tag inline-flex items-center gap-2 font-mono text-xs font-medium text-muted transition-colors duration-150 group-hover:text-accent">
+                <span
+                  data-lab-tag-rule
+                  aria-hidden="true"
+                  class="inline-block h-px w-3 shrink-0 origin-left bg-accent/80"
+                ></span>
+                <span>{item.tag}</span>
+              </span>
 
-                <h3
-                  class="mt-4 font-mono text-xl font-medium tracking-tight text-ink transition-colors duration-150 group-hover:text-accent"
-                  data-scramble
-                >
-                  {item.name}
-                </h3>
+              <span class="block font-sans text-base font-semibold tracking-tight text-ink transition-transform duration-150 group-hover:translate-x-1 group-hover:text-accent sm:text-lg">
+                {item.name}
+              </span>
 
-                <p class="mt-3 text-sm leading-relaxed text-muted">
-                  {item.description}
-                </p>
-              </div>
+              <p class="text-sm leading-relaxed text-muted transition-transform duration-150 group-hover:translate-x-1">
+                {item.description}
+              </p>
 
-              <div class="mt-6">
-                {/* Real tool-specific 7-bit ASCII artifact (zero random art) */}
-                <div class="diagram-panel overflow-x-auto px-3.5 py-3" aria-hidden="true">
-                  <pre class="m-0 font-mono text-[10.5px] leading-[1.35] text-[#EAE5DB]">{item.miniAscii}</pre>
-                </div>
-
-                <p class="mt-4 font-mono text-[11px] text-muted">
-                  {item.stack.join(' / ')}
-                </p>
-              </div>
+              <span class="inline-flex items-center gap-1 font-mono text-xs text-muted transition-colors duration-150 group-hover:text-accent lg:justify-end">
+                <span>Source</span>
+                <span aria-hidden="true">↗</span>
+              </span>
             </a>
-          ))
-        }
-      </div>
-    </div>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>
 
 <style>
   @media (hover: hover) and (pointer: fine) {
-    .lab-card:hover {
+    .lab-row:hover {
       background-color: var(--surface);
-      border-color: var(--accent);
     }
   }
 
-  .lab-card:focus-visible {
+  .lab-row:focus-visible {
     background-color: var(--surface);
-    border-color: var(--accent);
   }
 </style>

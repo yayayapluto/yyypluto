@@ -1,37 +1,50 @@
 ---
 const WAYPOINTS = [
-  { code: '00', zone: 'orbit', label: 'Orbit', target: '#pluto-stage-root' },
-  { code: '01', zone: 'wormhole', label: 'Wormhole', target: '#wormhole-dive-stage' },
-  { code: '02', zone: 'systems', label: 'Systems', target: '#work-story-section' },
-  { code: '03', zone: 'kuiper', label: 'Lab', target: '#lab-horizontal-section' },
-  { code: '04', zone: 'gravity', label: 'Craft', target: '#capabilities' },
-  { code: '05', zone: 'signal', label: 'Signal', target: '#contact' },
+  { id: 'hero', label: 'Overview', href: '#hero' },
+  { id: 'work', label: 'Work', href: '#work' },
+  { id: 'lab', label: 'Lab', href: '#lab' },
+  { id: 'craft', label: 'Craft', href: '#craft' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'contact', label: 'Contact', href: '#contact' },
 ] as const;
 ---
 
 <nav
   id="warp-waypoint-rail"
-  aria-label="Dimensional scroll waypoints"
-  class="fixed top-1/2 right-2 z-30 hidden -translate-y-1/2 flex-col items-end gap-0.5 2xl:flex"
+  aria-label="Page sections"
+  class="pointer-events-none fixed top-1/2 right-1.5 z-20 flex -translate-y-1/2 flex-col items-end gap-0.5 xl:right-6"
 >
+  {/* Vertical global orbit scroll track filled via GSAP ScrollTrigger scrub */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute top-5 right-[11px] bottom-5 w-px bg-[#8A8177]/45"
+  >
+    <div
+      id="orbit-rail-fill"
+      class="h-full w-full origin-top scale-y-0 bg-accent"
+    ></div>
+  </div>
+
   {
     WAYPOINTS.map((wp, idx) => (
-      <button
-        type="button"
-        data-warp-jump={wp.target}
-        data-warp-zone={wp.zone}
-        aria-label={`Jump to ${wp.code} ${wp.label}`}
-        aria-current={idx === 0 ? 'location' : 'false'}
+      <a
+        href={wp.href}
+        data-waypoint-id={wp.id}
+        aria-label={`Jump to ${wp.label}`}
+        aria-current={idx === 0 ? 'location' : undefined}
         class:list={[
-          'warp-rail-btn group relative inline-flex min-h-[44px] min-w-[44px] items-center justify-end gap-2 px-2 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors duration-150',
-          idx === 0 ? 'is-active text-ink' : 'text-muted hover:text-ink',
+          'warp-rail-btn pointer-events-auto group relative z-10 inline-flex min-h-[44px] min-w-[24px] items-center justify-end px-2 font-mono text-xs transition-colors duration-150 xl:min-w-[44px]',
+          idx === 0 ? 'is-active text-ink' : 'text-[#8A8177] hover:text-ink',
         ]}
       >
-        <span class="warp-rail-label pointer-events-none absolute right-8 rounded-[2px] border border-line bg-ground px-2 py-0.5 whitespace-nowrap text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
-          {wp.code} {wp.label}
+        <span class="warp-rail-label pointer-events-none absolute right-8 hidden whitespace-nowrap rounded-[2px] border border-line/80 bg-ground px-2 py-0.5 text-[11px] leading-tight text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 xl:inline-flex">
+          {wp.label}
         </span>
-        <span class="warp-rail-dot h-2 w-2 rounded-full border border-current bg-transparent transition-all duration-150" aria-hidden="true" />
-      </button>
+        <span
+          class="warp-rail-dot h-2 w-2 rounded-full border border-[#8A8177] bg-ground transition-all duration-150"
+          aria-hidden="true"
+        />
+      </a>
     ))
   }
 </nav>

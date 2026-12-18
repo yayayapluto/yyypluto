@@ -2,8 +2,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { animateDiagramFlow, scrambleAscii } from '../lib/pluto-ascii';
 import { initGlobalMotion, isGlobalMotionActive, subscribeGlobalMotion } from './motion-state';
-import { playTelemetryClick } from './warp-audio';
-import { triggerMicroWarp } from './warp-state';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,24 +17,25 @@ interface StoryProjectData {
   index: string;
   slug: string;
   name: string;
-  year: string;
-  context: string;
-  tagline: string;
-  stack: string[];
   previewTitle: string;
   previewAscii: string;
   storySteps: StoryStepData[];
-  primaryRepoUrl: string;
-  primaryRepoLabel: string;
 }
 
-function initWorkStoryDeck(): void {
+/**
+ * Accessible Selected Work showcase:
+ * - Scroll-traced active architecture step via ScrollTrigger (user clicks override cleanly)
+ * - Sliding Pluto marker `(o)-.` following active tab via GSAP transform
+ * - Dissolve -> rebuild glyph transition (<= 400ms) restricted strictly to aria-hidden ASCII diagram
+ */
+function initWorkShowcase(): void {
   initGlobalMotion();
 
-  const stage = document.getElementById('work-pin-stage');
-  if (!stage) return;
+  const root = document.getElementById('work-showcase');
+  const section = document.getElementById('work');
+  if (!root) return;
 
-  const rawJson = stage.dataset.projectsJson;
+  const rawJson = root.dataset.projectsJson;
   if (!rawJson) return;
 
   let projects: StoryProjectData[] = [];
@@ -47,68 +46,91 @@ function initWorkStoryDeck(): void {
   }
   if (!projects.length) return;
 
-  const tabs = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-work-tab]'));
-  const stepButtons = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-story-step]'));
-  const counterEl = document.getElementById('work-story-counter');
-  const barEl = document.getElementById('work-story-bar');
-  const codeEl = document.getElementById('work-story-code');
-  const metaEl = document.getElementById('work-story-meta');
-  const nameEl = document.getElementById('work-story-name');
-  const taglineEl = document.getElementById('work-story-tagline');
-  const stackEl = document.getElementById('work-story-stack');
-  const detailLink = document.getElementById('work-story-detail-link') as HTMLAnchorElement | null;
-  const repoLink = document.getElementById('work-story-repo-link') as HTMLAnchorElement | null;
-  const repoLabel = document.getElementById('work-story-repo-label');
-  const bpTitleEl = document.getElementById('work-blueprint-title');
-  const bpTelemetryEl = document.getElementById('work-blueprint-telemetry');
-  const bpLinesHost = document.getElementById('work-blueprint-lines');
-  const simulateBtn = document.getElementById('work-simulate-btn');
-  const deck25d = document.getElementById('work-25d-deck');
+  const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-work-tab]'));
+  const tabMarker = document.getElementById('work-tab-marker');
+  const tablist = document.getElementById('work-tablist');
+  const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-work-panel]'));
+  const previewPanels = projects.map((_, idx) =>
+    root.querySelector<HTMLElement>(`[data-diagram-preview="${idx}"]`),
+  );
+  const blueprintHosts = projects.map((_, idx) =>
+    root.querySelector<HTMLElement>(`[data-scene-blueprint="${idx}"]`),
+  );
+  const telemetryEls = projects.map((_, idx) =>
+    root.querySelector<HTMLElement>(`[data-scene-telemetry="${idx}"]`),
+  );
+  const traceButtons = projects.map((_, idx) =>
+    root.querySelector<HTMLButtonElement>(`[data-scene-trace="${idx}"]`),
+  );
+  const stepButtonsByScene = projects.map((_, pIdx) =>
+    Array.from(root.querySelectorAll<HTMLButtonElement>(`[data-scene-step^="${pIdx}:"]`)),
+  );
 
-  if (!bpLinesHost) return;
-  const linesContainer: HTMLElement = bpLinesHost;
-
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let activeProjectIdx = 0;
-  let activeStepIdx = 0;
+  const activeStepByScene = projects.map(() => 0);
+  let userLockedStep = false;
   let flowTick = 0;
   let isVisible = false;
   let rafId = 0;
+  let scrambleRaf = 0;
+  let scrambling = false;
   let lastTick = 0;
   let simulateTimers: number[] = [];
-  let pinTrigger: ScrollTrigger | null = null;
-  let baseLines: string[] = projects[0].previewAscii.split('\n');
+
+  function moveTabMarker(idx: number, instant = false): void {
+    const tab = tabs[idx];
+    if (!tabMarker || !tablist || !tab) return;
+    const listRect = tablist.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+    if (tabRect.width <= 0) return;
+    const targetX = Math.round(tabRect.left - listRect.left + 8);
+    const targetY = Math.round(tabRect.top - listRect.top);
+    if (instant || reducedMotion || !isGlobalMotionActive()) {
+      gsap.set(tabMarker, { x: targetX, y: targetY });
+    } else {
+      gsap.to(tabMarker, { x: targetX, y: targetY, duration: 0.28, ease: 'power3.out' });
+    }
+  }
 
   function clearSimulation(): void {
     simulateTimers.forEach((id) => window.clearTimeout(id));
     simulateTimers = [];
+    traceButtons.forEach((btn) => {
+      if (!btn) return;
+      btn.disabled = false;
+      const lbl = btn.querySelector<HTMLElement>('[data-trace-label]');
+      if (lbl) lbl.textContent = 'Trace flow';
+    });
   }
 
-  function renderBlueprint(animateScramble = false): void {
-    const project = projects[activeProjectIdx];
-    const step = project.storySteps[activeStepIdx] || project.storySteps[0];
-    const activeSet = new Set(step.activeLines);
-
-    const animated = isGlobalMotionActive()
-      ? animateDiagramFlow(project.previewAscii, flowTick)
-      : project.previewAscii;
-    const currentLines = animated.split('\n');
-    baseLines = project.previewAscii.split('\n');
-
-    // Rebuild line divs if project line count changed
-    if (linesContainer.children.length !== baseLines.length) {
-      linesContainer.innerHTML = '';
-      for (let i = 0; i < baseLines.length; i += 1) {
-        const div = document.createElement('div');
-        div.dataset.bpLine = String(i);
-        linesContainer.appendChild(div);
-      }
+  function stopScramble(): void {
+    if (scrambleRaf !== 0) {
+      window.cancelAnimationFrame(scrambleRaf);
+      scrambleRaf = 0;
     }
+    scrambling = false;
+  }
 
-    const children = Array.from(linesContainer.children) as HTMLElement[];
+  function renderBlueprint(pIdx: number): void {
+    if (scrambling) return;
+    const project = projects[pIdx];
+    const host = blueprintHosts[pIdx];
+    if (!project || !host) return;
+
+    const sIdx = activeStepByScene[pIdx] ?? 0;
+    const step = project.storySteps[sIdx] || project.storySteps[0];
+    const activeSet = new Set(step.activeLines);
+    const baseLines = project.previewAscii.split('\n');
+    const animatedLines = isGlobalMotionActive()
+      ? animateDiagramFlow(project.previewAscii, flowTick).split('\n')
+      : baseLines;
+
+    const children = Array.from(host.children) as HTMLElement[];
     for (let i = 0; i < children.length; i += 1) {
       const div = children[i];
       const lit = activeSet.has(i);
-      const rawLine = currentLines[i] || '';
+      const rawLine = animatedLines[i] || '';
       const hasFlowSignal =
         lit && (rawLine.includes('>') || rawLine.includes('<') || rawLine.includes('['));
       div.className = lit
@@ -116,133 +138,197 @@ function initWorkStoryDeck(): void {
           ? 'bp-line is-lit-accent'
           : 'bp-line is-lit'
         : 'bp-line';
-      if (!animateScramble) {
-        div.textContent = lit ? rawLine : baseLines[i] || '';
-      }
-    }
-
-    if (animateScramble && isGlobalMotionActive()) {
-      const obj = { p: 0 };
-      gsap.to(obj, {
-        p: 1,
-        duration: 0.28,
-        ease: 'power2.out',
-        onUpdate: () => {
-          const scrambled = scrambleAscii(project.previewAscii, obj.p, activeProjectIdx + 2).split(
-            '\n',
-          );
-          for (let i = 0; i < children.length; i += 1) {
-            children[i].textContent = scrambled[i] || '';
-          }
-        },
-        onComplete: () => renderBlueprint(false),
-      });
+      div.textContent = lit ? rawLine : baseLines[i] || '';
     }
   }
 
-  function syncStepUI(stepIdx: number): void {
-    activeStepIdx = Math.max(0, Math.min(2, stepIdx));
-    const project = projects[activeProjectIdx];
-    const step = project.storySteps[activeStepIdx];
-
-    stepButtons.forEach((btn, idx) => {
-      const isActive = idx === activeStepIdx;
-      btn.classList.toggle('is-active', isActive);
-      btn.classList.toggle('opacity-60', !isActive);
-    });
-
-    if (bpTelemetryEl && step) {
-      bpTelemetryEl.textContent = step.telemetry;
+  /** Dissolve -> rebuild glyph transition (<= 380ms) strictly on aria-hidden ASCII diagram */
+  function transitionPreviewDiagram(pIdx: number, prevIdx = pIdx): void {
+    if (reducedMotion || !isGlobalMotionActive()) {
+      renderBlueprint(pIdx);
+      return;
     }
 
-    playTelemetryClick(940);
-    triggerMicroWarp(0.28);
-    renderBlueprint(false);
-  }
+    const prevProject = projects[prevIdx] || projects[pIdx];
+    const project = projects[pIdx];
+    const host = blueprintHosts[pIdx];
+    if (!project || !host) return;
 
-  function syncProjectUI(projIdx: number, stepIdx = 0, withScramble = true): void {
-    const changedProject = projIdx !== activeProjectIdx;
-    activeProjectIdx = Math.max(0, Math.min(projects.length - 1, projIdx));
-    const project = projects[activeProjectIdx];
+    stopScramble();
+    scrambling = true;
+    const children = Array.from(host.children) as HTMLElement[];
+    const start = performance.now();
+    const dissolveMs = prevIdx === pIdx ? 0 : 140;
+    const rebuildMs = 240;
+    const totalMs = dissolveMs + rebuildMs;
+    const seed = pIdx + 3;
 
-    if (changedProject) {
-      tabs.forEach((tab, idx) => {
-        const active = idx === activeProjectIdx;
-        tab.classList.toggle('is-active', active);
-        tab.classList.toggle('text-ink', active);
-        tab.classList.toggle('text-muted', !active);
-        tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-
-      if (counterEl) counterEl.textContent = `0${activeProjectIdx + 1} / 0${projects.length}`;
-      if (codeEl) codeEl.textContent = `[/${project.index}]`;
-      if (metaEl) metaEl.textContent = `${project.year} / ${project.context}`;
-      if (nameEl) nameEl.textContent = project.name;
-      if (taglineEl) taglineEl.textContent = project.tagline;
-      if (stackEl) stackEl.textContent = project.stack.join(' / ');
-      if (detailLink) detailLink.href = `/work/${project.slug}`;
-      if (repoLink) repoLink.href = project.primaryRepoUrl;
-      if (repoLabel) repoLabel.textContent = `GitHub: ${project.primaryRepoLabel}`;
-      if (bpTitleEl) bpTitleEl.textContent = project.previewTitle;
-
-      stepButtons.forEach((btn, idx) => {
-        const step = project.storySteps[idx];
-        if (!step) return;
-        const t = btn.querySelector<HTMLElement>('[data-step-title]');
-        const d = btn.querySelector<HTMLElement>('[data-step-detail]');
-        if (t) t.textContent = step.title;
-        if (d) d.textContent = step.detail;
-      });
-
-      if (withScramble && isGlobalMotionActive()) {
-        playTelemetryClick(740);
-        triggerMicroWarp(0.85);
-        if (deck25d) {
-          gsap.fromTo(
-            deck25d,
-            { y: 14, opacity: 0.35 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.38,
-              ease: 'expo.out',
-              clearProps: 'transform,opacity',
-            },
-          );
-        } else if (nameEl) {
-          gsap.fromTo(
-            [nameEl, taglineEl],
-            { y: 12, opacity: 0.35 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.36,
-              stagger: 0.04,
-              ease: 'expo.out',
-              clearProps: 'transform,opacity',
-            },
-          );
+    const stepFrame = (now: number) => {
+      const elapsed = now - start;
+      if (elapsed < dissolveMs) {
+        const p = 1 - elapsed / dissolveMs;
+        const lines = scrambleAscii(prevProject.previewAscii, p, seed + 1).split('\n');
+        for (let i = 0; i < children.length; i += 1) {
+          children[i].textContent = lines[i] || '';
+        }
+      } else {
+        const p = Math.min(1, (elapsed - dissolveMs) / rebuildMs);
+        const lines = scrambleAscii(project.previewAscii, p, seed).split('\n');
+        for (let i = 0; i < children.length; i += 1) {
+          children[i].textContent = lines[i] || '';
         }
       }
-    }
 
-    activeStepIdx = Math.max(0, Math.min(2, stepIdx));
-    const activeStep = project.storySteps[activeStepIdx];
-    stepButtons.forEach((btn, idx) => {
-      const active = idx === activeStepIdx;
-      btn.classList.toggle('is-active', active);
-      btn.classList.toggle('opacity-60', !active);
-    });
-    if (bpTelemetryEl && activeStep) {
-      bpTelemetryEl.textContent = activeStep.telemetry;
-    }
+      if (elapsed < totalMs && isGlobalMotionActive()) {
+        scrambleRaf = window.requestAnimationFrame(stepFrame);
+      } else {
+        scrambleRaf = 0;
+        scrambling = false;
+        renderBlueprint(pIdx);
+      }
+    };
 
-    renderBlueprint(changedProject && withScramble);
+    scrambleRaf = window.requestAnimationFrame(stepFrame);
   }
 
-  // Live packet animation on active blueprint lines
+  function setStep(pIdx: number, sIdx: number): void {
+    const clamped = Math.max(0, Math.min(2, sIdx));
+    if (activeStepByScene[pIdx] === clamped && !scrambling) return;
+    activeStepByScene[pIdx] = clamped;
+
+    const project = projects[pIdx];
+    const step = project?.storySteps[clamped];
+    const buttons = stepButtonsByScene[pIdx] || [];
+    buttons.forEach((btn, idx) => {
+      const active = idx === clamped;
+      btn.classList.toggle('is-active', active);
+      btn.classList.toggle('border-accent', active);
+      btn.classList.toggle('bg-surface', active);
+      btn.classList.toggle('border-line', !active);
+      btn.classList.toggle('bg-transparent', !active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    const tel = telemetryEls[pIdx];
+    if (tel && step) tel.textContent = step.telemetry;
+
+    renderBlueprint(pIdx);
+  }
+
+  function selectProject(pIdx: number, focusTab = false): void {
+    clearSimulation();
+    stopScramble();
+    const prevIdx = activeProjectIdx;
+    activeProjectIdx = Math.max(0, Math.min(projects.length - 1, pIdx));
+    userLockedStep = false;
+
+    tabs.forEach((tab, idx) => {
+      const active = idx === activeProjectIdx;
+      tab.classList.toggle('is-active', active);
+      tab.classList.toggle('border-accent', active);
+      tab.classList.toggle('bg-surface', active);
+      tab.classList.toggle('text-ink', active);
+      tab.classList.toggle('border-line', !active);
+      tab.classList.toggle('bg-transparent', !active);
+      tab.classList.toggle('text-muted', !active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.tabIndex = active ? 0 : -1;
+      if (!active && document.activeElement === tab) {
+        tab.blur();
+      }
+      if (active && focusTab) tab.focus();
+    });
+
+    panels.forEach((panel, idx) => {
+      panel.hidden = idx !== activeProjectIdx;
+    });
+
+    moveTabMarker(activeProjectIdx);
+    transitionPreviewDiagram(activeProjectIdx, prevIdx);
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => selectProject(idx, false));
+    tab.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        selectProject((idx + 1) % projects.length, true);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        selectProject((idx - 1 + projects.length) % projects.length, true);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        selectProject(0, true);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        selectProject(projects.length - 1, true);
+      }
+    });
+  });
+
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reducedMotion) {
+    previewPanels.forEach((panel, pIdx) => {
+      const region = panel?.querySelector<HTMLElement>('[role="region"]');
+      if (!region) return;
+      region.addEventListener('pointerenter', () => {
+        if (pIdx === activeProjectIdx) {
+          transitionPreviewDiagram(pIdx, pIdx);
+        }
+      });
+    });
+  }
+
+  stepButtonsByScene.forEach((buttons, pIdx) => {
+    buttons.forEach((btn, sIdx) => {
+      btn.addEventListener('click', () => {
+        clearSimulation();
+        stopScramble();
+        userLockedStep = true;
+        setStep(pIdx, sIdx);
+      });
+    });
+  });
+
+  traceButtons.forEach((btn, pIdx) => {
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      clearSimulation();
+      stopScramble();
+      userLockedStep = true;
+      btn.disabled = true;
+      const lbl = btn.querySelector<HTMLElement>('[data-trace-label]');
+      if (lbl) lbl.textContent = 'Tracing...';
+
+      [0, 1, 2].forEach((stepIdx, seq) => {
+        const timer = window.setTimeout(() => {
+          setStep(pIdx, stepIdx);
+          if (seq === 2) {
+            btn.disabled = false;
+            if (lbl) lbl.textContent = 'Trace flow';
+          }
+        }, seq * 560);
+        simulateTimers.push(timer);
+      });
+    });
+  });
+
+  // Scroll-traced diagram highlight across #work (unless user explicitly clicked a step or Trace flow)
+  if (section && !reducedMotion) {
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 55%',
+      end: 'bottom 55%',
+      scrub: true,
+      onUpdate: (self) => {
+        if (userLockedStep || !isGlobalMotionActive() || simulateTimers.length > 0) return;
+        const targetStep = self.progress < 0.34 ? 0 : self.progress < 0.68 ? 1 : 2;
+        setStep(activeProjectIdx, targetStep);
+      },
+    });
+  }
+
   function scheduleLoop(): void {
-    if (!isVisible || !isGlobalMotionActive() || rafId !== 0) return;
+    if (!isVisible || document.hidden || !isGlobalMotionActive() || rafId !== 0) return;
     rafId = window.requestAnimationFrame(loop);
   }
 
@@ -255,84 +341,14 @@ function initWorkStoryDeck(): void {
 
   function loop(now: number): void {
     rafId = 0;
-    if (!isVisible || !isGlobalMotionActive()) return;
-    if (now - lastTick >= 170) {
+    if (!isVisible || document.hidden || !isGlobalMotionActive()) return;
+    if (now - lastTick >= 180) {
       lastTick = now;
       flowTick += 1;
-      renderBlueprint(false);
+      renderBlueprint(activeProjectIdx);
     }
     scheduleLoop();
   }
-
-  // Clickable tabs: smoothly scroll Lenis to that project's pinned slice (or switch immediately if paused)
-  tabs.forEach((tab, idx) => {
-    tab.addEventListener('click', () => {
-      clearSimulation();
-      const lenis = (
-        window as unknown as { __plutoLenis?: { scrollTo: (y: number, o?: object) => void } }
-      ).__plutoLenis;
-      if (pinTrigger && isGlobalMotionActive()) {
-        const targetProgress = (idx + 0.06) / projects.length;
-        const targetY = pinTrigger.start + (pinTrigger.end - pinTrigger.start) * targetProgress;
-        if (lenis) lenis.scrollTo(targetY, { duration: 0.85 });
-        else window.scrollTo({ top: targetY, behavior: 'smooth' });
-      } else {
-        syncProjectUI(idx, 0, true);
-      }
-    });
-  });
-
-  // Clickable story steps 01..03
-  stepButtons.forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
-      clearSimulation();
-      syncStepUI(idx);
-    });
-  });
-
-  // Interactive [ > Simulate flow ] button traces steps 01 -> 02 -> 03 cleanly
-  if (simulateBtn) {
-    simulateBtn.addEventListener('click', () => {
-      clearSimulation();
-      [0, 1, 2].forEach((stepIdx, seq) => {
-        const timer = window.setTimeout(() => {
-          syncStepUI(stepIdx);
-        }, seq * 620);
-        simulateTimers.push(timer);
-      });
-    });
-  }
-
-  // Pinned GSAP ScrollTrigger on desktop (>= 1024px) & no reduced motion
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-    const totalBeats = projects.length * 3;
-    pinTrigger = ScrollTrigger.create({
-      trigger: stage,
-      start: 'top 68px',
-      end: '+=340%',
-      pin: true,
-      scrub: 0.4,
-      anticipatePin: 1,
-      onUpdate: (self) => {
-        if (barEl) {
-          gsap.set(barEl, { scaleX: Math.max(0.06, self.progress) });
-        }
-        const beat = Math.min(totalBeats - 1, Math.floor(self.progress * totalBeats));
-        const pIdx = Math.floor(beat / 3);
-        const sIdx = beat % 3;
-        if (pIdx !== activeProjectIdx || sIdx !== activeStepIdx) {
-          clearSimulation();
-          syncProjectUI(pIdx, sIdx, pIdx !== activeProjectIdx);
-        }
-      },
-    });
-
-    return () => {
-      pinTrigger?.kill();
-      pinTrigger = null;
-    };
-  });
 
   const io = new IntersectionObserver(
     (entries) => {
@@ -344,17 +360,30 @@ function initWorkStoryDeck(): void {
     },
     { threshold: 0.05 },
   );
-  io.observe(stage);
+  io.observe(root);
 
-  subscribeGlobalMotion(() => {
-    if (isVisible && isGlobalMotionActive()) scheduleLoop();
-    else {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
       stopLoop();
-      renderBlueprint(false);
+      stopScramble();
+    } else if (isVisible && isGlobalMotionActive()) {
+      scheduleLoop();
     }
   });
 
-  renderBlueprint(false);
+  subscribeGlobalMotion(() => {
+    if (isVisible && isGlobalMotionActive()) {
+      scheduleLoop();
+    } else {
+      stopLoop();
+      stopScramble();
+      renderBlueprint(activeProjectIdx);
+    }
+  });
+
+  window.addEventListener('resize', () => moveTabMarker(activeProjectIdx, true), { passive: true });
+  moveTabMarker(0, true);
+  projects.forEach((_, idx) => renderBlueprint(idx));
 }
 
-initWorkStoryDeck();
+initWorkShowcase();

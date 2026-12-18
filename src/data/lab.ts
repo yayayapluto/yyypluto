@@ -1,5 +1,6 @@
 export interface LabItem {
   name: string;
+  repoName: string;
   description: string;
   stack: string[];
   url: string;
@@ -10,8 +11,8 @@ export interface LabItem {
 export const LAB_ITEMS: LabItem[] = [
   {
     name: 'mdview',
-    description:
-      'Lightweight native desktop Markdown viewer with live reload on file changes, syntax highlighting, and single-command install.',
+    repoName: 'mdview',
+    description: 'A Markdown viewer that opens fast and gets out of the way.',
     stack: ['Rust', 'eframe', 'egui'],
     url: 'https://github.com/yayayapluto/mdview',
     tag: 'Desktop',
@@ -24,8 +25,8 @@ export const LAB_ITEMS: LabItem[] = [
   },
   {
     name: 'metatool',
-    description:
-      'CLI utility to inspect, strip sensitive metadata, and validate DOCX, XLSX, PPTX, and PDF documents.',
+    repoName: 'metatool',
+    description: 'The little command-line chores I kept repeating, gathered into one place.',
     stack: ['Python', 'Rich', 'Textual'],
     url: 'https://github.com/yayayapluto/metatool',
     tag: 'CLI',
@@ -38,8 +39,8 @@ export const LAB_ITEMS: LabItem[] = [
   },
   {
     name: 'local-anydoc',
-    description:
-      'Hybrid local document converter that processes standard files in the browser and falls back to a local Docker OCR container for scanned PDFs.',
+    repoName: 'local-anydoc',
+    description: "Turns documents into usable text on my own machine, not someone else's server.",
     stack: ['HTML', 'WASM', 'Python', 'Docker'],
     url: 'https://github.com/yayayapluto/local-anydoc',
     tag: 'Hybrid',
@@ -51,9 +52,9 @@ export const LAB_ITEMS: LabItem[] = [
     ].join('\n'),
   },
   {
-    name: 'web_pilketos_tb',
-    description:
-      'School student-council election web app with scheduled voting windows and voter eligibility checks.',
+    name: 'Student Council Voting App',
+    repoName: 'web_pilketos_tb',
+    description: 'A voting flow built for a school election, with results people could check.',
     stack: ['PHP', 'Laravel', 'Blade', 'CSS'],
     url: 'https://github.com/yayayapluto/web_pilketos_tb',
     tag: 'Web',
@@ -66,8 +67,9 @@ export const LAB_ITEMS: LabItem[] = [
   },
   {
     name: 'GachaQuest',
+    repoName: 'uas-gacha-quest',
     description:
-      'C terminal mini-RPG and gacha experiment with seeded procedural dungeons, atomic autosave, and terminal color detection.',
+      'A terminal game built with classmates, where the dungeon was only half the battle.',
     stack: ['C11', 'ANSI TUI'],
     url: 'https://github.com/yayayapluto/uas-gacha-quest',
     tag: 'Terminal',
@@ -79,10 +81,10 @@ export const LAB_ITEMS: LabItem[] = [
     ].join('\n'),
   },
   {
-    name: 'Pokemon Catcher',
-    description:
-      'Turn-based terminal game with parallel PokeAPI catalog prefetching and offline fallback data.',
-    stack: ['Bun', 'TypeScript', 'PokeAPI'],
+    name: 'Pokémon Catcher',
+    repoName: 'Mini-Project-Vtech-Pokemon-Catcher',
+    description: 'A small catching game. Simple rules, quick rounds, made to be finished.',
+    stack: ['Bun', 'TypeScript', 'PokéAPI'],
     url: 'https://github.com/yayayapluto/Mini-Project-Vtech-Pokemon-Catcher',
     tag: 'Terminal',
     miniAscii: [

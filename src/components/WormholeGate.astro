@@ -1,70 +1,37 @@
 ---
-/**
- * Zone 01: Event Horizon / 2.5D Polar ASCII Wormhole transition stage between Hero Orbit and Systems.
- * Desktop (>=1024px): Always-dark Obsidian chamber with feathered radial scrim over the live 2.5D polar wormhole canvas.
- * Mobile/Tablet (<1024px): crisp non-pinned ASCII portal divider (zero scroll trap).
- */
+import { renderCompactWormholeFrame } from '../lib/pluto-warp';
+
+const fallbackFrame = renderCompactWormholeFrame({
+  cols: 84,
+  rows: 14,
+  phase: 0.6,
+});
 ---
 
-<section
-  id="wormhole-dive-stage"
-  data-chapter="CH.01 // WORMHOLE"
-  aria-label="Pluto event horizon transition"
-  class="relative z-10 border-y border-[#2E2C29] bg-[#111110]/70 lg:bg-transparent"
+{/* Short ASCII orbit-to-work transition band (zero empty void, crisp copy beat) */}
+<div
+  id="wormhole-bridge"
+  data-section="Overview"
+  class="relative flex h-[220px] w-full items-center justify-center overflow-hidden border-b border-line bg-[#111110] sm:h-[260px] lg:h-[300px]"
 >
-  {/* Desktop pinned 2.5D wormhole passage with guaranteed 16:1 dark-panel contrast */}
-  <div
-    id="wormhole-pin-frame"
-    class="hidden lg:flex lg:min-h-[calc(100svh-68px)] lg:flex-col lg:justify-between lg:px-12 lg:py-10"
-  >
-    <div class="mx-auto flex w-full max-w-[1440px] items-center justify-between font-mono text-xs">
-      <span class="rounded-[2px] bg-[#111110]/90 px-2.5 py-1 text-[#F06A35]">
-        [ OBJ 134340 // TOMBAUGH REGIO APERTURE ]
-      </span>
-      <span
-        id="wormhole-depth-readout"
-        class="tabular-nums-mono rounded-[2px] bg-[#111110]/90 px-2.5 py-1 text-[#F3EFE6]"
-      >
-        ALT 0000KM // WARP 2.4c
-      </span>
-    </div>
-
-    <div
-      data-wormhole-title
-      class="wormhole-title-scrim mx-auto flex max-w-2xl flex-col items-center px-10 py-10 text-center will-change-transform"
+  <pre
+    id="wormhole-portal-fallback"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 m-0 flex h-full w-full items-center justify-center overflow-hidden font-mono text-[9.5px] leading-[1.24] text-[#EAE5DB]/55 select-none sm:text-[11px]"
+  >{fallbackFrame}</pre>
+  <canvas
+    id="wormhole-portal-canvas"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 block h-full w-full opacity-0 transition-opacity duration-200"
+  ></canvas>
+  <div class="relative z-10 mx-auto max-w-[1440px] px-5 text-center sm:px-8">
+    <p
+      id="orbit-beat-copy"
+      class="inline-block border border-[#2E2C29] bg-[#111110]/92 px-5 py-2.5 font-serif text-xl italic tracking-tight text-[#F3EFE6] sm:text-2xl lg:text-[1.75rem]"
     >
-      <p class="font-mono text-xs uppercase tracking-[0.14em] text-[#F06A35]">
-        [/> entering subspace core]
-      </p>
-      <h2 class="mt-4 font-sans text-[clamp(2.4rem,5.2vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-[#F3EFE6]">
-        Past the orbit, into the systems.
-      </h2>
-      <p class="mt-4 max-w-[46ch] text-base leading-relaxed text-[#C2BCB3]">
-        Four shipped backends and pipelines, inspectable step by step.
-      </p>
-    </div>
-
-    <div class="mx-auto flex w-full max-w-[1440px] items-center justify-between font-mono text-[11px]">
-      <span class="rounded-[2px] bg-[#111110]/90 px-2.5 py-1 text-[#B8B2AA]">
-        [ EVENT HORIZON // SCROLL TO TRAVERSE ]
-      </span>
-      <a
-        href="#work"
-        class="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-[#3E3B36] bg-[#111110]/92 px-3.5 font-mono text-xs font-medium text-[#F06A35] transition-colors duration-150 hover:border-[#F06A35] hover:text-[#F3EFE6]"
-        data-cursor="[ JUMP ]"
-      >
-        <span aria-hidden="true">[</span>
-        <span>Skip to Systems</span>
-        <span aria-hidden="true">-&gt; ]</span>
-      </a>
-    </div>
+      Past the orbit, the projects get practical.
+    </p>
   </div>
+</div>
 
-  {/* Mobile & Tablet (<lg): crisp lightweight portal strip, zero scroll pinning */}
-  <div class="bg-[#111110] px-5 py-4 font-mono text-[11px] text-[#EAE5DB] sm:px-8 lg:hidden">
-    <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
-      <span class="text-[#F06A35]">[ :: EVENT HORIZON :: ]</span>
-      <span class="truncate text-[#B8B2AA]">OBJ 134340 -&gt; SUBSPACE SYSTEMS</span>
-    </div>
-  </div>
-</section>
+<script src="../scripts/wormhole-mobile.ts"></script>

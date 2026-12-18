@@ -1,9 +1,5 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { animateDiagramFlow } from '../lib/pluto-ascii';
 import { initGlobalMotion, isGlobalMotionActive, subscribeGlobalMotion } from './motion-state';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface WalkthroughPayload {
   lines: string[];
@@ -16,7 +12,7 @@ function initWorkDetailWalkthrough(): void {
   const pinWrap = document.getElementById('detail-walkthrough-pin');
   const linesHost = document.getElementById('detail-arch-lines');
   const stepBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-detail-step]'));
-  const simulateBtn = document.getElementById('detail-simulate-btn');
+  const simulateBtn = document.getElementById('detail-simulate-btn') as HTMLButtonElement | null;
 
   if (!pinWrap || !linesHost || !stepBtns.length) return;
   const raw = pinWrap.dataset.walkthroughJson;
@@ -41,6 +37,7 @@ function initWorkDetailWalkthrough(): void {
   function clearTimers(): void {
     timers.forEach((id) => window.clearTimeout(id));
     timers = [];
+    if (simulateBtn) simulateBtn.disabled = false;
   }
 
   function renderDiagram(): void {
@@ -63,7 +60,11 @@ function initWorkDetailWalkthrough(): void {
     stepBtns.forEach((btn, i) => {
       const active = i === activeStep;
       btn.classList.toggle('is-active', active);
-      btn.classList.toggle('opacity-65', !active);
+      btn.classList.toggle('border-accent', active);
+      btn.classList.toggle('bg-surface', active);
+      btn.classList.toggle('border-line', !active);
+      btn.classList.toggle('bg-transparent', !active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     renderDiagram();
   }
@@ -78,35 +79,22 @@ function initWorkDetailWalkthrough(): void {
   if (simulateBtn) {
     simulateBtn.addEventListener('click', () => {
       clearTimers();
+      simulateBtn.disabled = true;
       stepBtns.forEach((_, idx) => {
-        timers.push(window.setTimeout(() => setStep(idx), idx * 580));
+        timers.push(
+          window.setTimeout(() => {
+            setStep(idx);
+            if (idx === stepBtns.length - 1 && simulateBtn) {
+              simulateBtn.disabled = false;
+            }
+          }, idx * 560),
+        );
       });
     });
   }
 
-  // Pinned ScrollTrigger on desktop (>= 1024px)
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-    const st = ScrollTrigger.create({
-      trigger: pinWrap,
-      start: 'top 68px',
-      end: '+=210%',
-      pin: true,
-      scrub: 0.4,
-      anticipatePin: 1,
-      onUpdate: (self) => {
-        const idx = Math.min(stepBtns.length - 1, Math.floor(self.progress * stepBtns.length));
-        if (idx !== activeStep) {
-          clearTimers();
-          setStep(idx);
-        }
-      },
-    });
-    return () => st.kill();
-  });
-
   function scheduleLoop(): void {
-    if (!isVisible || !isGlobalMotionActive() || rafId !== 0) return;
+    if (!isVisible || document.hidden || !isGlobalMotionActive() || rafId !== 0) return;
     rafId = window.requestAnimationFrame(loop);
   }
 
@@ -119,8 +107,8 @@ function initWorkDetailWalkthrough(): void {
 
   function loop(now: number): void {
     rafId = 0;
-    if (!isVisible || !isGlobalMotionActive()) return;
-    if (now - lastTick >= 170) {
+    if (!isVisible || document.hidden || !isGlobalMotionActive()) return;
+    if (now - lastTick >= 180) {
       lastTick = now;
       tick += 1;
       renderDiagram();
@@ -139,6 +127,11 @@ function initWorkDetailWalkthrough(): void {
     { threshold: 0.05 },
   );
   io.observe(pinWrap);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLoop();
+    else if (isVisible && isGlobalMotionActive()) scheduleLoop();
+  });
 
   subscribeGlobalMotion(() => {
     if (isVisible && isGlobalMotionActive()) scheduleLoop();

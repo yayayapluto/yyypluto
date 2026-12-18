@@ -24,6 +24,7 @@ export interface ProjectItem {
   context: string;
   role: string;
   tagline: string;
+  voice: string;
   generalOverview: string;
   problem: string;
   howItWorks: string[];
@@ -50,6 +51,8 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     role: 'Primary contributor',
     tagline:
       'Flash-sale ticketing system that keeps seat inventory exact when thousands of buyers hit checkout at once.',
+    voice:
+      'Flash sales fail in public. I wanted the seat count to stay honest when everyone clicked at once.',
     generalOverview:
       'TixWar is an event ticketing system built for high-demand flash sales where limited seats sell out in seconds. Buyers pick tickets on the web while the backend coordinates payment queues and issues QR tickets without ever selling the same seat twice.',
     problem:
@@ -92,7 +95,7 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
         activeLines: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
       },
     ],
-    stack: ['Bun', 'TypeScript', 'Express 5', 'MongoDB', 'Redis', 'BullMQ', 'React 19', 'OpenAPI'],
+    stack: ['Bun', 'TypeScript', 'Redis', 'MongoDB'],
     stackRoles: [
       { layer: 'Runtime & API', tech: 'Bun / TypeScript / Express 5 / OpenAPI' },
       { layer: 'Atomic Stock Gate', tech: 'Redis 7 + Lua Scripts / Idempotency-Key' },
@@ -174,6 +177,8 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     role: 'Primary contributor',
     tagline:
       'Parking management backend paired with an isolated OCR service that reads license plates automatically.',
+    voice:
+      'A parking gate has one job: decide quickly, then prove why. I built the camera and the record around that decision.',
     generalOverview:
       'Parkieee tracks vehicles entering and leaving a parking lot from start to finish. When a vehicle reaches the gate, a camera captures a photo, a dedicated OCR service reads the plate number automatically, and the backend calculates fees, handles payment, and streams live status to operators.',
     problem:
@@ -216,7 +221,7 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
         activeLines: [11, 12, 13, 14, 15, 16],
       },
     ],
-    stack: ['Go', 'Fiber', 'GORM', 'PostgreSQL', 'JWT', 'RBAC', 'FastAPI', 'OpenCV', 'ALPR OCR'],
+    stack: ['Go', 'PostgreSQL', 'FastAPI', 'ONNX'],
     stackRoles: [
       { layer: 'Core Transactional API', tech: 'Go 1.24 / Fiber v2 / JWT + RBAC' },
       { layer: 'Isolated Vision Microservice', tech: 'Python / FastAPI / OpenCV / fast-alpr ONNX' },
@@ -280,10 +285,12 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     slug: 'isyaratku',
     name: 'IsyaratKu',
     year: '2026',
-    context: 'BISINDO vision + virtual cam',
+    context: 'Indonesian Sign Language (BISINDO) vision app',
     role: 'Primary contributor',
     tagline:
-      'Real-time BISINDO A-to-Z hand-sign recognition app that turns gestures into live subtitles and local speech.',
+      'Offline Indonesian Sign Language (BISINDO) A-to-Z hand-sign recognizer that streams live subtitles and local speech into video calls.',
+    voice:
+      'Recognition should not need a server in another country. This one runs on the machine in front of you.',
     generalOverview:
       'IsyaratKu helps deaf and non-speaking users communicate during video calls and desktop conversations. It reads Indonesian Sign Language (BISINDO) A through Z from a webcam, draws live subtitles onto a virtual camera feed for Zoom or Google Meet, and speaks completed phrases locally without needing the cloud.',
     problem:
@@ -326,15 +333,7 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
         activeLines: [10, 11, 12, 13, 14],
       },
     ],
-    stack: [
-      'Python',
-      'MediaPipe',
-      'OpenCV',
-      'EfficientNet-B3',
-      'PySide6',
-      'Piper TTS',
-      'Virtual Cam',
-    ],
+    stack: ['Python', 'MediaPipe', 'OpenCV', 'Piper TTS'],
     stackRoles: [
       { layer: 'Hand Tracking', tech: 'Python / OpenCV / MediaPipe Hands' },
       { layer: 'Recognition & Smoothing', tech: 'EfficientNet-B3 / 4-of-5 Smoother / KBBI' },
@@ -405,9 +404,11 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     slug: 'seporsi-terakhir',
     name: 'Seporsi Terakhir',
     year: '2026',
-    context: 'Campus food rescue',
+    context: 'Campus surplus food rescue ("Last Portion")',
     role: 'Primary contributor',
-    tagline: 'Campus food-rescue web app where canteens sell safe surplus meals at around 45% off.',
+    tagline:
+      'Campus surplus food-rescue web app ("Last Portion" in Indonesian) where canteens list safe leftover meals at roughly 45% off.',
+    voice: 'Leftover food is a timing problem. Hold it, show it, verify pickup, waste less.',
     generalOverview:
       'Seporsi Terakhir connects campus canteens holding safe leftover cooked meals with students looking for affordable food. Canteens post portions with cooking timestamps and roughly a 45 percent discount, and students reserve online then pick up on site with a QR code.',
     problem:
@@ -450,15 +451,7 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
         activeLines: [10, 11],
       },
     ],
-    stack: [
-      'TypeScript',
-      'Next.js',
-      'React 19',
-      'Tailwind CSS',
-      'Supabase',
-      'PostgreSQL RLS',
-      'PWA',
-    ],
+    stack: ['Next.js', 'Supabase', 'PostgreSQL', 'SSE'],
     stackRoles: [
       { layer: 'Web App & Offline Shell', tech: 'Next.js / React 19 / TypeScript / PWA' },
       { layer: 'Styling & Responsive UI', tech: 'Tailwind CSS / Role Proxy Routes' },

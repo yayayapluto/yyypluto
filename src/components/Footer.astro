@@ -1,122 +1,163 @@
 ---
 import AsciiDivider from './AsciiDivider.astro';
 import { SITE } from '../data/site';
+
+const desktopBannerLines = SITE.footerBanner.split('\n');
+const compactBannerLines = SITE.footerBannerCompact.split('\n');
+const footerSignalRail =
+  '....:..*.....+.......:....*........+......:....*........+....:....*........+......:....*........+....:....*........+......:....*........+....:....*....';
 ---
 
 <footer
-  data-chapter="CH.05 // SIGNAL"
-  class="relative z-10 mt-16 border-t border-line bg-ground pt-16 pb-10 sm:mt-24 sm:pt-20"
+  id="contact"
+  data-section="Contact"
+  class="bg-ground pt-14 pb-10 sm:pt-16 lg:pt-20"
 >
-  <AsciiDivider marker="06" label="Contact" id="contact" />
+  <AsciiDivider marker="05" label="Contact" />
 
-  <div class="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:mt-16 lg:px-12">
-    <div data-gsap-fade class="grid gap-12 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
-      <div>
-        <p class="font-mono text-xs uppercase tracking-[0.1em] text-accent">
-          [/> chapter 05 / open channel]
-        </p>
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <div class="border border-line bg-surface/35 p-6 sm:p-10 lg:p-12">
+      <div class="max-w-2xl">
         <h2
-          data-gsap-decode
-          class="mt-3 font-sans text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink"
+          data-section-title
+          class="font-sans text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink"
         >
           {SITE.contact.heading}
         </h2>
-        <p class="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+        <p data-section-intro class="mt-2.5 text-base leading-relaxed text-muted sm:text-lg">
           {SITE.contact.body}
         </p>
+      </div>
 
-        {/* Raw editorial bracket links: consistent with Aino / Yannick / WRDLSS */}
-        <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-2">
-          <a
-            href={SITE.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="editorial-cta editorial-cta-accent"
-          >
-            <span aria-hidden="true">[</span>
-            <span translate="no" data-scramble>GitHub / {SITE.handle}</span>
-            <span aria-hidden="true">↗ ]</span>
-          </a>
-
+      {/* Largest focal element: unobstructed email with self-drawing underline + Copy email + single small GitHub link */}
+      <div class="mt-7 border-t border-line pt-6">
+        <div class="inline-block max-w-full">
           <a
             href={`mailto:${SITE.email}`}
-            class="editorial-cta break-all sm:break-normal"
-            data-cursor="[ MAIL ]"
+            class="inline-flex min-h-[44px] max-w-full items-center break-all font-mono text-[15px] font-medium text-ink transition-colors duration-150 hover:text-accent sm:break-normal sm:text-2xl lg:text-3xl"
+            translate="no"
           >
-            <span aria-hidden="true">[</span>
-            <span translate="no">{SITE.email}</span>
-            <span aria-hidden="true">]</span>
+            {SITE.email}
           </a>
+          <div
+            id="contact-email-line"
+            aria-hidden="true"
+            class="h-[2px] w-full origin-left bg-accent"
+          ></div>
+        </div>
 
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
           <button
             id="copy-email-btn"
             type="button"
             data-email={SITE.email}
-            data-cursor="[ COPY ]"
-            class="editorial-cta"
+            class="btn-primary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-xs font-medium sm:text-sm"
           >
-            <span aria-hidden="true">[</span>
             <span id="copy-email-label">Copy email</span>
-            <span aria-hidden="true">]</span>
           </button>
+
+          <a
+            href={SITE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+          >
+            <span>Code lives on GitHub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+
           <span id="copy-email-status" class="sr-only" aria-live="polite"></span>
         </div>
       </div>
-
-      <dl class="grid grid-cols-2 gap-5 border-t border-line pt-6 font-mono text-xs text-muted lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
-        <div>
-          <dt class="text-muted">Identity</dt>
-          <dd class="mt-1 text-ink">{SITE.handle} ({SITE.nickname})</dd>
-        </div>
-        <div>
-          <dt class="text-muted">Focus</dt>
-          <dd class="mt-1 text-ink">{SITE.positioning}</dd>
-        </div>
-        <div>
-          <dt class="text-muted">Site stack</dt>
-          <dd class="mt-1 text-ink">Astro / TS / GSAP</dd>
-        </div>
-        <div>
-          <dt class="text-muted">Render</dt>
-          <dd class="mt-1 text-ink">Static + 7-bit ASCII</dd>
-        </div>
-      </dl>
     </div>
   </div>
 
-  {/* Massive full-bleed 100vw edge-to-edge WRDLSS ASCII Banner */}
-  <div class="mt-16 w-full border-t border-line pt-10 sm:mt-24 sm:pt-12">
+  {/* Slow scroll-driven ASCII signal divider */}
+  <div class="mx-auto mt-12 max-w-[1440px] overflow-hidden px-5 sm:mt-14 sm:px-8 lg:px-12" aria-hidden="true">
     <div
-      data-gsap-banner
-      data-cursor="[ RIPPLE ]"
-      class="w-full overflow-hidden px-3 sm:px-6 lg:px-8 cursor-crosshair"
+      id="footer-signal-strip"
+      class="whitespace-nowrap font-mono text-[11px] tracking-[0.22em] text-muted/60 select-none"
+    >
+      {footerSignalRail}
+    </div>
+  </div>
+
+  {/* Readable YAYAYAPLUTO / SHIDIQ ASCII banner with subtle background ripple behind letters (never over letters) */}
+  <div class="mt-8 w-full pt-4 sm:mt-10">
+    <div
+      id="footer-banner-wrap"
+      class="relative mx-auto max-w-[1440px] overflow-hidden px-5 py-3 sm:px-8 lg:px-12"
       aria-hidden="true"
     >
       <pre
-        data-ascii-banner
-        class="mx-auto hidden w-fit font-mono text-[clamp(0.48rem,1.94vw,1.95rem)] leading-[1.08] tracking-normal text-ink/90 select-none sm:block"
-      >{SITE.footerBanner}</pre>
-      <pre
-        data-ascii-banner
-        class="mx-auto block w-fit font-mono text-[clamp(0.58rem,4.05vw,1.35rem)] leading-[1.08] tracking-normal text-ink/90 select-none sm:hidden"
-      >{SITE.footerBannerCompact}</pre>
+        id="footer-banner-ripple"
+        class="pointer-events-none absolute inset-0 z-0 m-0 flex items-center justify-center overflow-hidden font-mono text-xs leading-[1.2] text-accent/25 select-none"
+      ></pre>
+
+      <div
+        id="footer-banner-desktop"
+        class="relative z-10 mx-auto hidden w-fit font-mono text-[clamp(0.46rem,1.8vw,1.65rem)] leading-[1.1] tracking-normal text-ink select-none sm:block"
+      >
+        {
+          desktopBannerLines.map((line) => (
+            <div data-banner-line class="whitespace-pre">{line}</div>
+          ))
+        }
+      </div>
+
+      <div
+        id="footer-banner-compact"
+        class="relative z-10 mx-auto block w-fit font-mono text-[clamp(0.56rem,3.9vw,1.25rem)] leading-[1.1] tracking-normal text-ink select-none sm:hidden"
+      >
+        {
+          compactBannerLines.map((line) => (
+            <div data-banner-line class="whitespace-pre">{line}</div>
+          ))
+        }
+      </div>
     </div>
 
-    <div class="mx-auto mt-10 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t border-line px-5 pt-6 font-mono text-xs text-muted sm:px-8 lg:px-12">
-      <span>(c) 2026 <span translate="no">{SITE.handle}</span>. Built static for fast reading.</span>
+    {/* Concise footer colophon: Top, Work, Lab, Contact, Pause only (no GitHub in footer) */}
+    <div class="mx-auto mt-10 flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-line px-5 pt-6 font-mono text-xs text-muted sm:px-8 lg:px-12">
+      <span>
+        (c) 2026 <span class="text-ink" translate="no">{SITE.handle}</span> ({SITE.nickname})
+      </span>
 
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <a
+          href="#top"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 transition-colors duration-150 hover:text-ink"
+        >
+          Top
+        </a>
+        <a
+          href="/#work"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 transition-colors duration-150 hover:text-ink"
+        >
+          Work
+        </a>
+        <a
+          href="/#lab"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 transition-colors duration-150 hover:text-ink"
+        >
+          Lab
+        </a>
+        <a
+          href="/#contact"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 transition-colors duration-150 hover:text-ink"
+        >
+          Contact
+        </a>
         <button
           type="button"
           data-motion-toggle
           hidden
-          class="inline-flex min-h-[44px] items-center gap-1.5 px-2 font-mono text-xs text-muted transition-colors duration-150 hover:text-ink"
+          class="inline-flex min-h-[44px] items-center gap-1.5 border border-line px-3 font-mono text-xs text-ink transition-colors duration-150 hover:border-accent hover:text-accent"
           aria-label="Pause ASCII animations"
         >
           <span data-motion-icon class="inline-flex" aria-hidden="true"></span>
           <span data-motion-label>Pause</span>
         </button>
-        <span aria-hidden="true">134340 PLUTO // . : + *</span>
       </div>
     </div>
   </div>
@@ -128,28 +169,54 @@ import { SITE } from '../data/site';
   const copyStatus = document.getElementById('copy-email-status');
   let resetTimer: number | undefined;
 
+  async function copyTextSafe(text: string): Promise<boolean> {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below when Clipboard API is restricted
+      }
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      textarea.style.pointerEvents = 'none';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const legacyDoc = document as Document & { execCommand?: (commandId: string) => boolean };
+      const ok = Boolean(legacyDoc.execCommand && legacyDoc.execCommand('copy'));
+      document.body.removeChild(textarea);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
   if (copyBtn && copyLabel) {
     copyBtn.addEventListener('click', async () => {
       const email = copyBtn.getAttribute('data-email');
       if (!email) return;
 
-      try {
-        if (!navigator.clipboard || !navigator.clipboard.writeText) {
-          throw new Error('Clipboard API unavailable');
-        }
-        await navigator.clipboard.writeText(email);
-
-        copyLabel.textContent = 'Copied';
+      const copied = await copyTextSafe(email);
+      if (copied) {
+        copyLabel.textContent = 'Copied to clipboard';
         if (copyStatus) copyStatus.textContent = 'Email address copied to clipboard.';
-        window.clearTimeout(resetTimer);
-        resetTimer = window.setTimeout(() => {
-          copyLabel.textContent = 'Copy email';
-          if (copyStatus) copyStatus.textContent = '';
-        }, 2000);
-      } catch {
-        copyLabel.textContent = 'Copy failed';
-        if (copyStatus) copyStatus.textContent = 'Could not copy automatically. Use the email link directly.';
+      } else {
+        copyLabel.textContent = 'Copy unavailable';
+        if (copyStatus) {
+          copyStatus.textContent = 'Could not copy automatically. Use the email link directly.';
+        }
       }
+
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        copyLabel.textContent = 'Copy email';
+        if (copyStatus) copyStatus.textContent = '';
+      }, 2400);
     });
   }
 </script>

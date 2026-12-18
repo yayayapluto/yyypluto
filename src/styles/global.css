@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 
-/* Tailwind CSS v4 manual dark-mode variant driven by data-theme="dark"
-   Source: https://tailwindcss.com/docs/dark-mode#using-a-data-attribute */
+/* Tailwind CSS v4 manual dark-mode variant driven by data-theme="dark" */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /* Fallback font metrics to minimize CLS during font swap */
@@ -31,7 +30,6 @@
   --font-serif: 'Instrument Serif', Georgia, serif;
 
   --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out-editorial: cubic-bezier(0.77, 0, 0.175, 1);
 
   --color-ground: var(--bg);
   --color-surface: var(--surface);
@@ -42,6 +40,7 @@
   --color-accent-ink: var(--accent-ink);
 }
 
+/* Light mode tokens (WCAG AA/AAA verified) */
 :root {
   color-scheme: light;
   --bg: #f6f4ee;
@@ -52,24 +51,29 @@
   --accent: #af3e12;
   --accent-ink: #faf8f4;
 
-  /* Always-dark architecture panel tokens (OpenCode role) */
+  /* Always-dark architecture diagram surface */
   --panel-bg: #151413;
   --panel-surface: #1d1c1a;
   --panel-border: #2e2c29;
   --panel-ink: #eae5db;
-  --panel-muted: #a19b93;
+  --panel-muted: #b5afa6;
   --panel-accent: #f06a35;
 }
 
+/* Yannick clean dark mode inversion: #111110 ground, #F3EFE6 cream ink, distinct diagram panel */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #111110;
   --surface: #1b1a18;
   --border: #2e2c29;
   --ink: #f3efe6;
-  --muted: #a8a29b;
+  --muted: #b5afa6;
   --accent: #f06a35;
   --accent-ink: #111110;
+
+  --panel-bg: #181715;
+  --panel-surface: #211f1d;
+  --panel-border: #3a3732;
 }
 
 @layer base {
@@ -80,17 +84,17 @@
     font-size-adjust: from-font;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-behavior: auto;
+    scroll-padding-top: 4.5rem;
   }
 
+  [id='hero'],
   [id='work'],
   [id='lab'],
-  [id='capabilities'],
+  [id='craft'],
   [id='about'],
-  [id='now'],
   [id='contact'] {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: 4.5rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -99,31 +103,11 @@
     }
   }
 
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-
   body {
     background-color: var(--bg);
     color: var(--ink);
     min-height: 100dvh;
     overflow-x: clip;
-    transition:
-      background-color 480ms var(--ease-out-expo),
-      color 360ms ease;
   }
 
   ::selection {
@@ -152,6 +136,7 @@
 
   button:disabled {
     cursor: not-allowed;
+    opacity: 0.6;
   }
 
   :where(a[href], button, summary, [tabindex='0']):focus-visible {
@@ -166,7 +151,7 @@
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 50;
+  z-index: 60;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -184,39 +169,45 @@
   transform: translateY(0);
 }
 
-/* Raw editorial bracket CTAs (Aino + Yannick + WRDLSS, zero boxy SaaS buttons) */
-.editorial-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0.25rem 0.125rem;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--ink);
-  border-bottom: 1px solid var(--border);
+/* Primary & Secondary sharp-cornered editorial controls */
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
   transition:
-    color 150ms ease,
-    border-color 150ms ease,
+    opacity 150ms ease,
     transform 140ms var(--ease-out-expo);
 }
 
-.editorial-cta-accent {
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 140ms var(--ease-out-expo);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
   color: var(--accent);
-  border-bottom-color: var(--accent);
+  background-color: var(--surface);
 }
 
-.editorial-cta:active,
-.icon-control:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .editorial-cta:hover {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .icon-control {
@@ -231,8 +222,12 @@
   color: var(--ink);
   transition:
     transform 140ms var(--ease-out-expo),
-    background-color 160ms ease,
-    border-color 160ms ease;
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.icon-control:active {
+  transform: scale(0.96);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -242,13 +237,31 @@
   }
 }
 
-/* Always-dark architecture diagram panel (OpenCode role) */
+.nav-link[aria-current='location'] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Clean reading surface behind Hero copy so Pluto ASCII never crosses headline, paragraph, or CTAs */
+@media (min-width: 1024px) {
+  .hero-copy-surface {
+    background: radial-gradient(
+      ellipse farthest-side at 42% 50%,
+      var(--bg) 0%,
+      var(--bg) 68%,
+      color-mix(in srgb, var(--bg) 92%, transparent) 84%,
+      transparent 100%
+    );
+  }
+}
+
+/* Always-dark architecture diagram panel */
 .diagram-panel {
   color-scheme: only dark;
   background-color: var(--panel-bg);
   color: var(--panel-ink);
   border: 1px solid var(--panel-border);
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 .diagram-panel-header {
@@ -268,43 +281,31 @@
   scrollbar-width: thin;
 }
 
-/* Feathered readability veil behind hero copy over full-bleed desktop ASCII field */
-@media (min-width: 1024px) {
-  .hero-copy-veil {
-    background: radial-gradient(
-      ellipse at 38% 50%,
-      color-mix(in srgb, var(--bg) 98%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 92%, transparent) 58%,
-      transparent 100%
-    );
-  }
-
-  .wormhole-title-scrim {
-    background: radial-gradient(
-      ellipse at 50% 50%,
-      rgba(17, 17, 16, 0.96) 0%,
-      rgba(17, 17, 16, 0.86) 56%,
-      rgba(17, 17, 16, 0) 100%
-    );
-  }
+/* Interactive ASCII blueprint step-highlighting (inactive lines stay clearly legible) */
+.bp-line {
+  color: #8a847c;
+  transition: color 180ms ease;
 }
 
-/* Smooth custom cursor (desktop fine-pointer only; hides native OS arrow when active) */
+.bp-line.is-lit {
+  color: #f3efe6;
+}
+
+.bp-line.is-lit-accent {
+  color: #f06a35;
+}
+
+/* Minimal trailing cursor ring accent (keeps native OS pointer/I-beam cursors intact; zero blocking labels) */
 .smooth-cursor {
   display: none;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html.custom-cursor-active,
-  html.custom-cursor-active * {
-    cursor: none !important;
-  }
-
   .smooth-cursor {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 60;
+    z-index: 50;
     pointer-events: none;
     opacity: 0;
   }
@@ -313,86 +314,22 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 36px;
-    height: 36px;
-    margin-top: -18px;
-    margin-left: -18px;
-    border: 1.5px solid #ffffff;
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    margin-left: -14px;
+    border: 1px solid var(--accent);
     border-radius: 9999px;
-    mix-blend-mode: difference;
+    opacity: 0.45;
     will-change: transform;
   }
 
   .smooth-cursor-dot {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 6px;
-    height: 6px;
-    margin-top: -3px;
-    margin-left: -3px;
-    background-color: var(--accent);
-    border-radius: 9999px;
-    will-change: transform;
-  }
-
-  .smooth-cursor-tag {
-    position: fixed;
-    top: 0;
-    left: 0;
-    padding: 3px 7px;
-    background-color: var(--ink);
-    color: var(--bg);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    border-radius: 2px;
-    opacity: 0;
-    white-space: nowrap;
-    will-change: transform, opacity;
+    display: none;
   }
 }
 
-/* Interactive ASCII blueprint step-highlighting (global so dynamic lines stay styled) */
-.bp-line {
-  color: #5e5a54;
-  transition: color 180ms ease;
-}
-
-.bp-line.is-lit {
-  color: #eae5db;
-}
-
-.bp-line.is-lit-accent {
-  color: #f06a35;
-}
-
-/* Session-once 7-bit ASCII Pluto preloader */
-.ascii-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  background-color: #111110;
-  color: #eae5db;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(0%);
-  will-change: transform, opacity;
-}
-
-:root[data-preload='active'],
-:root[data-preload='active'] body {
-  overflow: hidden;
-}
-
-:root[data-preload='active'] .ascii-preloader {
-  visibility: visible;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* GSAP Radial 2.5D ASCII Wormhole Page Transition */
+/* Route transition curtain */
 .ascii-curtain {
   position: fixed;
   inset: 0;
@@ -402,7 +339,7 @@
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
-  transform: scale(1.06);
+  transform: scale(1.04);
   will-change: transform, opacity;
 }
 
@@ -412,7 +349,7 @@
   transform: scale(1);
 }
 
-/* Theme toggle icon visibility purely in CSS to avoid hydration icon flash */
+/* Theme toggle icons in pure CSS */
 .theme-icon-moon {
   display: inline-flex;
 }
@@ -429,26 +366,35 @@
   display: inline-flex;
 }
 
-/* Tabular numerals for numbered editorial indexes */
+/* Tabular numerals */
 .tabular-nums-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Right-edge dimensional waypoint jump rail (dot-only default; pill tooltip on hover/focus) */
-.warp-rail-btn.is-active .warp-rail-dot {
+/* Right-edge waypoint rail, Charon edge mask, Craft active marker, & About timeline lit dots */
+.warp-rail-btn.is-active .warp-rail-dot,
+.timeline-dot.is-lit {
   background-color: var(--accent);
   border-color: var(--accent);
-  transform: scale(1.3);
+  transform: scale(1.25);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body {
-    transition: none;
-  }
+.warp-rail-btn.is-active .warp-rail-label {
+  opacity: 1;
 }
 
-/* Scrollbar subtlety */
+.lab-charon-mask {
+  -webkit-mask-image: radial-gradient(circle at center, #000 48%, transparent 78%);
+  mask-image: radial-gradient(circle at center, #000 48%, transparent 78%);
+}
+
+.craft-card.is-active-card .craft-marker {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
+/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

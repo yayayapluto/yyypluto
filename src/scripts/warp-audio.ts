@@ -145,17 +145,24 @@ function applyAudioModulation(): void {
 
 export function syncAudioButtons(): void {
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-audio-toggle]');
+  const soundSep = document.getElementById('pluto-sound-sep');
+  if (soundSep) soundSep.hidden = false;
+
   buttons.forEach((btn) => {
     btn.hidden = false;
     btn.setAttribute('aria-pressed', userEnabled ? 'true' : 'false');
-    btn.setAttribute(
-      'aria-label',
-      userEnabled ? 'Mute ambient space audio' : 'Enable ambient space audio',
-    );
     const icon = btn.querySelector<HTMLElement>('[data-audio-icon]');
     const label = btn.querySelector<HTMLElement>('[data-audio-label]');
     if (icon) icon.innerHTML = userEnabled ? SOUND_ON_SVG : SOUND_OFF_SVG;
-    if (label) label.textContent = userEnabled ? 'Sound: On' : 'Sound: Off';
+    if (label) {
+      label.textContent = userEnabled ? 'Sound: On' : 'Sound: Off';
+      btn.removeAttribute('aria-label');
+    } else {
+      btn.setAttribute(
+        'aria-label',
+        userEnabled ? 'Mute ambient space audio' : 'Enable ambient space audio',
+      );
+    }
   });
 }
 

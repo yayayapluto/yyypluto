@@ -5,21 +5,17 @@ import HeroPluto from '../components/HeroPluto.astro';
 import LabIndex from '../components/LabIndex.astro';
 import SelectedWork from '../components/SelectedWork.astro';
 import WarpRail from '../components/WarpRail.astro';
-import WarpStage from '../components/WarpStage.astro';
 import WormholeGate from '../components/WormholeGate.astro';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description} canonicalPath="/">
-  <WarpStage />
   <WarpRail />
-  <div class="relative z-10">
-    <HeroPluto />
-    <WormholeGate />
-    <SelectedWork />
-    <LabIndex />
-    <Capabilities />
-    <AboutNow />
-  </div>
+  <HeroPluto />
+  <WormholeGate />
+  <SelectedWork />
+  <LabIndex />
+  <Capabilities />
+  <AboutNow />
 </BaseLayout>
