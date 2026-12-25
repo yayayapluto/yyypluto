@@ -24,9 +24,9 @@ interface StoryProjectData {
 
 /**
  * Accessible Selected Work showcase:
- * - Scroll-traced active architecture step via ScrollTrigger (user clicks override cleanly)
- * - Sliding Pluto marker `(o)-.` following active tab via GSAP transform
- * - Dissolve -> rebuild glyph transition (<= 400ms) restricted strictly to aria-hidden ASCII diagram
+ * - Desktop (>=1024px, motion allowed): short 1.8vh GSAP ScrollTrigger pin steps through projects 01..04 one by one.
+ * - Clicking a tab selects that project immediately (and jumps scroll inside the pin range when pinned).
+ * - Pause and prefers-reduced-motion stop loops cleanly while keeping manual tabs and steps unlocked.
  */
 function initWorkShowcase(): void {
   initGlobalMotion();
@@ -49,6 +49,7 @@ function initWorkShowcase(): void {
   const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-work-tab]'));
   const tabMarker = document.getElementById('work-tab-marker');
   const tablist = document.getElementById('work-tablist');
+  const counterEl = document.getElementById('work-project-counter');
   const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-work-panel]'));
   const previewPanels = projects.map((_, idx) =>
     root.querySelector<HTMLElement>(`[data-diagram-preview="${idx}"]`),
@@ -69,7 +70,6 @@ function initWorkShowcase(): void {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let activeProjectIdx = 0;
   const activeStepByScene = projects.map(() => 0);
-  let userLockedStep = false;
   let flowTick = 0;
   let isVisible = false;
   let rafId = 0;
@@ -77,6 +77,8 @@ function initWorkShowcase(): void {
   let scrambling = false;
   let lastTick = 0;
   let simulateTimers: number[] = [];
+  let workPinTrigger: ScrollTrigger | null = null;
+  let ignorePinScrollUntil = 0;
 
   function moveTabMarker(idx: number, instant = false): void {
     const tab = tabs[idx];
@@ -142,7 +144,6 @@ function initWorkShowcase(): void {
     }
   }
 
-  /** Dissolve -> rebuild glyph transition (<= 380ms) strictly on aria-hidden ASCII diagram */
   function transitionPreviewDiagram(pIdx: number, prevIdx = pIdx): void {
     if (reducedMotion || !isGlobalMotionActive()) {
       renderBlueprint(pIdx);
@@ -158,8 +159,8 @@ function initWorkShowcase(): void {
     scrambling = true;
     const children = Array.from(host.children) as HTMLElement[];
     const start = performance.now();
-    const dissolveMs = prevIdx === pIdx ? 0 : 140;
-    const rebuildMs = 240;
+    const dissolveMs = prevIdx === pIdx ? 0 : 120;
+    const rebuildMs = 220;
     const totalMs = dissolveMs + rebuildMs;
     const seed = pIdx + 3;
 
@@ -215,12 +216,18 @@ function initWorkShowcase(): void {
     renderBlueprint(pIdx);
   }
 
-  function selectProject(pIdx: number, focusTab = false): void {
+  function selectProject(pIdx: number, focusTab = false, syncScroll = false): void {
+    const nextIdx = Math.max(0, Math.min(projects.length - 1, pIdx));
+    if (nextIdx === activeProjectIdx && !syncScroll) return;
+
     clearSimulation();
     stopScramble();
     const prevIdx = activeProjectIdx;
-    activeProjectIdx = Math.max(0, Math.min(projects.length - 1, pIdx));
-    userLockedStep = false;
+    activeProjectIdx = nextIdx;
+
+    if (counterEl) {
+      counterEl.textContent = `0${activeProjectIdx + 1} / 0${projects.length}`;
+    }
 
     tabs.forEach((tab, idx) => {
       const active = idx === activeProjectIdx;
@@ -245,23 +252,30 @@ function initWorkShowcase(): void {
 
     moveTabMarker(activeProjectIdx);
     transitionPreviewDiagram(activeProjectIdx, prevIdx);
+
+    if (syncScroll && workPinTrigger && workPinTrigger.isActive && isGlobalMotionActive()) {
+      const segment = (workPinTrigger.end - workPinTrigger.start) / projects.length;
+      const targetY = workPinTrigger.start + segment * (activeProjectIdx + 0.35);
+      ignorePinScrollUntil = performance.now() + 500;
+      window.scrollTo({ top: Math.round(targetY), behavior: 'auto' });
+    }
   }
 
   tabs.forEach((tab, idx) => {
-    tab.addEventListener('click', () => selectProject(idx, false));
+    tab.addEventListener('click', () => selectProject(idx, false, true));
     tab.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowRight') {
         event.preventDefault();
-        selectProject((idx + 1) % projects.length, true);
+        selectProject((idx + 1) % projects.length, true, false);
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        selectProject((idx - 1 + projects.length) % projects.length, true);
+        selectProject((idx - 1 + projects.length) % projects.length, true, false);
       } else if (event.key === 'Home') {
         event.preventDefault();
-        selectProject(0, true);
+        selectProject(0, true, false);
       } else if (event.key === 'End') {
         event.preventDefault();
-        selectProject(projects.length - 1, true);
+        selectProject(projects.length - 1, true, false);
       }
     });
   });
@@ -283,7 +297,6 @@ function initWorkShowcase(): void {
       btn.addEventListener('click', () => {
         clearSimulation();
         stopScramble();
-        userLockedStep = true;
         setStep(pIdx, sIdx);
       });
     });
@@ -294,7 +307,6 @@ function initWorkShowcase(): void {
     btn.addEventListener('click', () => {
       clearSimulation();
       stopScramble();
-      userLockedStep = true;
       btn.disabled = true;
       const lbl = btn.querySelector<HTMLElement>('[data-trace-label]');
       if (lbl) lbl.textContent = 'Tracing...';
@@ -312,18 +324,31 @@ function initWorkShowcase(): void {
     });
   });
 
-  // Scroll-traced diagram highlight across #work (unless user explicitly clicked a step or Trace flow)
+  // Igloo-style desktop pin (1.8vh max): scroll reveals projects 01..04 one by one
   if (section && !reducedMotion) {
-    ScrollTrigger.create({
-      trigger: section,
-      start: 'top 55%',
-      end: 'bottom 55%',
-      scrub: true,
-      onUpdate: (self) => {
-        if (userLockedStep || !isGlobalMotionActive() || simulateTimers.length > 0) return;
-        const targetStep = self.progress < 0.34 ? 0 : self.progress < 0.68 ? 1 : 2;
-        setStep(activeProjectIdx, targetStep);
-      },
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px)', () => {
+      workPinTrigger = ScrollTrigger.create({
+        id: 'pin-work',
+        trigger: section,
+        start: 'top 58px',
+        end: () => `+=${Math.round(window.innerHeight * 1.8)}`,
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
+        scrub: 0.25,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          if (!isGlobalMotionActive() || performance.now() < ignorePinScrollUntil) return;
+          const idx = Math.min(projects.length - 1, Math.floor(self.progress * projects.length));
+          if (idx !== activeProjectIdx) {
+            selectProject(idx, false, false);
+          }
+        },
+      });
+      return () => {
+        workPinTrigger = null;
+      };
     });
   }
 

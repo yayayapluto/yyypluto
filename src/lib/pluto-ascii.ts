@@ -25,6 +25,7 @@ export interface PlutoFrameOptions {
   pointerGridY?: number;
   scrollProgress?: number;
   pulses?: ShockwavePulse[];
+  clearLeftRatio?: number;
 }
 
 const PLUTO_RAMP = ' .,-:=+*x#%@';
@@ -52,6 +53,10 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
   const scrollShift = Number.isFinite(options.scrollProgress)
     ? (options.scrollProgress as number)
     : 0;
+  const clearLeftRatio =
+    typeof options.clearLeftRatio === 'number' && Number.isFinite(options.clearLeftRatio)
+      ? Math.max(0, Math.min(0.75, options.clearLeftRatio))
+      : 0;
   const centerXRatio = options.centerXRatio ?? 0.66;
   const centerYRatio = (options.centerYRatio ?? 0.44) - scrollShift * 0.14;
   const pulses = options.pulses ?? [];
@@ -61,20 +66,24 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
     Number.isFinite(options.pointerGridX) &&
     Number.isFinite(options.pointerGridY);
 
-  const cx = cols * centerXRatio + px * (cols * 0.036);
+  const cx = cols * centerXRatio + px * (cols * (clearLeftRatio > 0 ? 0.018 : 0.036));
   const cy = rows * centerYRatio + py * (rows * 0.044);
 
   // Larger dramatic Pluto sphere with aspect-corrected circular radius
-  const ry = Math.min(rows * 0.36, cols * 0.148);
+  const orbitFactor = clearLeftRatio > 0 ? 1.46 : 1.72;
+  const outerFactor = clearLeftRatio > 0 ? 1.74 : 2.35;
+  const maxRyForClearLeft =
+    clearLeftRatio > 0 ? (cols * (1 - clearLeftRatio) * 0.49) / (2.02 * orbitFactor) : Infinity;
+  const ry = Math.max(4, Math.min(rows * 0.36, cols * 0.148, maxRyForClearLeft));
   const rx = ry * 2.02;
 
   const tilt = -0.3;
   const cosT = Math.cos(tilt);
   const sinT = Math.sin(tilt);
-  const orbitRx = rx * 1.72;
+  const orbitRx = rx * orbitFactor;
   const orbitRy = ry * 0.64;
-  const outerRx = rx * 2.35;
-  const outerRy = ry * 0.94;
+  const outerRx = rx * outerFactor;
+  const outerRy = ry * (clearLeftRatio > 0 ? 0.84 : 0.94);
 
   const moonAngle = phase * 0.88;
   const rawMoonX = Math.cos(moonAngle) * orbitRx;
@@ -94,23 +103,28 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
   for (let y = 0; y < rows; y += 1) {
     let line = '';
     for (let x = 0; x < cols; x += 1) {
+      const nx = x / cols;
+      const inClearLeft = clearLeftRatio > 0 && nx < clearLeftRatio;
+
       // 1. Expanding click shockwave ring
       let pulseGlyph = '';
-      for (let pIdx = 0; pIdx < pulses.length; pIdx += 1) {
-        const p = pulses[pIdx];
-        if (p.strength <= 0.02) continue;
-        const pdx = (x - p.x) * 0.52;
-        const pdy = y - p.y;
-        const dist = Math.sqrt(pdx * pdx + pdy * pdy);
-        const band = Math.abs(dist - p.radius);
-        if (band < 1.35) {
-          const intensity = (1 - band / 1.35) * p.strength;
-          const idx = Math.min(
-            PULSE_GLYPHS.length - 1,
-            Math.max(0, Math.floor(intensity * PULSE_GLYPHS.length)),
-          );
-          pulseGlyph = PULSE_GLYPHS[idx];
-          break;
+      if (!inClearLeft) {
+        for (let pIdx = 0; pIdx < pulses.length; pIdx += 1) {
+          const p = pulses[pIdx];
+          if (p.strength <= 0.02) continue;
+          const pdx = (x - p.x) * 0.52;
+          const pdy = y - p.y;
+          const dist = Math.sqrt(pdx * pdx + pdy * pdy);
+          const band = Math.abs(dist - p.radius);
+          if (band < 1.35) {
+            const intensity = (1 - band / 1.35) * p.strength;
+            const idx = Math.min(
+              PULSE_GLYPHS.length - 1,
+              Math.max(0, Math.floor(intensity * PULSE_GLYPHS.length)),
+            );
+            pulseGlyph = PULSE_GLYPHS[idx];
+            break;
+          }
         }
       }
 
@@ -121,13 +135,13 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
       // 2. Charon moon
       const mdx = (x - moonX) / 1.55;
       const mdy = (y - moonY) / 0.86;
-      if (mdx * mdx + mdy * mdy <= 1 && (moonInFront || r2 > 1)) {
+      if (!inClearLeft && mdx * mdx + mdy * mdy <= 1 && (moonInFront || r2 > 1)) {
         line += 'O';
         continue;
       }
 
       // 3. Outer orbital beacon
-      if (Math.abs(x - beaconX) < 0.9 && Math.abs(y - beaconY) < 0.7 && r2 > 1) {
+      if (!inClearLeft && Math.abs(x - beaconX) < 0.9 && Math.abs(y - beaconY) < 0.7 && r2 > 1) {
         line += '*';
         continue;
       }
@@ -170,6 +184,11 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
         continue;
       }
 
+      if (inClearLeft) {
+        line += ' ';
+        continue;
+      }
+
       if (pulseGlyph) {
         line += pulseGlyph;
         continue;
@@ -208,7 +227,6 @@ export function renderPlutoFrame(options: PlutoFrameOptions): string {
       }
 
       // 8. Quiet safe-zone around bottom-left editorial copy on desktop so zero glyphs collide with headline/CTAs
-      const nx = x / cols;
       const ny = y / rows;
       const inCopyPocket = cols >= 90 && nx < 0.54 && ny > 0.24;
 

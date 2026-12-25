@@ -1,0 +1,98 @@
+---
+import AsciiDivider from './AsciiDivider.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+---
+
+<section
+  id="story"
+  data-section="Story"
+  class="border-b border-line bg-ground py-16 sm:py-20 lg:py-24"
+  aria-labelledby="heading-story"
+>
+  <AsciiDivider marker="01" label="Story" />
+
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14">
+    <div class="border-b border-line pb-5">
+      <h2
+        id="heading-story"
+        data-section-title
+        class="font-sans text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
+      >
+        {SITE.story.heading}
+      </h2>
+      <p data-section-intro class="mt-2 max-w-[58ch] text-base leading-relaxed text-muted">
+        {SITE.story.intro}
+      </p>
+    </div>
+
+    {/* Lando Norris-inspired manifesto: large editorial copy that fills with color as you scroll */}
+    <div id="story-manifesto" class="mt-10 pb-12 sm:mt-12 sm:pb-16 lg:pb-20">
+      <p class="max-w-[26ch] font-sans text-[clamp(1.85rem,4.6vw,3.85rem)] font-semibold leading-[1.1] tracking-[-0.03em] sm:max-w-[28ch]">
+        {
+          SITE.story.manifesto.map((word) => (
+            <>
+              <span
+                data-manifesto-word
+                data-accent={word.accent ? 'true' : undefined}
+                class="manifesto-word"
+              >{word.text}</span>{' '}
+            </>
+          ))
+        }
+      </p>
+    </div>
+
+    {/* MOTION/LAB-inspired stacking cards for the three pillars */}
+    <div id="pillar-stack" class="relative space-y-6 pb-4">
+      {
+        SITE.story.pillars.map((pillar, idx) => (
+          <article
+            data-pillar-card
+            style={`--stack-idx: ${idx}; z-index: ${10 + idx};`}
+            class:list={[
+              'pillar-card border border-line p-6 transition-transform duration-200 sm:p-8 lg:p-10 md:sticky md:top-[calc(4.75rem+var(--stack-idx)*1.15rem)]',
+              idx === 1 ? 'bg-surface' : 'bg-ground',
+            ]}
+          >
+            <div class="grid gap-6 lg:grid-cols-[0.42fr_1fr] lg:items-start lg:gap-10">
+              <div class="flex flex-col gap-2">
+                <span class="tabular-nums-mono font-mono text-xs font-medium text-accent">
+                  PILLAR {pillar.code} / 03
+                </span>
+                <h3 class="font-sans text-[clamp(1.65rem,3vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
+                  {pillar.title}
+                </h3>
+              </div>
+
+              <div class="min-w-0">
+                <p class="max-w-[54ch] border-l-2 border-accent pl-4 font-sans text-lg font-medium leading-snug text-ink sm:text-xl">
+                  {pillar.summary}
+                </p>
+
+                <p class="mt-4 max-w-[60ch] text-base leading-relaxed text-muted">
+                  {pillar.detail}
+                </p>
+
+                <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4">
+                  <span class="font-mono text-xs text-muted">Proof:</span>
+                  {pillar.proof.map((link) => (
+                    <a
+                      href={link.href}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                      class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-medium text-ink underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent sm:text-sm"
+                    >
+                      <span>{link.label}</span>
+                      <Icon name={link.external ? 'arrow-up-right' : 'arrow-right'} size={14} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

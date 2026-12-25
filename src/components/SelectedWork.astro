@@ -1,5 +1,6 @@
 ---
 import AsciiDivider from './AsciiDivider.astro';
+import Icon from './Icon.astro';
 import { SELECTED_PROJECTS } from '../data/projects';
 
 const serializedProjects = JSON.stringify(
@@ -17,28 +18,36 @@ const serializedProjects = JSON.stringify(
 <section
   id="work"
   data-section="Work"
-  class="border-b border-line bg-ground py-14 sm:py-16 lg:py-20"
+  class="border-b border-line bg-ground py-14 sm:py-16 lg:py-12"
   aria-labelledby="heading-work"
 >
-  <AsciiDivider marker="01" label="Work" />
+  <AsciiDivider marker="02" label="Work" />
 
   <div
     id="work-showcase"
     data-projects-json={serializedProjects}
-    class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"
+    class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14"
   >
     {/* Section header + accessible project selector tabs with sliding Pluto marker */}
-    <div class="flex flex-col gap-5 border-b border-line pb-5 lg:flex-row lg:items-end lg:justify-between">
-      <div class="max-w-2xl">
-        <h2
-          id="heading-work"
-          data-section-title
-          class="font-sans text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
-        >
-          Work
-        </h2>
-        <p data-section-intro class="mt-2 text-base leading-relaxed text-muted">
-          Four problems I could not leave alone. Each one started with a simple question: what happens when too many people, cars, hands, or meals arrive at the same time?
+    <div class="flex flex-col gap-4 border-b border-line pb-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-xl">
+        <div class="flex items-baseline gap-3">
+          <h2
+            id="heading-work"
+            data-section-title
+            class="font-sans text-[clamp(2rem,3.6vw,2.85rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
+          >
+            Work
+          </h2>
+          <span
+            id="work-project-counter"
+            class="tabular-nums-mono font-mono text-xs font-medium text-accent"
+          >
+            01 / 0{SELECTED_PROJECTS.length}
+          </span>
+        </div>
+        <p data-section-intro class="mt-1.5 text-sm leading-relaxed text-muted sm:text-base">
+          Four projects that prove the three principles. Scroll to step through each one, or pick a tab.
         </p>
       </div>
 
@@ -65,7 +74,7 @@ const serializedProjects = JSON.stringify(
                 aria-controls={`work-panel-${project.slug}`}
                 tabindex={idx === 0 ? 0 : -1}
                 class:list={[
-                  'work-tab-btn inline-flex min-h-[44px] items-center gap-2 border px-3.5 font-mono text-xs transition-all duration-150 hover:translate-x-[2px]',
+                  'work-tab-btn inline-flex min-h-[44px] items-center gap-2 border px-3.5 font-mono text-xs transition-colors duration-150',
                   idx === 0
                     ? 'is-active border-accent bg-surface text-ink'
                     : 'border-line bg-transparent text-muted hover:border-ink/40 hover:text-ink',
@@ -80,8 +89,8 @@ const serializedProjects = JSON.stringify(
       </div>
     </div>
 
-    {/* Balanced 2-column proof panels: concise overview & steps left, enlarged OpenCode dark ASCII diagram right */}
-    <div class="mt-7">
+    {/* Story-first 2-column proof panels: plain outcome first, shrunk stack, dark ASCII diagram right */}
+    <div class="mt-6">
       {
         SELECTED_PROJECTS.map((project, pIdx) => {
           const previewLines = project.previewAscii.split('\n');
@@ -94,31 +103,50 @@ const serializedProjects = JSON.stringify(
               aria-labelledby={`work-tab-${project.slug}`}
               data-work-panel={String(pIdx)}
               hidden={pIdx !== 0}
-              class="grid gap-8 lg:grid-cols-[0.94fr_1.06fr] lg:items-start lg:gap-10"
+              class="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-10"
             >
-              {/* Left: Year/type metadata, description + first-person voice, step controls, 4-item stack, story & quiet source links */}
+              {/* Left: Pillar proof badge, outcome first, problem story, credit, steps, shrunk stack, links */}
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted">
+                  <span class="border border-accent/50 bg-surface px-2 py-0.5 text-accent">
+                    Pillar {project.pillarCode} / {project.pillarLabel}
+                  </span>
                   <span>{project.year}</span>
                   <span aria-hidden="true">/</span>
                   <span>{project.context}</span>
                 </div>
 
-                <h3 class="mt-2.5 font-sans text-[clamp(1.85rem,3.2vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
+                <h3 class="mt-2.5 font-sans text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
                   {project.name}
                 </h3>
 
-                <p class="mt-2.5 max-w-[54ch] text-base leading-relaxed text-muted">
-                  {project.tagline}
+                {/* Plain outcome line for non-technical visitors FIRST */}
+                <p class="mt-2.5 max-w-[56ch] border-l-2 border-accent pl-3.5 text-sm font-medium leading-relaxed text-ink sm:text-[15px]">
+                  {project.plainOutcome}
                 </p>
 
-                <p class="mt-2.5 max-w-[54ch] border-l-2 border-accent pl-3.5 text-sm leading-relaxed text-ink sm:text-[15px]">
-                  {project.voice}
+                <p class="mt-2 max-w-[56ch] text-sm leading-relaxed text-muted">
+                  {project.problem}
                 </p>
 
-                {/* Step controls: inactive steps stay comfortably legible (WCAG AA/AAA) */}
+                {project.credit && (
+                  <p class="mt-2 font-mono text-xs leading-relaxed text-muted">
+                    Final project for{' '}
+                    <a
+                      href={project.credit.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 text-ink underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                    >
+                      <span>{project.credit.label}</span>
+                      <Icon name="arrow-up-right" size={12} />
+                    </a>{' '}
+                    open recruitment.
+                  </p>
+                )}
+
                 <div
-                  class="mt-5 space-y-2"
+                  class="mt-4 space-y-1.5"
                   role="group"
                   aria-label={`${project.name} architecture steps`}
                 >
@@ -128,7 +156,7 @@ const serializedProjects = JSON.stringify(
                       data-scene-step={`${pIdx}:${sIdx}`}
                       aria-pressed={sIdx === 0 ? 'true' : 'false'}
                       class:list={[
-                        'work-step-btn flex w-full items-start gap-3 border p-3 text-left transition-all duration-150 hover:translate-x-[2px]',
+                        'work-step-btn flex w-full items-start gap-3 border px-3 py-2.5 text-left transition-colors duration-150',
                         sIdx === 0
                           ? 'is-active border-accent bg-surface'
                           : 'border-line bg-transparent hover:border-ink/40 hover:bg-surface/40',
@@ -141,7 +169,7 @@ const serializedProjects = JSON.stringify(
                         <span class="block font-sans text-sm font-semibold text-ink">
                           {step.title}
                         </span>
-                        <span class="mt-0.5 block text-xs leading-relaxed text-muted sm:text-[13px]">
+                        <span class="mt-0.5 block text-xs leading-relaxed text-muted">
                           {step.detail}
                         </span>
                       </span>
@@ -149,32 +177,45 @@ const serializedProjects = JSON.stringify(
                   ))}
                 </div>
 
-                <p class="mt-4 font-mono text-xs leading-relaxed text-muted">
-                  {project.stack.join(' / ')}
+                {/* Shrunk secondary stack line */}
+                <p class="mt-3 font-mono text-[11px] tracking-wide text-muted">
+                  Stack: {project.stack.slice(0, 3).join(' / ')}
                 </p>
 
-                <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                   <a
                     href={`/work/${project.slug}`}
                     class="btn-primary inline-flex min-h-[44px] items-center gap-2 px-4 font-mono text-xs font-medium sm:text-sm"
                   >
-                    <span>Read the story</span>
-                    <span aria-hidden="true">-&gt;</span>
+                    <span>Read case study</span>
+                    <Icon name="arrow-right" size={14} />
                   </a>
+
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-secondary inline-flex min-h-[44px] items-center gap-1.5 px-4 font-mono text-xs font-medium"
+                    >
+                      <span>Live demo</span>
+                      <Icon name="arrow-up-right" size={14} />
+                    </a>
+                  )}
 
                   {project.repos.map((repo, rIdx) => {
                     const sourceLabel =
                       project.slug === 'tixwar'
                         ? rIdx === 0
-                          ? 'Source code: API'
-                          : 'Source code: Web'
+                          ? 'Source: API'
+                          : 'Source: Web'
                         : project.repos.length > 1
                           ? rIdx === 0
-                            ? 'Source code'
+                            ? 'Source'
                             : project.slug === 'parkieee'
-                              ? 'Source code: OCR'
-                              : 'Source code: Cam'
-                          : 'Source code';
+                              ? 'Source: OCR'
+                              : 'Source: Cam'
+                          : 'Source';
                     return (
                       <a
                         href={repo.url}
@@ -183,14 +224,14 @@ const serializedProjects = JSON.stringify(
                         class="inline-flex min-h-[44px] items-center gap-1 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
                       >
                         <span>{sourceLabel}</span>
-                        <span aria-hidden="true">↗</span>
+                        <Icon name="arrow-up-right" size={13} />
                       </a>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Right: Enlarged OpenCode dark architecture panel with Yannick glyph scramble on preview only */}
+              {/* Right: Dark ASCII architecture panel with scroll-fade affordance */}
               <figure
                 data-diagram-preview={String(pIdx)}
                 class="diagram-panel min-w-0 overflow-hidden"
@@ -211,7 +252,7 @@ const serializedProjects = JSON.stringify(
                     data-scene-trace={String(pIdx)}
                     class="trace-btn inline-flex min-h-[44px] shrink-0 items-center gap-2 border border-[#46423D] bg-[#1D1C1A] px-3.5 font-mono text-xs font-medium text-[#EAE5DB] transition-colors duration-150 hover:border-[#F06A35] hover:text-[#F06A35]"
                   >
-                    <span aria-hidden="true">&gt;</span>
+                    <Icon name="play" size={12} />
                     <span data-trace-label>Trace flow</span>
                   </button>
                 </div>
@@ -220,12 +261,12 @@ const serializedProjects = JSON.stringify(
                   role="region"
                   aria-label={`System architecture diagram for ${project.name}`}
                   tabindex="0"
-                  class="diagram-scroll flex min-h-[340px] items-center justify-center px-4 py-6 sm:px-6"
+                  class="diagram-scroll flex min-h-[300px] items-center justify-center px-4 py-5 sm:min-h-[320px] sm:px-6"
                 >
                   <div
                     data-scene-blueprint={String(pIdx)}
                     aria-hidden="true"
-                    class="mx-auto w-fit font-mono text-[clamp(10px,1.55vw,13.5px)] leading-[1.42] whitespace-pre select-none"
+                    class="mx-auto w-fit font-mono text-[clamp(10px,1.55vw,13px)] leading-[1.4] whitespace-pre select-none"
                   >
                     {previewLines.map((line, lIdx) => (
                       <div
@@ -240,8 +281,9 @@ const serializedProjects = JSON.stringify(
 
                 <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-[#2E2C29] px-4 py-3 text-xs leading-relaxed text-[#B5AFA6] sm:px-5">
                   <span>{project.architectureSummary}</span>
-                  <span class="font-mono text-[11px] text-[#F06A35] sm:hidden" aria-hidden="true">
-                    Scroll diagram -&gt;
+                  <span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#F06A35] sm:hidden" aria-hidden="true">
+                    <span>Scroll diagram</span>
+                    <Icon name="arrow-right" size={12} />
                   </span>
                 </figcaption>
               </figure>

@@ -90,8 +90,8 @@ function initPlutoCanvas(): void {
   function getPlutoCenterRatio(): { x: number; y: number } {
     if (desktopQuery.matches) {
       return {
-        x: 0.74 - scrollMorph * 0.14,
-        y: 0.48 + scrollMorph * 0.16,
+        x: 0.75 - scrollMorph * 0.08,
+        y: 0.5 + scrollMorph * 0.08,
       };
     }
     return { x: 0.5, y: 0.5 };
@@ -124,6 +124,7 @@ function initPlutoCanvas(): void {
       pointerGridY,
       scrollProgress: scrollMorph,
       pulses,
+      clearLeftRatio: desktopQuery.matches ? 0.47 : 0,
     });
 
     const lines = frame.split('\n');

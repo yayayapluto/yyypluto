@@ -1,15 +1,16 @@
 ---
+import Icon from './Icon.astro';
 import { SITE } from '../data/site';
 ---
 
 <header
   id="site-header"
-  class="sticky top-0 z-30 border-b border-line bg-ground/95 backdrop-blur-[4px]"
+  class="sticky top-0 z-30 border-b border-line bg-ground"
 >
-  <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-4 py-1.5 sm:px-8 sm:py-2 lg:px-12">
+  <div class="mx-auto flex h-[58px] max-w-[1440px] flex-nowrap items-center justify-between gap-2 px-4 sm:px-8 lg:px-12 xl:px-14">
     <a
       href="/"
-      class="order-1 inline-flex min-h-[44px] items-center gap-2.5 text-ink transition-opacity duration-150 hover:opacity-80"
+      class="inline-flex min-h-[44px] shrink-0 items-center gap-2 text-ink transition-opacity duration-150 hover:opacity-80"
       aria-label="yayayapluto home"
     >
       <span
@@ -23,9 +24,9 @@ import { SITE } from '../data/site';
       </span>
     </a>
 
-    {/* Accurate active section name & scroll percentage (desktop, zero fake space telemetry) */}
+    {/* Active section & scroll % (desktop xl+) */}
     <div
-      class="order-2 hidden items-center gap-2.5 font-mono text-xs text-muted lg:flex"
+      class="hidden items-center gap-2 font-mono text-xs text-muted xl:flex"
       aria-hidden="true"
     >
       <span id="story-chapter-label" class="text-ink">Overview</span>
@@ -33,23 +34,36 @@ import { SITE } from '../data/site';
       <span id="story-scroll-pct" class="tabular-nums-mono text-accent">00%</span>
     </div>
 
-    <div class="order-3 flex w-full items-center justify-between border-t border-line/60 pt-0.5 sm:order-3 sm:w-auto sm:justify-end sm:gap-1 sm:border-t-0 sm:pt-0">
-      <nav aria-label="Primary navigation" class="flex w-full items-center justify-between sm:w-auto sm:gap-1">
-        {
-          SITE.nav.map((item) => (
-            <a
-              href={item.href}
-              data-nav-section={item.sectionId}
-              class="nav-link inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 font-mono text-xs text-muted transition-colors duration-150 hover:text-ink sm:px-3 sm:text-[13px]"
-            >
-              {item.label}
-            </a>
-          ))
-        }
-      </nav>
-    </div>
+    {/* Shortcut nav (tablet md+ & desktop) */}
+    <nav
+      aria-label="Primary"
+      class="hidden items-center gap-0.5 md:flex lg:gap-1"
+    >
+      {
+        SITE.nav.map((item) => (
+          <a
+            href={item.href}
+            data-nav-section={item.sectionId}
+            class="nav-link inline-flex min-h-[44px] items-center justify-center whitespace-nowrap px-2.5 font-mono text-xs text-muted transition-colors duration-150 hover:text-ink lg:px-3 lg:text-[13px]"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
 
-    <div class="order-2 flex items-center gap-1.5 sm:order-4">
+    <div class="flex shrink-0 items-center gap-1.5">
+      <button
+        id="mobile-menu-open"
+        type="button"
+        class="icon-control md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        <Icon name="menu" size={18} />
+      </button>
+
       <button
         id="theme-toggle"
         type="button"
@@ -57,21 +71,16 @@ import { SITE } from '../data/site';
         aria-label="Switch to dark mode"
       >
         <span class="theme-icon-moon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" />
-          </svg>
+          <Icon name="moon" size={16} />
         </span>
         <span class="theme-icon-sun" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
-          </svg>
+          <Icon name="sun" size={16} />
         </span>
       </button>
     </div>
   </div>
 
-  {/* Continuous 1px accurate scroll progress bar */}
+  {/* Continuous 1px scroll progress bar */}
   <div class="h-px w-full overflow-hidden bg-transparent" aria-hidden="true">
     <div
       id="story-progress-bar"
@@ -79,3 +88,119 @@ import { SITE } from '../data/site';
     ></div>
   </div>
 </header>
+
+{/* Native modal navigation drawer for mobile (<md), following Modern Web Guidance */}
+<dialog
+  id="mobile-nav-drawer"
+  aria-label="Site navigation"
+  class="drawer-dialog md:hidden"
+>
+  <div class="drawer-backdrop-area flex h-full w-full justify-end">
+    <div class="drawer-sheet flex h-full w-[min(20rem,84vw)] flex-col justify-between border-l border-line bg-ground p-5">
+      <div>
+        <div class="flex items-center justify-between border-b border-line pb-4">
+          <span class="font-mono text-xs text-muted">
+            {SITE.plutoMark} <span class="text-ink">{SITE.handle}</span>
+          </span>
+          <button
+            id="mobile-menu-close"
+            type="button"
+            class="icon-control"
+            aria-label="Close menu"
+            autofocus
+          >
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+
+        <nav aria-label="Mobile sections" class="mt-4">
+          <ul class="divide-y divide-line" role="list">
+            {
+              SITE.nav.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    data-drawer-link
+                    class="flex min-h-[48px] items-center justify-between font-mono text-sm text-ink transition-colors duration-150 hover:text-accent"
+                  >
+                    <span>{item.label}</span>
+                    <Icon name="arrow-right" size={15} class="text-muted" />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="mt-6 border-t border-line pt-4">
+          <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+            Links
+          </p>
+          <ul class="mt-2 space-y-1" role="list">
+            <li>
+              <a
+                href={SITE.cvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-drawer-link
+                class="flex min-h-[44px] items-center justify-between font-mono text-xs text-ink hover:text-accent"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <Icon name="file-text" size={14} />
+                  <span>View CV</span>
+                </span>
+                <Icon name="arrow-up-right" size={14} class="text-muted" />
+              </a>
+            </li>
+            <li>
+              <a
+                href={SITE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-drawer-link
+                class="flex min-h-[44px] items-center justify-between font-mono text-xs text-ink hover:text-accent"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <Icon name="linkedin" size={14} />
+                  <span>LinkedIn</span>
+                </span>
+                <Icon name="arrow-up-right" size={14} class="text-muted" />
+              </a>
+            </li>
+            <li>
+              <a
+                href={SITE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-drawer-link
+                class="flex min-h-[44px] items-center justify-between font-mono text-xs text-ink hover:text-accent"
+              >
+                <span class="inline-flex items-center gap-2">
+                  <Icon name="github" size={14} />
+                  <span>GitHub</span>
+                </span>
+                <Icon name="arrow-up-right" size={14} class="text-muted" />
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-line pt-4 font-mono text-xs text-muted">
+        <span>{SITE.location}</span>
+        <button
+          type="button"
+          data-motion-toggle
+          hidden
+          class="inline-flex min-h-[44px] items-center gap-1.5 border border-line px-3 font-mono text-xs text-ink transition-colors duration-150 hover:border-accent hover:text-accent"
+          aria-label="Pause ASCII animations"
+        >
+          <span data-motion-icon class="inline-flex" aria-hidden="true"></span>
+          <span data-motion-label>Pause</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="../scripts/mobile-drawer.ts"></script>

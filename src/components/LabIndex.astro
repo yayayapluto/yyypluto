@@ -1,5 +1,5 @@
 ---
-import AsciiDivider from './AsciiDivider.astro';
+import Icon from './Icon.astro';
 import { LAB_ITEMS } from '../data/lab';
 
 const FUNCTION_GROUPS = ['Desktop', 'CLI', 'Hybrid', 'Web', 'Terminal'] as const;
@@ -22,41 +22,37 @@ const CHARON_ASCII = [
 
 <section
   id="lab"
-  data-section="Lab"
+  data-section="How I work"
   class="relative overflow-hidden border-b border-line bg-ground py-14 sm:py-16 lg:py-20"
   aria-labelledby="heading-lab"
 >
-  <AsciiDivider marker="02" label="Lab" />
-
-  {/* Soft-masked decorative ASCII Charon gliding right-to-left behind the Lab band without touching text */}
+  {/* Decorative ASCII Charon hidden below lg so it never overlaps intro copy on tablet or mobile */}
   <pre
     id="lab-charon-bg"
     aria-hidden="true"
-    class="lab-charon-mask pointer-events-none absolute top-10 right-4 z-0 m-0 flex h-[160px] w-[160px] items-center justify-center font-mono text-[6.5px] leading-[1.12] text-ink opacity-[0.12] select-none sm:top-8 sm:right-12 sm:h-[240px] sm:w-[240px] sm:text-[9.5px] sm:opacity-[0.18] dark:opacity-[0.16] sm:dark:opacity-[0.28]"
+    class="lab-charon-mask pointer-events-none absolute top-4 right-12 z-0 m-0 hidden h-[200px] w-[200px] items-center justify-center font-mono text-[8.5px] leading-[1.12] text-ink opacity-[0.09] select-none lg:flex dark:opacity-[0.14]"
   >{CHARON_ASCII}</pre>
 
-  <div class="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+  <div class="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14">
     <div class="flex flex-col gap-3 border-b border-line pb-5 lg:flex-row lg:items-end lg:justify-between">
-      <div class="max-w-2xl">
+      <div class="max-w-xl">
         <h2
           id="heading-lab"
           data-section-title
-          class="font-sans text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
+          class="font-sans text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink"
         >
-          Lab
+          Small tools
         </h2>
         <p data-section-intro class="mt-2 text-base leading-relaxed text-muted">
-          Small tools, odd experiments, and things built because the existing option annoyed me.
+          Focused utilities and experiments built to stop repeating a manual task.
         </p>
       </div>
 
-      {/* Functional taxonomy tags only (no repo count) */}
       <p class="font-mono text-xs text-muted">
         {FUNCTION_GROUPS.join(' / ')}
       </p>
     </div>
 
-    {/* Flat editorial index: zero raw repo names, zero stack lists, quiet secondary Source link */}
     <ol class="divide-y divide-line border-b border-line" role="list">
       {
         LAB_ITEMS.map((item) => (
@@ -65,7 +61,7 @@ const CHARON_ASCII = [
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="lab-row group grid min-h-[64px] gap-2 bg-ground/92 py-4 transition-colors duration-150 sm:py-5 lg:grid-cols-[120px_260px_1fr_90px] lg:items-baseline lg:gap-6 lg:px-3"
+              class="lab-row group grid min-h-[64px] gap-2 bg-ground/95 py-4 transition-colors duration-150 sm:py-5 lg:grid-cols-[120px_260px_1fr_92px] lg:items-baseline lg:gap-6 lg:px-3"
             >
               <span class="lab-tag inline-flex items-center gap-2 font-mono text-xs font-medium text-muted transition-colors duration-150 group-hover:text-accent">
                 <span
@@ -84,9 +80,9 @@ const CHARON_ASCII = [
                 {item.description}
               </p>
 
-              <span class="inline-flex items-center gap-1 font-mono text-xs text-muted transition-colors duration-150 group-hover:text-accent lg:justify-end">
+              <span class="inline-flex min-h-[32px] items-center gap-1.5 font-mono text-xs text-muted transition-colors duration-150 group-hover:text-accent lg:justify-end">
                 <span>Source</span>
-                <span aria-hidden="true">↗</span>
+                <Icon name="arrow-up-right" size={14} />
               </span>
             </a>
           </li>

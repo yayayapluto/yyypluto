@@ -1,5 +1,6 @@
 ---
 import AsciiDivider from './AsciiDivider.astro';
+import Icon from './Icon.astro';
 import { SITE } from '../data/site';
 ---
 
@@ -11,93 +12,120 @@ import { SITE } from '../data/site';
 >
   <AsciiDivider marker="04" label="About" />
 
-  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14">
     <div class="border-b border-line pb-5">
       <h2
         id="heading-about"
         data-section-title
         class="font-sans text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
       >
-        About
+        {SITE.about.heading}
       </h2>
     </div>
 
-    <div class="mt-7 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-12">
-      {/* Left: First-person intro + vertical scrub-filled timeline */}
-      <div>
+    <div class="mt-8 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-12">
+      {/* Left: Pillar 2 grounded personal narrative */}
+      <div class="space-y-4">
         <p data-section-intro class="max-w-[58ch] font-sans text-lg font-medium leading-snug text-ink sm:text-xl">
           {SITE.about.introLead}
         </p>
-        <p class="mt-3 max-w-[60ch] text-base leading-relaxed text-muted sm:text-lg">
+        <p class="max-w-[60ch] text-base leading-relaxed text-muted sm:text-lg">
           {SITE.about.introBody}
         </p>
+        <p class="max-w-[60ch] text-base leading-relaxed text-muted sm:text-lg">
+          {SITE.about.principlesNote}
+        </p>
 
-        <div id="about-timeline" class="relative mt-8 pl-7 sm:pl-9">
-          <div
-            aria-hidden="true"
-            class="pointer-events-none absolute top-2 bottom-2 left-[7px] w-px bg-line"
+        <div class="pt-2">
+          <a
+            href="#journal"
+            class="btn-secondary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-xs font-medium sm:text-sm"
           >
-            <div
-              id="about-timeline-fill"
-              class="h-full w-full origin-top scale-y-0 bg-accent"
-            ></div>
-          </div>
-
-          <ol class="space-y-6" role="list">
-            {
-              SITE.about.timeline.map((step, idx) => (
-                <li class="relative">
-                  <span
-                    data-timeline-dot={String(idx)}
-                    aria-hidden="true"
-                    class="timeline-dot absolute top-1.5 -left-[25px] h-2.5 w-2.5 rounded-full border border-line bg-ground transition-colors duration-200 sm:-left-[33px]"
-                  ></span>
-                  <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-                    <span class="tabular-nums-mono shrink-0 font-mono text-xs text-accent">
-                      [{step.marker}]
-                    </span>
-                    <p class="text-sm leading-relaxed text-ink sm:text-base">{step.detail}</p>
-                  </div>
-                </li>
-              ))
-            }
-          </ol>
+            <span>{SITE.about.journalCtaLabel}</span>
+            <Icon name="arrow-right" size={15} />
+          </a>
         </div>
       </div>
 
-      {/* Right: Concise Right now panel with subtle parallax (<= 12px) and internal links only */}
+      {/* Right: Concise profile snapshot + verified hiring links */}
       <aside
         id="about-now-panel"
-        aria-labelledby="heading-now"
-        class="border border-line bg-surface/40 p-6"
+        aria-label="Profile details and links"
+        class="border border-line bg-surface/40 p-6 sm:p-7"
       >
-        <div class="border-b border-line pb-3">
-          <h3 id="heading-now" class="font-sans text-lg font-semibold tracking-tight text-ink">
-            {SITE.now.heading}
+        <div class="flex items-baseline justify-between gap-3 border-b border-line pb-3">
+          <h3 class="font-sans text-lg font-semibold tracking-tight text-ink">
+            Profile
           </h3>
+          <span class="font-mono text-xs text-muted">{SITE.location}</span>
         </div>
 
-        <p class="mt-4 text-sm leading-relaxed text-ink sm:text-[15px]">
-          {SITE.now.body}
-        </p>
-        <p class="mt-3 text-sm leading-relaxed text-muted sm:text-[15px]">
-          {SITE.now.thread}
+        <p class="mt-4 text-sm leading-relaxed text-muted sm:text-[15px]">
+          {SITE.about.journalCtaLead}
         </p>
 
-        <ul class="mt-5 space-y-1 border-t border-line pt-4" role="list">
-          {
-            SITE.now.tracks.map((track) => (
-              <li>
-                <a
-                  href={track.href}
-                  class="group inline-flex min-h-[44px] w-full items-center justify-between gap-2 font-mono text-xs font-medium text-ink transition-colors duration-150 hover:text-accent"
-                >
-                  <span>[+] {track.label}</span>
-                  <span aria-hidden="true" class="transition-transform duration-150 group-hover:translate-x-1 group-focus-visible:translate-x-1">-&gt;</span>
-                </a>
-              </li>
-            ))
-          }
+        <div class="mt-4 border-t border-line pt-4">
+          <div class="flex items-center justify-between gap-3 py-1 font-mono text-xs">
+            <span class="text-muted">Journal status</span>
+            <span class="border border-line bg-ground px-2 py-0.5 text-ink">{SITE.journal.status}</span>
+          </div>
+        </div>
+
+        <ul class="mt-4 divide-y divide-line border-t border-line" role="list">
+          <li>
+            <a
+              href={SITE.cvUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group inline-flex min-h-[44px] w-full items-center justify-between gap-2 py-2 font-mono text-xs font-medium text-ink transition-colors duration-150 hover:text-accent sm:text-sm"
+            >
+              <span class="inline-flex items-center gap-2">
+                <Icon name="file-text" size={15} />
+                <span>View CV</span>
+              </span>
+              <Icon
+                name="arrow-up-right"
+                size={15}
+                class="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+              />
+            </a>
+          </li>
+          <li>
+            <a
+              href={SITE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group inline-flex min-h-[44px] w-full items-center justify-between gap-2 py-2 font-mono text-xs font-medium text-ink transition-colors duration-150 hover:text-accent sm:text-sm"
+            >
+              <span class="inline-flex items-center gap-2">
+                <Icon name="linkedin" size={15} />
+                <span>LinkedIn</span>
+              </span>
+              <Icon
+                name="arrow-up-right"
+                size={15}
+                class="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+              />
+            </a>
+          </li>
+          <li>
+            <a
+              href={SITE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group inline-flex min-h-[44px] w-full items-center justify-between gap-2 py-2 font-mono text-xs font-medium text-ink transition-colors duration-150 hover:text-accent sm:text-sm"
+            >
+              <span class="inline-flex items-center gap-2">
+                <Icon name="github" size={15} />
+                <span>GitHub</span>
+              </span>
+              <Icon
+                name="arrow-up-right"
+                size={15}
+                class="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+              />
+            </a>
+          </li>
         </ul>
       </aside>
     </div>

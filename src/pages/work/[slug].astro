@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import { getNextProject, SELECTED_PROJECTS, type ProjectItem } from '../../data/projects';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -28,22 +29,26 @@ const walkthroughJson = JSON.stringify({
   title={`${project.name} / ${SITE.handle}`}
   description={project.tagline}
   canonicalPath={`/work/${project.slug}`}
+  pageType="work"
 >
   <article id="work-case-study" data-section={`Work / ${project.name}`}>
     {/* 1. Case study header */}
     <header class="border-b border-line bg-ground py-12 sm:py-16 lg:py-20">
-      <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14">
         <nav aria-label="Breadcrumb" class="font-mono text-xs text-muted">
           <a
             href="/#work"
             class="inline-flex min-h-[44px] items-center gap-2 transition-colors duration-150 hover:text-ink"
           >
-            <span aria-hidden="true">&lt;-</span>
+            <Icon name="arrow-left" size={14} />
             <span>Back to Work</span>
           </a>
         </nav>
 
-        <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted">
+        <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-muted">
+          <span class="border border-accent/50 bg-surface px-2.5 py-0.5 text-accent">
+            Pillar {project.pillarCode} / {project.pillarLabel}
+          </span>
           <span>{project.year}</span>
           <span aria-hidden="true">/</span>
           <span>{project.context}</span>
@@ -54,25 +59,56 @@ const walkthroughJson = JSON.stringify({
         </h1>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <p class="max-w-[60ch] text-base leading-relaxed text-muted sm:text-lg">
-            {project.generalOverview}
-          </p>
+          <div class="space-y-4">
+            <p class="max-w-[60ch] border-l-2 border-accent pl-4 text-base font-medium leading-relaxed text-ink sm:text-lg">
+              {project.plainOutcome}
+            </p>
+            <p class="max-w-[60ch] text-base leading-relaxed text-muted">
+              {project.generalOverview}
+            </p>
+            {project.credit && (
+              <p class="font-mono text-xs leading-relaxed text-muted">
+                Final project for{' '}
+                <a
+                  href={project.credit.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-ink underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+                >
+                  <span>{project.credit.label}</span>
+                  <Icon name="arrow-up-right" size={12} />
+                </a>{' '}
+                open recruitment.
+              </p>
+            )}
+          </div>
 
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 lg:justify-end">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:justify-end">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary inline-flex min-h-[44px] items-center gap-1.5 px-4 font-mono text-xs font-medium sm:text-sm"
+              >
+                <span>Live demo</span>
+                <Icon name="arrow-up-right" size={14} />
+              </a>
+            )}
             {
               project.repos.map((repo, rIdx) => {
                 const sourceLabel =
                   project.slug === 'tixwar'
                     ? rIdx === 0
-                      ? 'Source code: API'
-                      : 'Source code: Web'
+                      ? 'Source: API'
+                      : 'Source: Web'
                     : project.repos.length > 1
                       ? rIdx === 0
-                        ? 'Source code'
+                        ? 'Source'
                         : project.slug === 'parkieee'
-                          ? 'Source code: OCR'
-                          : 'Source code: Cam'
-                      : 'Source code';
+                          ? 'Source: OCR'
+                          : 'Source: Cam'
+                      : 'Source';
                 return (
                   <a
                     href={repo.url}
@@ -81,7 +117,7 @@ const walkthroughJson = JSON.stringify({
                     class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent sm:text-sm"
                   >
                     <span>{sourceLabel}</span>
-                    <span aria-hidden="true">↗</span>
+                    <Icon name="arrow-up-right" size={14} />
                   </a>
                 );
               })
@@ -100,7 +136,7 @@ const walkthroughJson = JSON.stringify({
       <div
         id="detail-walkthrough-pin"
         data-walkthrough-json={walkthroughJson}
-        class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12"
+        class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14"
       >
         <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-4">
           <h2
@@ -146,7 +182,7 @@ const walkthroughJson = JSON.stringify({
                 type="button"
                 class="inline-flex min-h-[44px] items-center gap-2 border border-[#46423D] bg-[#1D1C1A] px-3.5 font-mono text-xs text-[#EAE5DB] transition-colors duration-150 hover:border-[#F06A35] hover:text-[#F06A35]"
               >
-                <span aria-hidden="true">&gt;</span>
+                <Icon name="play" size={12} />
                 <span>Trace full flow</span>
               </button>
             </div>
@@ -175,8 +211,12 @@ const walkthroughJson = JSON.stringify({
               </div>
             </div>
 
-            <figcaption class="border-t border-[#2E2C29] px-4 py-3 text-xs leading-relaxed text-[#B5AFA6]">
-              {project.architectureSummary}
+            <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-[#2E2C29] px-4 py-3 text-xs leading-relaxed text-[#B5AFA6]">
+              <span>{project.architectureSummary}</span>
+              <span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#F06A35] sm:hidden" aria-hidden="true">
+                <span>Scroll diagram</span>
+                <Icon name="arrow-right" size={12} />
+              </span>
             </figcaption>
           </figure>
         </div>
@@ -185,7 +225,7 @@ const walkthroughJson = JSON.stringify({
 
     {/* 3. Problem vs Engineering Decision */}
     <section
-      class="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20"
+      class="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20 xl:px-14"
       aria-label="Problem and engineering decision"
     >
       <div class="grid gap-8 lg:grid-cols-2 lg:items-stretch">
@@ -221,7 +261,7 @@ const walkthroughJson = JSON.stringify({
 
     {/* 4. Stack breakdown */}
     <section
-      class="mx-auto max-w-[1440px] border-t border-line px-5 py-14 sm:px-8 lg:px-12 lg:py-16"
+      class="mx-auto max-w-[1440px] border-t border-line px-5 py-14 sm:px-8 lg:px-12 lg:py-16 xl:px-14"
       aria-labelledby="heading-stack"
     >
       <div class="flex items-baseline justify-between gap-4">
@@ -250,7 +290,7 @@ const walkthroughJson = JSON.stringify({
     <nav aria-label="Next case study" class="border-t border-line bg-surface/40">
       <a
         href={`/work/${nextProject.slug}`}
-        class="next-project-row group mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-5 py-12 transition-colors duration-150 sm:px-8 lg:px-12 lg:py-16"
+        class="next-project-row group mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-5 py-12 transition-colors duration-150 sm:px-8 lg:px-12 lg:py-16 xl:px-14"
       >
         <div>
           <span class="font-mono text-xs text-accent">
@@ -264,12 +304,11 @@ const walkthroughJson = JSON.stringify({
           </p>
         </div>
 
-        <span
-          class="shrink-0 font-mono text-2xl text-muted transition-transform duration-150 group-hover:translate-x-2 group-hover:text-accent sm:text-3xl"
-          aria-hidden="true"
-        >
-          -&gt;
-        </span>
+        <Icon
+          name="arrow-right"
+          size={28}
+          class="text-muted transition-transform duration-150 group-hover:translate-x-2 group-hover:text-accent"
+        />
       </a>
     </nav>
   </article>

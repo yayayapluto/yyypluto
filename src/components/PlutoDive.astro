@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+import { renderCompactWormholeFrame } from '../lib/pluto-warp';
+
+const fallbackFrame = renderCompactWormholeFrame({
+  cols: 84,
+  rows: 16,
+  phase: 0.6,
+});
+---
+
+{/* Desktop: short 1.5vh pinned GSAP Pluto dive transition. Mobile/tablet/reduced-motion: unpinned compact portal band. */}
+<section
+  id="pluto-dive"
+  data-section="Overview"
+  aria-label="Transition from Pluto orbit into the story"
+  class="relative flex h-[220px] w-full items-center justify-center overflow-hidden border-b border-line bg-[#111110] sm:h-[260px] lg:h-[calc(100svh-58px)]"
+>
+  <pre
+    id="pluto-dive-fallback"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 m-0 flex h-full w-full items-center justify-center overflow-hidden font-mono text-[9.5px] leading-[1.24] text-[#EAE5DB]/55 select-none sm:text-[11px]"
+  >{fallbackFrame}</pre>
+  <canvas
+    id="pluto-dive-canvas"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 block h-full w-full opacity-0 transition-opacity duration-200"
+  ></canvas>
+
+  {/* Centered solid dark frame so glyphs never compete with narrative text */}
+  <div class="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col items-center justify-center px-5 text-center sm:px-8 lg:px-12">
+    <div class="w-full max-w-xl border border-[#3A3732] bg-[#111110] px-6 py-5 sm:px-8 sm:py-6">
+      <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F06A35]">
+        <span id="pluto-dive-step">01 / 02</span>
+      </p>
+
+      <p
+        id="pluto-dive-beat-one"
+        class="mt-2 font-serif text-2xl italic tracking-tight text-[#F3EFE6] sm:text-3xl lg:text-4xl"
+      >
+        <span class="hidden lg:inline">{SITE.dive.beatOne}</span>
+        <span class="lg:hidden">{SITE.dive.mobileCaption}</span>
+      </p>
+
+      <p
+        id="pluto-dive-beat-two"
+        class="mt-2 hidden font-sans text-sm leading-relaxed text-[#D8D2C6] sm:text-base lg:block"
+      >
+        {SITE.dive.beatTwo}
+      </p>
+
+      {/* Thin scroll-scrubbed progress bar inside card (desktop) */}
+      <div
+        class="mt-4 hidden h-px w-full overflow-hidden bg-[#2E2C29] lg:block"
+        aria-hidden="true"
+      >
+        <div
+          id="pluto-dive-progress"
+          class="h-full w-full origin-left scale-x-0 bg-[#F06A35]"
+        ></div>
+      </div>
+    </div>
+
+    <a
+      href="#work"
+      class="mt-5 hidden min-h-[44px] items-center gap-2 border border-[#3A3732] bg-[#111110] px-4 font-mono text-xs text-[#EAE5DB] transition-colors duration-150 hover:border-[#F06A35] hover:text-[#F06A35] lg:inline-flex"
+    >
+      <span>{SITE.dive.skipLabel}</span>
+      <Icon name="chevron-down" size={14} />
+    </a>
+  </div>
+</section>
+
+<script src="../scripts/pluto-dive.ts"></script>

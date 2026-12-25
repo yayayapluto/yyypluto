@@ -16,6 +16,12 @@ export interface StackRole {
   tech: string;
 }
 
+export interface ProjectCredit {
+  label: string;
+  url: string;
+  text: string;
+}
+
 export interface ProjectItem {
   index: string;
   slug: string;
@@ -23,6 +29,11 @@ export interface ProjectItem {
   year: string;
   context: string;
   role: string;
+  pillarCode: '01' | '02' | '03';
+  pillarLabel: 'How I work' | 'How I see' | 'My standard';
+  plainOutcome: string;
+  liveUrl?: string;
+  credit?: ProjectCredit;
   tagline: string;
   voice: string;
   generalOverview: string;
@@ -49,14 +60,23 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     year: '2026',
     context: 'Flash-sale ticketing',
     role: 'Primary contributor',
+    pillarCode: '03',
+    pillarLabel: 'My standard',
+    plainOutcome:
+      'Buyers reserve concert seats during traffic surges without double-booked tickets, and receive verified QR tickets after payment.',
+    credit: {
+      label: 'KSM Veterantech',
+      url: 'https://veterantech.id',
+      text: 'Final project for KSM Veterantech open recruitment.',
+    },
     tagline:
-      'Flash-sale ticketing system that keeps seat inventory exact when thousands of buyers hit checkout at once.',
+      'Flash-sale ticketing system that keeps seat inventory exact when buyers hit checkout at once.',
     voice:
-      'Flash sales fail in public. I wanted the seat count to stay honest when everyone clicked at once.',
+      'I built this assuming real buyers were waiting at the gate. Every seat had to stay honest.',
     generalOverview:
-      'TixWar is an event ticketing system built for high-demand flash sales where limited seats sell out in seconds. Buyers pick tickets on the web while the backend coordinates payment queues and issues QR tickets without ever selling the same seat twice.',
+      'TixWar is an event ticketing system built for high-demand flash sales where limited seats sell out in seconds. Buyers pick tickets on the web while the backend coordinates payment queues and issues QR tickets without selling the same seat twice.',
     problem:
-      'When ticket sales open simultaneously, naive CRUD backends easily oversell limited stock or create duplicate charges when users retry checkout or payment providers slow down.',
+      'When ticket sales open at once, simple CRUD backends can oversell limited stock or create duplicate charges when buyers retry checkout.',
     howItWorks: [
       'Buyers select a ticket tier in the web app (tixwar-web), sending requests through Nginx to stateless Express API instances.',
       'The API runs an atomic Lua script in Redis to decrement quota first as a single stock gate, eliminating race conditions.',
@@ -74,7 +94,7 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
         code: '01',
         title: 'Surge hits checkout',
         detail:
-          'Thousands of buyers hit tixwar-web at the same second, routed through Nginx to stateless Bun/Express APIs.',
+          'Many buyers hit tixwar-web at the same second, routed through Nginx to stateless Bun/Express APIs.',
         telemetry: 'INGRESS: POST /orders -> NGINX -> API x3',
         activeLines: [0, 1, 2, 3],
       },
@@ -175,6 +195,10 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     year: '2026',
     context: 'Parking backend + LPR OCR',
     role: 'Primary contributor',
+    pillarCode: '02',
+    pillarLabel: 'How I see',
+    plainOutcome:
+      'Parking gates read license plates from camera snapshots automatically, calculate fees, and update operators live without manual typing.',
     tagline:
       'Parking management backend paired with an isolated OCR service that reads license plates automatically.',
     voice:
@@ -287,6 +311,10 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     year: '2026',
     context: 'Indonesian Sign Language (BISINDO) vision app',
     role: 'Primary contributor',
+    pillarCode: '01',
+    pillarLabel: 'How I work',
+    plainOutcome:
+      'BISINDO hand signs turn into live subtitles and spoken Indonesian locally on a laptop, with no cloud server required.',
     tagline:
       'Offline Indonesian Sign Language (BISINDO) A-to-Z hand-sign recognizer that streams live subtitles and local speech into video calls.',
     voice:
@@ -406,6 +434,11 @@ export const SELECTED_PROJECTS: ProjectItem[] = [
     year: '2026',
     context: 'Campus surplus food rescue ("Last Portion")',
     role: 'Primary contributor',
+    pillarCode: '02',
+    pillarLabel: 'How I see',
+    plainOutcome:
+      'Campus canteens list safe leftover meals at roughly 45% off, and students reserve online then pick up at the counter with a QR code.',
+    liveUrl: 'https://seporsi-terakhir.my.id',
     tagline:
       'Campus surplus food-rescue web app ("Last Portion" in Indonesian) where canteens list safe leftover meals at roughly 45% off.',
     voice: 'Leftover food is a timing problem. Hold it, show it, verify pickup, waste less.',

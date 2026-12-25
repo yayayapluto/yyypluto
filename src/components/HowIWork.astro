@@ -1,0 +1,71 @@
+---
+import AsciiDivider from './AsciiDivider.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+---
+
+<section
+  id="how-i-work"
+  data-section="How I work"
+  class="border-b border-line bg-ground py-14 sm:py-16 lg:py-20"
+  aria-labelledby="heading-how-i-work"
+>
+  <AsciiDivider marker="03" label="How I work" />
+
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14">
+    <div class="border-b border-line pb-5">
+      <h2
+        id="heading-how-i-work"
+        data-section-title
+        class="font-sans text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
+      >
+        {SITE.howIWork.heading}
+      </h2>
+      <p data-section-intro class="mt-2 max-w-[58ch] text-base leading-relaxed text-muted">
+        {SITE.howIWork.intro}
+      </p>
+    </div>
+
+    <ol class="mt-8 grid gap-5 md:grid-cols-3" role="list">
+      {
+        SITE.howIWork.steps.map((step) => (
+          <li
+            data-workflow-card
+            class="craft-card group relative flex h-full flex-col justify-between border border-line bg-ground p-6 transition-colors duration-150 hover:border-accent"
+          >
+            <div
+              data-workflow-rule
+              aria-hidden="true"
+              class="pointer-events-none absolute top-0 right-0 left-0 h-[2px] origin-left bg-accent/80"
+            ></div>
+
+            <div>
+              <span class="tabular-nums-mono font-mono text-xs font-medium text-accent">
+                [{step.code}]
+              </span>
+              <h3 class="mt-3 font-sans text-xl font-semibold tracking-tight text-ink">
+                {step.title}
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+                {step.summary}
+              </p>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4">
+              <span class="font-mono text-xs text-muted">Example:</span>
+              {step.proof.map((item) => (
+                <a
+                  href={item.href}
+                  class="inline-flex min-h-[44px] items-center gap-1 font-mono text-xs font-medium text-accent underline decoration-accent/50 underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+                >
+                  <span>{item.label}</span>
+                  <Icon name="arrow-right" size={13} />
+                </a>
+              ))}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

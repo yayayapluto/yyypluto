@@ -1,20 +1,21 @@
 ---
 const WAYPOINTS = [
   { id: 'hero', label: 'Overview', href: '#hero' },
+  { id: 'story', label: 'Story', href: '#story' },
   { id: 'work', label: 'Work', href: '#work' },
-  { id: 'lab', label: 'Lab', href: '#lab' },
-  { id: 'craft', label: 'Craft', href: '#craft' },
+  { id: 'how-i-work', label: 'How I work', href: '#how-i-work' },
   { id: 'about', label: 'About', href: '#about' },
+  { id: 'journal', label: 'Journal', href: '#journal' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ] as const;
 ---
 
+{/* Hidden below xl so dots never collide with content on mobile/tablet; labels appear strictly on hover/focus */}
 <nav
   id="warp-waypoint-rail"
   aria-label="Page sections"
-  class="pointer-events-none fixed top-1/2 right-1.5 z-20 flex -translate-y-1/2 flex-col items-end gap-0.5 xl:right-6"
+  class="pointer-events-none fixed top-1/2 right-2 z-20 hidden -translate-y-1/2 flex-col items-end gap-0.5 xl:flex 2xl:right-4"
 >
-  {/* Vertical global orbit scroll track filled via GSAP ScrollTrigger scrub */}
   <div
     aria-hidden="true"
     class="pointer-events-none absolute top-5 right-[11px] bottom-5 w-px bg-[#8A8177]/45"
@@ -33,11 +34,11 @@ const WAYPOINTS = [
         aria-label={`Jump to ${wp.label}`}
         aria-current={idx === 0 ? 'location' : undefined}
         class:list={[
-          'warp-rail-btn pointer-events-auto group relative z-10 inline-flex min-h-[44px] min-w-[24px] items-center justify-end px-2 font-mono text-xs transition-colors duration-150 xl:min-w-[44px]',
+          'warp-rail-btn pointer-events-auto group relative z-10 inline-flex min-h-[44px] min-w-[28px] items-center justify-end px-2 font-mono text-xs transition-colors duration-150',
           idx === 0 ? 'is-active text-ink' : 'text-[#8A8177] hover:text-ink',
         ]}
       >
-        <span class="warp-rail-label pointer-events-none absolute right-8 hidden whitespace-nowrap rounded-[2px] border border-line/80 bg-ground px-2 py-0.5 text-[11px] leading-tight text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 xl:inline-flex">
+        <span class="warp-rail-label pointer-events-none absolute right-8 whitespace-nowrap rounded-[2px] border border-line bg-ground px-2 py-0.5 text-[11px] leading-tight text-ink opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
           {wp.label}
         </span>
         <span
