@@ -12,7 +12,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     name: 'mdview',
     repoName: 'mdview',
-    description: 'A Markdown viewer that opens fast and gets out of the way.',
+    description: 'Opens local Markdown files fast with live reload and zero clutter.',
     stack: ['Rust', 'eframe', 'egui'],
     url: 'https://github.com/yayayapluto/mdview',
     tag: 'Desktop',
@@ -26,7 +26,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     name: 'metatool',
     repoName: 'metatool',
-    description: 'The little command-line chores I kept repeating, gathered into one place.',
+    description: 'Checks and cleans hidden file metadata in one repeatable command.',
     stack: ['Python', 'Rich', 'Textual'],
     url: 'https://github.com/yayayapluto/metatool',
     tag: 'CLI',
@@ -40,7 +40,8 @@ export const LAB_ITEMS: LabItem[] = [
   {
     name: 'local-anydoc',
     repoName: 'local-anydoc',
-    description: "Turns documents into usable text on my own machine, not someone else's server.",
+    description:
+      'Extracts usable text from documents on a local machine instead of a cloud server.',
     stack: ['HTML', 'WASM', 'Python', 'Docker'],
     url: 'https://github.com/yayayapluto/local-anydoc',
     tag: 'Hybrid',
@@ -54,7 +55,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     name: 'Student Council Voting App',
     repoName: 'web_pilketos_tb',
-    description: 'A voting flow built for a school election, with results people could check.',
+    description: 'Replaces paper school election ballots with a flow people can verify.',
     stack: ['PHP', 'Laravel', 'Blade', 'CSS'],
     url: 'https://github.com/yayayapluto/web_pilketos_tb',
     tag: 'Web',
@@ -68,8 +69,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     name: 'GachaQuest',
     repoName: 'uas-gacha-quest',
-    description:
-      'A terminal game built with classmates, where the dungeon was only half the battle.',
+    description: 'A terminal RPG built with classmates for a C programming course.',
     stack: ['C11', 'ANSI TUI'],
     url: 'https://github.com/yayayapluto/uas-gacha-quest',
     tag: 'Terminal',
@@ -83,7 +83,7 @@ export const LAB_ITEMS: LabItem[] = [
   {
     name: 'Pokémon Catcher',
     repoName: 'Mini-Project-Vtech-Pokemon-Catcher',
-    description: 'A small catching game. Simple rules, quick rounds, made to be finished.',
+    description: 'A terminal catching game built for a Veterantech mini project.',
     stack: ['Bun', 'TypeScript', 'PokéAPI'],
     url: 'https://github.com/yayayapluto/Mini-Project-Vtech-Pokemon-Catcher',
     tag: 'Terminal',

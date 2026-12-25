@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 interface Props {
   title: string;
   ascii: string;
@@ -13,7 +15,10 @@ const { title, ascii, summary, regionLabel } = Astro.props;
   <div class="diagram-panel-header flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 font-mono text-xs">
     <span class="diagram-panel-accent">{title}</span>
     <span class="hidden sm:inline">7-BIT ASCII // LIVE FLOW</span>
-    <span class="sm:hidden">Scroll -&gt;</span>
+    <span class="inline-flex items-center gap-1 sm:hidden" aria-hidden="true">
+      <span>Scroll</span>
+      <Icon name="arrow-right" size={12} />
+    </span>
   </div>
 
   <div

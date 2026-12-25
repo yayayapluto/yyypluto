@@ -1,0 +1,140 @@
+---
+import AsciiDivider from './AsciiDivider.astro';
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+---
+
+<section
+  id="journal"
+  data-section="Journal"
+  class="border-b border-line bg-ground py-14 sm:py-16 lg:py-20"
+  aria-labelledby="heading-journal"
+>
+  <AsciiDivider marker="05" label="Journal" />
+
+  <div id="journal-stage" class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14">
+    <div class="flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-2xl">
+        <h2
+          id="heading-journal"
+          data-section-title
+          class="font-sans text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink"
+        >
+          {SITE.journal.heading}
+        </h2>
+        <p data-section-intro class="mt-2 text-base leading-relaxed text-muted">
+          {SITE.journal.intro}
+        </p>
+      </div>
+
+      <span class="inline-flex w-fit items-center gap-2 border border-accent/50 bg-surface px-3 py-1.5 font-mono text-xs font-medium text-accent">
+        <Icon name="layers" size={14} />
+        <span>{SITE.journal.status}</span>
+      </span>
+    </div>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-10">
+      {/* Left: Public-system domains to be documented */}
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.1em] text-muted">
+          Planned note topics
+        </p>
+
+        <ol class="mt-3 divide-y divide-line border-t border-b border-line" role="list">
+          {
+            SITE.journal.topics.map((topic, idx) => (
+              <li>
+                <button
+                  type="button"
+                  data-journal-topic={String(topic.layerIndex)}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'journal-topic-btn flex w-full min-h-[64px] items-start gap-4 px-3 py-4 text-left transition-colors duration-150',
+                    idx === 0
+                      ? 'is-active bg-surface'
+                      : 'bg-transparent hover:bg-surface/60',
+                  ]}
+                >
+                  <span class="tabular-nums-mono mt-0.5 shrink-0 font-mono text-xs font-medium text-accent">
+                    {topic.code}
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block font-sans text-base font-semibold tracking-tight text-ink">
+                      {topic.domain}
+                    </span>
+                    <span class="mt-1 block text-sm leading-relaxed text-muted">
+                      {topic.focus}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+
+        <p class="mt-4 font-mono text-xs leading-relaxed text-muted">
+          Scroll to unfold each layer on desktop, or select any topic above.
+        </p>
+      </div>
+
+      {/* Right: Apple AirPods Pro-inspired scroll-linked 4-layer ASCII system anatomy */}
+      <figure class="diagram-panel min-w-0 overflow-hidden">
+        <div class="diagram-panel-header flex flex-wrap items-center justify-between gap-2 px-4 py-3 font-mono text-xs sm:px-5">
+          <span class="diagram-panel-accent font-medium">
+            PUBLIC SYSTEM ANATOMY // 4 LAYERS
+          </span>
+          <span id="journal-layer-indicator" class="tabular-nums-mono text-[#EAE5DB]">
+            LAYER 01 / 04
+          </span>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 border-b border-[#2E2C29] bg-[#181715] px-4 py-2.5 sm:px-5" role="group" aria-label="System diagram layers">
+          {
+            SITE.journal.layers.map((layer, idx) => (
+              <button
+                type="button"
+                data-journal-layer-btn={String(idx)}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'journal-layer-btn inline-flex min-h-[36px] items-center gap-1.5 border px-2.5 font-mono text-[11px] transition-colors duration-150',
+                  idx === 0
+                    ? 'is-active border-[#F06A35] bg-[#211F1D] text-[#F3EFE6]'
+                    : 'border-[#3A3732] bg-transparent text-[#B5AFA6] hover:border-[#EAE5DB]/50 hover:text-[#F3EFE6]',
+                ]}
+              >
+                <span class="text-[#F06A35]">{layer.code}</span>
+                <span>{layer.label}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="diagram-scroll px-4 py-5 sm:px-6 sm:py-6">
+          <div id="journal-anatomy-layers" class="mx-auto flex w-fit flex-col gap-0.5 font-mono text-[clamp(9.5px,2.2vw,12.5px)] leading-[1.34] whitespace-pre select-none">
+            {
+              SITE.journal.layers.map((layer, idx) => (
+                <div
+                  data-journal-layer-block={String(idx)}
+                  class:list={[
+                    'journal-layer-block transition-all duration-200',
+                    idx === 0 ? 'is-unfolded' : '',
+                  ]}
+                >
+                  {layer.ascii.map((line) => (
+                    <div class="journal-layer-line">{line}</div>
+                  ))}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-[#2E2C29] px-4 py-3 text-xs leading-relaxed text-[#D8D2C6] sm:px-5">
+          <span id="journal-layer-note">{SITE.journal.layers[0].note}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script src="../scripts/journal-anatomy.ts"></script>

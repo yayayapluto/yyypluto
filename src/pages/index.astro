@@ -1,21 +1,25 @@
 ---
 import AboutNow from '../components/AboutNow.astro';
-import Capabilities from '../components/Capabilities.astro';
 import HeroPluto from '../components/HeroPluto.astro';
+import HowIWork from '../components/HowIWork.astro';
+import JournalSection from '../components/JournalSection.astro';
 import LabIndex from '../components/LabIndex.astro';
+import PlutoDive from '../components/PlutoDive.astro';
 import SelectedWork from '../components/SelectedWork.astro';
+import StoryPillars from '../components/StoryPillars.astro';
 import WarpRail from '../components/WarpRail.astro';
-import WormholeGate from '../components/WormholeGate.astro';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title={SITE.title} description={SITE.description} canonicalPath="/">
+<BaseLayout title={SITE.title} description={SITE.description} canonicalPath="/" pageType="home">
   <WarpRail />
   <HeroPluto />
-  <WormholeGate />
+  <PlutoDive />
+  <StoryPillars />
   <SelectedWork />
+  <HowIWork />
   <LabIndex />
-  <Capabilities />
   <AboutNow />
+  <JournalSection />
 </BaseLayout>

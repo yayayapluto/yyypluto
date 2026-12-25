@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
@@ -8,6 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="The page you requested could not be found."
   canonicalPath="/404"
   noindex={true}
+  pageType="404"
 >
   <section class="mx-auto flex max-w-4xl flex-col items-start px-5 py-20 sm:px-8 sm:py-28">
     <h1 class="font-sans text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
@@ -15,7 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </h1>
 
     <p class="mt-4 max-w-[54ch] text-base leading-relaxed text-muted sm:text-lg">
-      The page you opened does not exist or moved. Return to the homepage to inspect the projects and lab experiments.
+      The page you opened does not exist or moved. Return to the homepage to read the story and projects.
     </p>
 
     <div class="mt-10 w-full max-w-md border border-line bg-surface/40 p-5" aria-hidden="true">
@@ -28,10 +30,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="mt-10 flex flex-wrap items-center gap-3.5">
       <a href="/" class="btn-primary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-sm font-medium">
         <span>Back home</span>
-        <span aria-hidden="true">-&gt;</span>
+        <Icon name="arrow-right" size={15} />
       </a>
       <a href="/#work" class="btn-secondary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-sm font-medium">
-        <span>See Work</span>
+        <span>See work</span>
       </a>
     </div>
   </section>

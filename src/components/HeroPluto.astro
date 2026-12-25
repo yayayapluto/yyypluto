@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { SITE } from '../data/site';
 import { renderPlutoFrame } from '../lib/pluto-ascii';
 
@@ -8,19 +9,24 @@ const initialHeroFrame = renderPlutoFrame({
   phase: 0.42,
   pointerX: 0,
   pointerY: 0,
-  centerXRatio: 0.72,
-  centerYRatio: 0.48,
+  centerXRatio: 0.75,
+  centerYRatio: 0.5,
+  clearLeftRatio: 0.47,
 });
 ---
 
 <section
   id="hero"
   data-section="Overview"
-  class="relative flex min-h-[calc(100svh-64px)] w-full flex-col justify-between overflow-hidden border-b border-line bg-ground"
+  class="relative flex min-h-[calc(100svh-58px)] w-full flex-col justify-between overflow-hidden border-b border-line bg-ground"
   aria-label="Hero introduction and interactive ASCII Pluto"
 >
-  {/* Desktop full-bleed Pluto ASCII canvas (strictly scoped to Hero; auto-pauses when off-screen) */}
-  <div class="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
+  {/* Desktop full-bleed Pluto ASCII canvas kept clear of the left copy column */}
+  <div
+    data-hero-canvas-wrap
+    class="pointer-events-none absolute inset-0 hidden origin-[75%_50%] lg:block"
+    aria-hidden="true"
+  >
     <pre
       id="pluto-fallback-pre"
       class="m-0 flex h-full w-full items-center justify-center overflow-hidden p-4 font-mono text-[11px] leading-[1.2] text-ink/80 select-none"
@@ -33,19 +39,21 @@ const initialHeroFrame = renderPlutoFrame({
 
   {/* Mobile & Tablet dedicated Pluto ASCII frame cleanly separated above copy */}
   <div
-    class="relative mx-auto mt-4 h-[250px] w-full max-w-[1440px] sm:h-[320px] lg:hidden"
+    class="relative mx-auto mt-3 h-[230px] w-full max-w-[1440px] sm:h-[300px] lg:hidden"
     aria-hidden="true"
   >
     <canvas id="pluto-ascii-canvas" class="block h-full w-full opacity-0 transition-opacity duration-200"></canvas>
   </div>
 
-  {/* Hero foreground copy + primary CTAs (strictly clear of ASCII glyphs via left safe-zone + clean backdrop) */}
-  <div class="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-5 pt-4 pb-8 sm:px-8 lg:justify-between lg:px-12 lg:pt-14 lg:pb-12">
-    <div class="hidden lg:block" aria-hidden="true"></div>
-
+  {/* Hero foreground copy + primary CTAs */}
+  <div class="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-5 pt-4 pb-8 sm:px-8 lg:justify-center lg:px-12 lg:py-16 xl:px-14">
     <div class="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-      <div class="hero-copy-surface max-w-[44rem] lg:p-8 lg:-ml-8">
-        <h1 class="font-sans text-[clamp(2.75rem,6.4vw,5.5rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink">
+      <div data-hero-copy class="hero-copy-surface max-w-[36rem] lg:py-6 lg:pr-8">
+        <p class="font-mono text-xs uppercase tracking-[0.12em] text-muted">
+          {SITE.location}
+        </p>
+
+        <h1 class="mt-3 font-sans text-[clamp(2.65rem,6vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink">
           {SITE.hero.greeting}
         </h1>
 
@@ -57,18 +65,17 @@ const initialHeroFrame = renderPlutoFrame({
           <span class="w-full text-ink sm:w-auto">{SITE.positioning}</span>
         </p>
 
-        <p class="mt-5 max-w-[54ch] text-base leading-relaxed text-muted sm:text-lg">
+        <p class="mt-5 max-w-[50ch] text-base leading-relaxed text-muted sm:text-lg">
           {SITE.hero.pitch}
         </p>
 
-        {/* Primary CTA clearly dominates; secondary hairline Say hello CTA (no GitHub in Hero) */}
         <div class="mt-8 flex flex-wrap items-center gap-3.5">
           <a
             href={SITE.hero.primaryCta.href}
             class="btn-primary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-sm font-medium"
           >
             <span>{SITE.hero.primaryCta.label}</span>
-            <span aria-hidden="true">-&gt;</span>
+            <Icon name="arrow-right" size={15} />
           </a>
 
           <a
@@ -80,7 +87,6 @@ const initialHeroFrame = renderPlutoFrame({
         </div>
       </div>
 
-      {/* Quiet single Pause utility control (no Pulse/Sound buttons; clicking Pluto triggers shockwave) */}
       <div class="flex items-center justify-start border-t border-line pt-4 font-mono text-xs text-muted lg:border-0 lg:pt-0">
         <button
           id="pluto-pause-btn"
@@ -91,9 +97,7 @@ const initialHeroFrame = renderPlutoFrame({
           aria-label="Pause ASCII animations"
         >
           <span data-motion-icon class="inline-flex" aria-hidden="true">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M8 5v14M16 5v14" />
-            </svg>
+            <Icon name="pause" size={13} />
           </span>
           <span data-motion-label>Pause</span>
         </button>

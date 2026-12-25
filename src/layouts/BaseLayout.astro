@@ -13,6 +13,7 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   noindex?: boolean;
+  pageType?: 'home' | 'work' | '404';
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   description = SITE.description,
   canonicalPath = Astro.url.pathname,
   noindex = false,
+  pageType = 'home',
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.id').toString();
@@ -65,7 +67,11 @@ const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yyypluto.my.i
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
   </head>
-  <body id="top" class="bg-ground text-ink antialiased selection:bg-accent selection:text-accent-ink">
+  <body
+    id="top"
+    data-page={pageType}
+    class="bg-ground text-ink antialiased selection:bg-accent selection:text-accent-ink"
+  >
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <Header />
     <main id="main-content" tabindex="-1" class="outline-none">

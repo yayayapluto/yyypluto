@@ -1,5 +1,6 @@
 ---
 import AsciiDivider from './AsciiDivider.astro';
+import Icon from './Icon.astro';
 import { SITE } from '../data/site';
 
 const desktopBannerLines = SITE.footerBanner.split('\n');
@@ -13,23 +14,29 @@ const footerSignalRail =
   data-section="Contact"
   class="bg-ground pt-14 pb-10 sm:pt-16 lg:pt-20"
 >
-  <AsciiDivider marker="05" label="Contact" />
+  <AsciiDivider marker="06" label="Contact" />
 
-  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14">
     <div class="border border-line bg-surface/35 p-6 sm:p-10 lg:p-12">
-      <div class="max-w-2xl">
-        <h2
-          data-section-title
-          class="font-sans text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink"
-        >
-          {SITE.contact.heading}
-        </h2>
-        <p data-section-intro class="mt-2.5 text-base leading-relaxed text-muted sm:text-lg">
-          {SITE.contact.body}
-        </p>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
+        <div class="max-w-2xl">
+          <h2
+            data-section-title
+            class="font-sans text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink"
+          >
+            {SITE.contact.heading}
+          </h2>
+          <p data-section-intro class="mt-2.5 text-base leading-relaxed text-muted sm:text-lg">
+            {SITE.contact.body}
+          </p>
+        </div>
+
+        <span class="shrink-0 font-mono text-xs text-muted">
+          {SITE.location}
+        </span>
       </div>
 
-      {/* Largest focal element: unobstructed email with self-drawing underline + Copy email + single small GitHub link */}
+      {/* Email focal link + Copy email + verified hiring links (CV, LinkedIn, GitHub) */}
       <div class="mt-7 border-t border-line pt-6">
         <div class="inline-block max-w-full">
           <a
@@ -46,24 +53,48 @@ const footerSignalRail =
           ></div>
         </div>
 
-        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           <button
             id="copy-email-btn"
             type="button"
             data-email={SITE.email}
             class="btn-primary inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-xs font-medium sm:text-sm"
           >
+            <Icon name="copy" size={14} />
             <span id="copy-email-label">Copy email</span>
           </button>
+
+          <a
+            href={SITE.cvUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary inline-flex min-h-[44px] items-center gap-1.5 px-4 font-mono text-xs font-medium sm:text-sm"
+          >
+            <Icon name="file-text" size={14} />
+            <span>View CV</span>
+            <Icon name="arrow-up-right" size={14} />
+          </a>
+
+          <a
+            href={SITE.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent sm:text-sm"
+          >
+            <Icon name="linkedin" size={14} />
+            <span>LinkedIn</span>
+            <Icon name="arrow-up-right" size={13} />
+          </a>
 
           <a
             href={SITE.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent"
+            class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors duration-150 hover:text-accent hover:decoration-accent sm:text-sm"
           >
-            <span>Code lives on GitHub</span>
-            <span aria-hidden="true">↗</span>
+            <Icon name="github" size={14} />
+            <span>GitHub</span>
+            <Icon name="arrow-up-right" size={13} />
           </a>
 
           <span id="copy-email-status" class="sr-only" aria-live="polite"></span>
@@ -72,21 +103,23 @@ const footerSignalRail =
     </div>
   </div>
 
-  {/* Slow scroll-driven ASCII signal divider */}
-  <div class="mx-auto mt-12 max-w-[1440px] overflow-hidden px-5 sm:mt-14 sm:px-8 lg:px-12" aria-hidden="true">
-    <div
-      id="footer-signal-strip"
-      class="whitespace-nowrap font-mono text-[11px] tracking-[0.22em] text-muted/60 select-none"
-    >
-      {footerSignalRail}
+  {/* Signal strip aligned to the exact same outer grid as the Contact card */}
+  <div class="mx-auto mt-12 max-w-[1440px] px-5 sm:mt-14 sm:px-8 lg:px-12 xl:px-14" aria-hidden="true">
+    <div class="overflow-hidden border-t border-line/60 pt-4">
+      <div
+        id="footer-signal-strip"
+        class="whitespace-nowrap font-mono text-[11px] tracking-[0.22em] text-muted/60 select-none"
+      >
+        {footerSignalRail}
+      </div>
     </div>
   </div>
 
-  {/* Readable YAYAYAPLUTO / SHIDIQ ASCII banner with subtle background ripple behind letters (never over letters) */}
-  <div class="mt-8 w-full pt-4 sm:mt-10">
+  {/* Readable YAYAYAPLUTO / SHIDIQ ASCII banner */}
+  <div class="mt-8 w-full pt-2 sm:mt-10">
     <div
       id="footer-banner-wrap"
-      class="relative mx-auto max-w-[1440px] overflow-hidden px-5 py-3 sm:px-8 lg:px-12"
+      class="relative mx-auto max-w-[1440px] overflow-hidden px-5 py-3 sm:px-8 lg:px-12 xl:px-14"
       aria-hidden="true"
     >
       <pre
@@ -117,8 +150,7 @@ const footerSignalRail =
       </div>
     </div>
 
-    {/* Concise footer colophon: Top, Work, Lab, Contact, Pause only (no GitHub in footer) */}
-    <div class="mx-auto mt-10 flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-line px-5 pt-6 font-mono text-xs text-muted sm:px-8 lg:px-12">
+    <div class="mx-auto mt-10 flex max-w-[1440px] flex-wrap items-center justify-between gap-4 border-t border-line px-5 pt-6 font-mono text-xs text-muted sm:px-8 lg:px-12 xl:px-14">
       <span>
         (c) 2026 <span class="text-ink" translate="no">{SITE.handle}</span> ({SITE.nickname})
       </span>
@@ -131,16 +163,22 @@ const footerSignalRail =
           Top
         </a>
         <a
+          href="/#story"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 transition-colors duration-150 hover:text-ink"
+        >
+          Story
+        </a>
+        <a
           href="/#work"
           class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 transition-colors duration-150 hover:text-ink"
         >
           Work
         </a>
         <a
-          href="/#lab"
+          href="/#journal"
           class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2.5 transition-colors duration-150 hover:text-ink"
         >
-          Lab
+          Journal
         </a>
         <a
           href="/#contact"
